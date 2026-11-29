@@ -316,7 +316,7 @@ def _compute_fast_move_progress(
             return FastMoveProgress(elapsed=elapsed, total=prev_turns, landed=False)
         return FastMoveProgress(elapsed=prev_turns, total=prev_turns, landed=True)
 
-    if prev_phase == Phase.TURN and prev_pending and prev_turns > 0:
+    if prev_pending and prev_turns > 0:
         if next_pending and next_team.fast_move_cooldown > 0:
             elapsed = max(1, prev_turns - next_team.fast_move_cooldown)
             return FastMoveProgress(elapsed=elapsed, total=prev_turns, landed=False)
@@ -432,9 +432,42 @@ def record_battle(
             teams_meta=teams_tuple,
         )
 
+        # Fold 0-turn PostChargedSwitch into the charged-move resolution frame so the
+        # TUI never shows a separate POST-CM phase or a 0/N dead frame before the next turn.
+        if next_state.phase == Phase.POST_CHARGED_SWITCH and not engine.is_done:
+            sw0 = bot0.choose_action(engine, 0)
+            sw1 = bot1.choose_action(engine, 1)
+            engine.step(sw0, sw1)
+            post_state = engine.state()
+            post_teams = _snapshot_state(post_state)
+            post_logs = _build_step_log(
+                prev_turn=int(next_state.turn),
+                prev_phase=Phase.POST_CHARGED_SWITCH,
+                prev_teams=next_teams,
+                next_turn=int(post_state.turn),
+                next_winner=post_state.winner,
+                next_teams=post_teams,
+                actions=(sw0, sw1),
+                teams_meta=teams_tuple,
+            )
+            log_entries = (*log_entries, *post_logs)
+
+            updated_progress = list(fast_progress)
+            for p_idx in (0, 1):
+                if post_teams[p_idx].active_idx != next_teams[p_idx].active_idx:
+                    new_fm = teams_tuple[p_idx][post_teams[p_idx].active_idx].fast_move
+                    updated_progress[p_idx] = FastMoveProgress(
+                        elapsed=0,
+                        total=new_fm.turns if new_fm else 0,
+                        landed=False,
+                    )
+            fast_progress = (updated_progress[0], updated_progress[1])
+            next_state = post_state
+            next_teams = post_teams
+
         snapshots.append(
             BattleSnapshot(
-                step_index=step_idx,
+                step_index=len(snapshots),
                 turn=int(next_state.turn),
                 phase=next_state.phase,
                 winner=next_state.winner,
@@ -508,7 +541,7 @@ def render_precise_bar(
 
 
 def render_hp_bar(hp: int, max_hp: int, *, width: int = 18) -> str:
-    """Render a high-precision Rich-markup HP bar with numeric readout."""
+    """Render a high-precision Rich-markup HP bar with fixed-width numeric readout."""
     ratio = (hp / max_hp) if max_hp > 0 else 0.0
     color = hp_bar_color(hp, max_hp)
     bar = render_precise_bar(
@@ -518,7 +551,8 @@ def render_hp_bar(hp: int, max_hp: int, *, width: int = 18) -> str:
         bg_color="#2A2E37",
         min_nonzero=hp > 0,
     )
-    return f"{bar} {hp}/{max_hp}"
+    hp_width = max(3, len(str(max_hp)))
+    return f"{bar} {hp:>{hp_width}}/{max_hp:<{hp_width}}"
 
 
 def render_compact_hp_bar(hp: int, max_hp: int, *, width: int = 9) -> str:

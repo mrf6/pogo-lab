@@ -6,12 +6,13 @@ import asyncio
 import random
 
 import pytest
+from rich.text import Text
 from textual.containers import Vertical
 from textual.widgets import DataTable, Input, OptionList
 from textual_image.widget import Image as TerminalImage
 
 from pogolab import IVs, Pokemon, load_game_data
-from pogolab.battle import GreedyBot, Winner
+from pogolab.battle import GreedyBot, Phase, Winner
 from pogolab.data.classes import ChargedMove, Type
 from pogolab.tui import PogoLabApp
 from pogolab.tui.app import HomeScreen, RankScreen
@@ -22,6 +23,7 @@ from pogolab.tui.battle_replay import (
     generate_random_gl_teams,
     record_battle,
     render_charged_energy_bar,
+    render_hp_bar,
     render_precise_bar,
 )
 from pogolab.tui.battle_screen import BattleScreen, FastMoveMeter
@@ -293,6 +295,13 @@ def test_battle_replay_generation_and_modulo_energy_bar():
     quarter_cell = render_precise_bar(0.25 / 10, width=10, fg_color="#22C55E", bg_color="#2A2E37")
     assert "▎" in quarter_cell
 
+    # Fixed-width HP bar readout never changes visual width from 3 digits down to 1 digit
+    widths = {len(Text.from_markup(render_hp_bar(hp, 150)).plain) for hp in (150, 99, 9, 0)}
+    assert len(widths) == 1
+
+    # PostChargedSwitch is folded into charged-move resolution (never appears as a TUI frame)
+    assert all(snap.phase != Phase.POST_CHARGED_SWITCH for snap in replay.snapshots)
+
 
 def test_fast_move_loading_progress_aligns_with_damage():
     game_data = load_game_data()
@@ -335,6 +344,18 @@ def test_fast_move_loading_progress_aligns_with_damage():
     # Charged-move damage is logged on SHIELD_DECISION resolution steps
     all_logs = [entry for snap in replay.snapshots for entry in snap.log_entries]
     assert any("took " in entry and "damage" in entry for entry in all_logs)
+
+    # No POST_CHARGED_SWITCH frames in replay, and next frame after a CM resumes at 1/N fast moves
+    assert all(snap.phase != Phase.POST_CHARGED_SWITCH for snap in replay.snapshots)
+    for idx, snap in enumerate(replay.snapshots[:-1]):
+        if snap.phase == Phase.SHIELD_DECISION:
+            # Next snapshot resolves the CM (folding any 0-turn switch), and the one after
+            # is the next normal turn where fast moves are at 1/N (not 0/N).
+            resolved = replay.snapshots[idx + 1]
+            if resolved.phase == Phase.TURN and idx + 2 < len(replay.snapshots):
+                following = replay.snapshots[idx + 2]
+                assert any(p.elapsed >= 1 for p in following.fast_move_progress)
+            break
 
 
 def test_battle_screen_controls_layout_and_scrubbing():

@@ -43,7 +43,6 @@ _PHASE_LABELS: dict[Phase, tuple[str, str]] = {
     Phase.TURN: ("TURN", "#3B82F6"),
     Phase.SHIELD_DECISION: ("SHIELD", "#F59E0B"),
     Phase.FORCED_SWITCH: ("SWITCH", "#A855F7"),
-    Phase.POST_CHARGED_SWITCH: ("POST-CM", "#EC4899"),
     Phase.FINISHED: ("FINISHED", "#22C55E"),
 }
 
@@ -429,10 +428,10 @@ class BattleScreen(Screen[None]):
 
         clock = self.query_one("#battle-clock", Static)
         clock.update(
-            f"[bold]Turn {snap.turn}[/bold][dim]/{self.replay.max_turns}[/dim] "
-            f"[dim]({seconds:.1f}s)[/dim]   "
-            f"[bold black on {phase_color}] {phase_text} [/]   "
-            f"[dim]Step {snap.step_index}/{total_steps}[/dim]"
+            f"[bold]Turn {snap.turn:>3}[/bold][dim]/{self.replay.max_turns}[/dim] "
+            f"[dim]({seconds:>5.1f}s)[/dim]   "
+            f"[bold black on {phase_color}] {phase_text:^8} [/]   "
+            f"[dim]Step {snap.step_index:>3}/{total_steps:<3}[/dim]"
         )
 
         speed_str = f"{self.playback_speed:g}x"
@@ -498,12 +497,17 @@ class BattleScreen(Screen[None]):
                 cm = active_mon.charged_moves[cm_idx]
                 cm_color = TYPE_COLORS.get(cm.type, "#888888")
                 bar = render_charged_energy_bar(cm, active_state.energy)
+                cost_tag = f"({cm.energy_cost}e)"
+                max_name_len = max(4, 18 - len(cost_tag) - (2 if cm_fired else 0))
+                display_name = (
+                    cm.name[: max_name_len - 1] + "…" if len(cm.name) > max_name_len else cm.name
+                )
                 fired_marker = "[bold #FACC15]★[/] " if cm_fired else ""
-                cm_title = f"{fired_marker}[bold {cm_color}]{escape(cm.name)}[/]"
+                cm_title = f"{fired_marker}[bold {cm_color}]{escape(display_name)}[/]"
                 cm_box.update(
-                    f"{cm_title} [dim]({cm.energy_cost}e)[/dim]\n"
+                    f"{cm_title} [dim]{cost_tag}[/dim]\n"
                     f"{bar}\n"
-                    f"[dim]Energy: {active_state.energy}/100[/dim]"
+                    f"[dim]Energy: {active_state.energy:>3}/100[/dim]"
                 )
             else:
                 cm_box.update("[dim]—[/dim]")
