@@ -299,8 +299,12 @@ def test_battle_replay_generation_and_modulo_energy_bar():
     widths = {len(Text.from_markup(render_hp_bar(hp, 150)).plain) for hp in (150, 99, 9, 0)}
     assert len(widths) == 1
 
-    # PostChargedSwitch is folded into charged-move resolution (never appears as a TUI frame)
-    assert all(snap.phase != Phase.POST_CHARGED_SWITCH for snap in replay.snapshots)
+    # ShieldDecision and PostChargedSwitch are folded into the single charged-move turn frame
+    assert all(
+        snap.phase not in (Phase.SHIELD_DECISION, Phase.POST_CHARGED_SWITCH)
+        for snap in replay.snapshots
+    )
+    assert any(snap.is_charged_move for snap in replay.snapshots)
 
 
 def test_fast_move_loading_progress_aligns_with_damage():
@@ -341,21 +345,26 @@ def test_fast_move_loading_progress_aligns_with_damage():
     assert replay.snapshots[3].teams[1].active.hp < replay.snapshots[0].teams[1].active.hp
     assert replay.snapshots[3].teams[0].active.energy == bubble.energy_gain
 
-    # Charged-move damage is logged on SHIELD_DECISION resolution steps
+    # Charged-move damage is logged on the single CHARGED MOVE turn frame
     all_logs = [entry for snap in replay.snapshots for entry in snap.log_entries]
     assert any("took " in entry and "damage" in entry for entry in all_logs)
 
-    # No POST_CHARGED_SWITCH frames in replay, and next frame after a CM resumes at 1/N fast moves
-    assert all(snap.phase != Phase.POST_CHARGED_SWITCH for snap in replay.snapshots)
-    for idx, snap in enumerate(replay.snapshots[:-1]):
-        if snap.phase == Phase.SHIELD_DECISION:
-            # Next snapshot resolves the CM (folding any 0-turn switch), and the one after
-            # is the next normal turn where fast moves are at 1/N (not 0/N).
-            resolved = replay.snapshots[idx + 1]
-            if resolved.phase == Phase.TURN and idx + 2 < len(replay.snapshots):
-                following = replay.snapshots[idx + 2]
-                assert any(p.elapsed >= 1 for p in following.fast_move_progress)
-            break
+    # No SHIELD_DECISION or POST_CHARGED_SWITCH frames in replay; each CM turn advances turn by 1
+    # and time by 8.0s (or 16.0s on CMP), and the next frame resumes at 1/N fast moves.
+    assert all(
+        snap.phase not in (Phase.SHIELD_DECISION, Phase.POST_CHARGED_SWITCH)
+        for snap in replay.snapshots
+    )
+    cm_indices = [idx for idx, snap in enumerate(replay.snapshots) if snap.is_charged_move]
+    assert cm_indices
+    first_cm_idx = cm_indices[0]
+    cm_prev = replay.snapshots[first_cm_idx - 1]
+    cm_snap = replay.snapshots[first_cm_idx]
+    assert cm_snap.turn == cm_prev.turn + 1
+    assert cm_snap.time - cm_prev.time in (pytest.approx(8.0), pytest.approx(16.0))
+    if cm_snap.phase == Phase.TURN and first_cm_idx + 1 < len(replay.snapshots):
+        following = replay.snapshots[first_cm_idx + 1]
+        assert any(p.elapsed >= 1 for p in following.fast_move_progress)
 
 
 def test_battle_screen_controls_layout_and_scrubbing():

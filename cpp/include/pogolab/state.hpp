@@ -55,10 +55,10 @@ struct TeamState {
     int team_size = 0;
     int active_idx = 0;
     int shields = 2;
-    int switch_timer = 0;
+    float switch_timer = 0.0f;
     int fast_move_cooldown = 0;
     bool pending_fast_move = false;
-    int faint_wait_turns = 0;
+    float faint_wait_time = 0.0f;
 
     [[nodiscard]] constexpr PokemonState& active() noexcept {
         return pokemon[static_cast<std::size_t>(active_idx)];
@@ -95,6 +95,7 @@ struct TeamState {
 struct BattleState {
     std::array<TeamState, 2> teams{};
     int turn = 0;
+    float time = 0.0f;
     Phase phase = Phase::Finished;
     Winner winner = Winner::None;
 

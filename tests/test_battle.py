@@ -215,8 +215,9 @@ def test_normal_swap_catches_4_turn_fast_move_after_3_turn_fast_move() -> None:
     engine.step(Action.SWITCH_1, Action.WAIT)
     st = engine.state()
     assert st.turn == 4
+    assert st.time == pytest.approx(2.0)
     assert st.teams[0].active_idx == 1
-    assert st.teams[0].switch_timer == 90  # 45 seconds
+    assert st.teams[0].switch_timer == pytest.approx(45.0)  # 45 seconds
     assert st.teams[0].pokemon[0].hp == 150  # original lead unharmed
     assert st.teams[0].pokemon[1].hp < 150  # switched-in Pokemon took the damage!
 
@@ -296,6 +297,7 @@ def test_self_debuff_applies_before_in_progress_fast_move_and_zero_turn_post_cm_
 
     # Turn 1: P0 throws self-debuffing CM while P1's fast move is in progress.
     turn_before_cm = engine.state().turn
+    time_before_cm = engine.state().time
     engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
     st = engine.state()
 
@@ -304,21 +306,22 @@ def test_self_debuff_applies_before_in_progress_fast_move_and_zero_turn_post_cm_
     assert st.teams[0].pokemon[0].hp == 200 - dmg_debuffed
     assert st.teams[0].pokemon[1].hp == 200  # back0 untouched
 
-    # 2. Universal clock advanced by charged_move_turns (16).
-    assert st.turn == turn_before_cm + config.charged_move_turns
+    # 2. Battle time advanced by charged_move_time (8.0s), while turn waits for PostChargedSwitch.
+    assert st.time == pytest.approx(time_before_cm + config.charged_move_time)
+    assert st.turn == turn_before_cm
 
-    # 3. Engine offers 0-turn PostChargedSwitch because P0 can voluntarily switch.
+    # 3. Engine offers 0-turn PostChargedSwitch within this same turn.
     assert st.phase == Phase.POST_CHARGED_SWITCH
-    turn_at_post_cm = st.turn
 
-    # P0 takes the 0-turn switch: turn does NOT advance, outgoing stages reset!
+    # P0 takes the 0-turn switch: no extra time, turn advances by 1, outgoing stages reset!
     engine.step(Action.SWITCH_1, Action.WAIT)
     st = engine.state()
     assert st.phase == Phase.TURN
-    assert st.turn == turn_at_post_cm  # 0 turns spent!
+    assert st.turn == turn_before_cm + 1  # CM + 0-turn switch = 1 turn total
+    assert st.time == pytest.approx(time_before_cm + config.charged_move_time)  # still 8.0s
     assert st.teams[0].active_idx == 1
     assert st.teams[0].pokemon[0].def_stage == 0  # stat stages reset on switch
-    assert st.teams[0].switch_timer == config.switch_timer_turns
+    assert st.teams[0].switch_timer == pytest.approx(config.switch_cooldown)
 
 
 # ---------------------------------------------------------------------------
@@ -387,12 +390,25 @@ def test_cmp_survivor_fires_queued_move_and_tie_is_seeded() -> None:
         first_attackers.add(first)
 
         # First CM is shielded -> queued second CM must immediately trigger ShieldDecision.
+        turn_before = engine.state().turn
+        time_before = engine.state().time
         if first == 0:
             engine.step(Action.WAIT, Action.SHIELD)
         else:
             engine.step(Action.SHIELD, Action.WAIT)
         assert engine.state().phase == Phase.SHIELD_DECISION
         assert engine.state().cm_attacker == 1 - first
+        assert engine.state().turn == turn_before  # still inside the same CMP turn
+        assert engine.state().time == pytest.approx(time_before + config.charged_move_time)
+
+        # Second CM is also shielded -> CMP tie finishes: +1 turn, +16.0s total!
+        if first == 0:
+            engine.step(Action.SHIELD, Action.WAIT)
+        else:
+            engine.step(Action.WAIT, Action.SHIELD)
+        assert engine.state().phase == Phase.TURN
+        assert engine.state().turn == turn_before + 1
+        assert engine.state().time == pytest.approx(time_before + 2.0 * config.charged_move_time)
 
     # Across 19 seeds, exact Attack tie should have produced both winners.
     assert first_attackers == {0, 1}
@@ -414,51 +430,87 @@ def test_shield_deals_1_damage_and_still_applies_buffs() -> None:
     engine.reset([mon0], [mon1], seed=5)
     engine.step(Action.FAST_MOVE, Action.WAIT)
     hp_before_cm = engine.state().teams[1].active.hp
+    turn_before_cm = engine.state().turn
+    time_before_cm = engine.state().time
     engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
     assert engine.state().phase == Phase.SHIELD_DECISION
+    # Energy is not subtracted until the charged move resolves.
+    assert engine.state().teams[0].active.energy == 50
+    assert engine.state().turn == turn_before_cm
 
     engine.step(Action.WAIT, Action.SHIELD)
     st = engine.state()
+    assert st.phase == Phase.TURN
+    assert st.turn == turn_before_cm + 1
+    assert st.time == pytest.approx(time_before_cm + engine.config().charged_move_time)
+    assert st.teams[0].active.energy == 15  # 50 - 35 deducted atomically on resolution
     assert st.teams[1].shields == 1
     assert st.teams[1].active.hp == hp_before_cm - 1  # exactly 1 damage through shield
     assert st.teams[1].active.def_stage == -2  # buff applied through shield
 
 
-def test_faint_switch_clock_stall_and_timeout() -> None:
+def test_faint_auto_switches_last_pokemon() -> None:
     chart = _make_neutral_chart()
     config = BattleConfig()
     config.initial_shields = 0
-    config.faint_switch_max_turns = 24
     engine = BattleEngine(chart, config)
 
-    # P0 switches first to start a 90-turn switch timer, then gets KO'd and stalls 24 turns.
     lead0 = _make_mon(max_hp=10, fast_power=1, fast_energy=1, fast_turns=1)
-    back0 = _make_mon(max_hp=150, fast_power=1, fast_energy=1, fast_turns=1)
+    last0 = _make_mon(max_hp=150, fast_power=1, fast_energy=1, fast_turns=1)
     lead1 = _make_mon(max_hp=150, fast_power=50, fast_energy=1, fast_turns=1)
 
-    engine.reset([lead0, back0], [lead1], seed=3)
+    engine.reset([lead0, last0], [lead1], seed=3)
+    engine.step(Action.WAIT, Action.FAST_MOVE)
+    st = engine.state()
+    # Only 1 healthy bench Pokemon remains -> automatically switched in with no ForcedSwitch phase.
+    assert st.phase == Phase.TURN
+    assert st.turn == 1
+    assert st.time == pytest.approx(0.5)
+    assert st.teams[0].active_idx == 1
+    assert st.teams[0].active.is_alive
+    assert st.teams[0].switch_timer == pytest.approx(0.0)
+
+
+def test_faint_switch_clock_stall_with_two_healthy_bench_pokemon() -> None:
+    chart = _make_neutral_chart()
+    config = BattleConfig()
+    config.initial_shields = 0
+    config.faint_switch_max_time = 12.0
+    engine = BattleEngine(chart, config)
+
+    # P0 has 2 healthy bench Pokemon so they get the 12-second faint-switch clock.
+    lead0 = _make_mon(max_hp=10, fast_power=1, fast_energy=1, fast_turns=1)
+    back0_a = _make_mon(max_hp=150, fast_power=1, fast_energy=1, fast_turns=1)
+    back0_b = _make_mon(max_hp=150, fast_power=1, fast_energy=1, fast_turns=1)
+    lead1 = _make_mon(max_hp=150, fast_power=50, fast_energy=1, fast_turns=1)
+
+    engine.reset([lead0, back0_a, back0_b], [lead1], seed=3)
     engine.step(Action.WAIT, Action.FAST_MOVE)
     assert engine.state().phase == Phase.FORCED_SWITCH
+    assert engine.state().turn == 1
 
-    # P0 can WAIT up to 24 turns; each WAIT ticks the universal clock by 1 turn.
+    # P0 can WAIT up to 12.0s (24 x 0.5s); each WAIT advances time by 0.5s without advancing turn.
     start_turn = engine.state().turn
+    start_time = engine.state().time
     for _ in range(24):
         assert Action.WAIT in engine.legal_actions(0)
         engine.step(Action.WAIT, Action.WAIT)
 
-    assert engine.state().turn == start_turn + 24
+    assert engine.state().turn == start_turn
+    assert engine.state().time == pytest.approx(start_time + 12.0)
     assert Action.WAIT not in engine.legal_actions(0)  # must switch now!
-    assert engine.legal_actions(0) == [Action.SWITCH_1]
+    assert engine.legal_actions(0) == [Action.SWITCH_1, Action.SWITCH_2]
 
     engine.step(Action.SWITCH_1, Action.WAIT)
     assert engine.state().phase == Phase.TURN
-    assert engine.state().teams[0].switch_timer == 0  # forced switch does not trigger timer
+    assert engine.state().turn == start_turn  # forced switch does not advance turn
+    assert engine.state().teams[0].switch_timer == pytest.approx(0.0)  # no switch cooldown
 
 
-def test_timeout_tiebreaker_at_600_turns() -> None:
+def test_timeout_tiebreaker_at_max_time() -> None:
     chart = _make_neutral_chart()
     config = BattleConfig()
-    config.max_turns = 10  # short clock for fast unit test
+    config.max_time = 5.0  # short clock (10 x 0.5s turns) for fast unit test
     engine = BattleEngine(chart, config)
 
     mon0 = _make_mon(max_hp=200, fast_power=5, fast_energy=1, fast_turns=1)
@@ -470,6 +522,7 @@ def test_timeout_tiebreaker_at_600_turns() -> None:
         engine.step(Action.WAIT, Action.WAIT)
 
     assert engine.state().turn == 10
+    assert engine.state().time == pytest.approx(5.0)
     assert engine.state().winner == Winner.PLAYER_0
 
 
@@ -523,11 +576,15 @@ def test_real_game_data_3v3_deterministic_battles() -> None:
     engine.reset(team0, team1, seed=12345)
     winner_a = play_battle(engine, GreedyBot(), RandomBot(seed=10))
     turn_a = engine.state().turn
+    time_a = engine.state().time
     assert winner_a in (Winner.PLAYER_0, Winner.PLAYER_1, Winner.TIE)
-    assert 0 < turn_a <= engine.config().max_turns
+    assert turn_a > 0
+    assert 0.0 < time_a <= engine.config().max_time + engine.config().charged_move_time
 
     engine.reset(team0, team1, seed=12345)
     winner_b = play_battle(engine, GreedyBot(), RandomBot(seed=10))
     turn_b = engine.state().turn
+    time_b = engine.state().time
     assert winner_a == winner_b
     assert turn_a == turn_b
+    assert time_a == pytest.approx(time_b)

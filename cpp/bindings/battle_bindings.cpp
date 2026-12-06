@@ -61,10 +61,11 @@ NB_MODULE(_core, m) {
 
     nb::class_<BattleConfig>(m, "BattleConfig")
         .def(nb::init<>())
-        .def_rw("max_turns", &BattleConfig::max_turns)
-        .def_rw("switch_timer_turns", &BattleConfig::switch_timer_turns)
-        .def_rw("charged_move_turns", &BattleConfig::charged_move_turns)
-        .def_rw("faint_switch_max_turns", &BattleConfig::faint_switch_max_turns)
+        .def_rw("max_time", &BattleConfig::max_time)
+        .def_rw("turn_time", &BattleConfig::turn_time)
+        .def_rw("switch_cooldown", &BattleConfig::switch_cooldown)
+        .def_rw("charged_move_time", &BattleConfig::charged_move_time)
+        .def_rw("faint_switch_max_time", &BattleConfig::faint_switch_max_time)
         .def_rw("initial_shields", &BattleConfig::initial_shields)
         .def_rw("max_energy", &BattleConfig::max_energy);
 
@@ -133,7 +134,7 @@ NB_MODULE(_core, m) {
         .def_ro("switch_timer", &TeamState::switch_timer)
         .def_ro("fast_move_cooldown", &TeamState::fast_move_cooldown)
         .def_ro("pending_fast_move", &TeamState::pending_fast_move)
-        .def_ro("faint_wait_turns", &TeamState::faint_wait_turns)
+        .def_ro("faint_wait_time", &TeamState::faint_wait_time)
         .def_prop_ro("active", [](const TeamState& ts) -> const PokemonState& { return ts.active(); })
         .def_prop_ro("alive_count", &TeamState::alive_count)
         .def_prop_ro("remaining_hp_ratio", &TeamState::remaining_hp_ratio);
@@ -141,6 +142,7 @@ NB_MODULE(_core, m) {
     nb::class_<BattleState>(m, "BattleState")
         .def_ro("teams", &BattleState::teams)
         .def_ro("turn", &BattleState::turn)
+        .def_ro("time", &BattleState::time)
         .def_ro("phase", &BattleState::phase)
         .def_ro("winner", &BattleState::winner)
         .def_ro("cm_attacker", &BattleState::cm_attacker)

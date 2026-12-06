@@ -64,6 +64,7 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
     rng_ = SplitMix64(seed);
     state_ = BattleState{};
     state_.turn = 0;
+    state_.time = 0.0f;
     state_.phase = Phase::Turn;
     state_.winner = Winner::None;
 
@@ -75,10 +76,10 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
         ts.team_size = static_cast<int>(inputs[static_cast<std::size_t>(p)]->size());
         ts.active_idx = 0;
         ts.shields = config_.initial_shields;
-        ts.switch_timer = 0;
+        ts.switch_timer = 0.0f;
         ts.fast_move_cooldown = 0;
         ts.pending_fast_move = false;
-        ts.faint_wait_turns = 0;
+        ts.faint_wait_time = 0.0f;
 
         for (int i = 0; i < ts.team_size; ++i) {
             const PokemonData& pd = (*inputs[static_cast<std::size_t>(p)])[static_cast<std::size_t>(i)];
@@ -124,7 +125,7 @@ bool BattleEngine::can_switch_to(int player, int slot, bool forced) const noexce
     if (!ts.pokemon[static_cast<std::size_t>(slot)].is_alive()) {
         return false;
     }
-    if (!forced && ts.switch_timer > 0) {
+    if (!forced && ts.switch_timer > 0.0f) {
         return false;
     }
     return true;
@@ -132,7 +133,7 @@ bool BattleEngine::can_switch_to(int player, int slot, bool forced) const noexce
 
 bool BattleEngine::can_voluntary_switch(int player) const noexcept {
     const auto& ts = state_.teams[static_cast<std::size_t>(player)];
-    if (ts.switch_timer > 0) {
+    if (ts.switch_timer > 0.0f) {
         return false;
     }
     for (int i = 0; i < ts.team_size; ++i) {
@@ -174,7 +175,7 @@ bool BattleEngine::is_action_legal(int player, Action action) const noexcept {
                 return action == Action::Wait;
             }
             if (action == Action::Wait) {
-                return ts.faint_wait_turns < config_.faint_switch_max_turns;
+                return ts.faint_wait_time < config_.faint_switch_max_time;
             }
             const int slot = action_to_switch_slot(action);
             return slot >= 0 && can_switch_to(player, slot, /*forced=*/true);
@@ -244,7 +245,7 @@ std::vector<Action> BattleEngine::legal_actions(int player) const {
                         actions.push_back(switch_slot_to_action(i));
                     }
                 }
-                if (ts.faint_wait_turns < config_.faint_switch_max_turns) {
+                if (ts.faint_wait_time < config_.faint_switch_max_time) {
                     actions.push_back(Action::Wait);
                 }
             }
@@ -311,22 +312,22 @@ void BattleEngine::perform_switch(int player, int slot, bool voluntary) noexcept
     ts.active().revealed = true;
     ts.fast_move_cooldown = 0;
     ts.pending_fast_move = false;
-    ts.faint_wait_turns = 0;
+    ts.faint_wait_time = 0.0f;
     if (voluntary) {
-        ts.switch_timer = config_.switch_timer_turns;
+        ts.switch_timer = config_.switch_cooldown;
     }
 }
 
-void BattleEngine::advance_clock(int turns, bool skip_timer_p0, bool skip_timer_p1) noexcept {
-    if (turns <= 0) {
+void BattleEngine::advance_time(float seconds, bool skip_timer_p0, bool skip_timer_p1) noexcept {
+    if (seconds <= 0.0f) {
         return;
     }
-    state_.turn += turns;
+    state_.time += seconds;
     const std::array<bool, 2> skip = {skip_timer_p0, skip_timer_p1};
     for (int p = 0; p < 2; ++p) {
         if (!skip[static_cast<std::size_t>(p)]) {
             auto& timer = state_.teams[static_cast<std::size_t>(p)].switch_timer;
-            timer = std::max(0, timer - turns);
+            timer = std::max(0.0f, timer - seconds);
         }
     }
 }
@@ -371,11 +372,82 @@ bool BattleEngine::check_battle_end() noexcept {
         state_.phase = Phase::Finished;
         return true;
     }
-    if (state_.turn >= config_.max_turns) {
+    if (state_.time >= config_.max_time) {
         resolve_timeout();
         return true;
     }
     return false;
+}
+
+void BattleEngine::finish_turn() noexcept {
+    ++state_.turn;
+    if (check_battle_end()) {
+        return;
+    }
+
+    bool needs_forced_switch = false;
+    for (int p = 0; p < 2; ++p) {
+        auto& ts = state_.teams[static_cast<std::size_t>(p)];
+        if (!ts.active().is_alive()) {
+            ts.fast_move_cooldown = 0;
+            ts.pending_fast_move = false;
+            ts.faint_wait_time = 0.0f;
+
+            // If only 1 healthy Pokemon remains on the bench, switch it in automatically
+            // without a 12-second faint-switch clock.
+            if (ts.alive_count() == 1) {
+                for (int i = 0; i < ts.team_size; ++i) {
+                    if (i != ts.active_idx && ts.pokemon[static_cast<std::size_t>(i)].is_alive()) {
+                        perform_switch(p, i, /*voluntary=*/false);
+                        break;
+                    }
+                }
+            } else {
+                needs_forced_switch = true;
+            }
+        }
+    }
+
+    state_.phase = needs_forced_switch ? Phase::ForcedSwitch : Phase::Turn;
+}
+
+void BattleEngine::resolve_fast_moves(bool swapped0, bool swapped1) noexcept {
+    std::array<int, 2> fm_damage = {0, 0};
+    std::array<int, 2> fm_energy = {0, 0};
+
+    for (int p = 0; p < 2; ++p) {
+        auto& ts = state_.teams[static_cast<std::size_t>(p)];
+        if (ts.fast_move_cooldown > 0) {
+            --ts.fast_move_cooldown;
+            if (ts.fast_move_cooldown == 0 && ts.pending_fast_move) {
+                const int def = 1 - p;
+                const auto& atk_data = active_data(p);
+                const auto& def_data = active_data(def);
+                fm_damage[static_cast<std::size_t>(p)] = calculate_damage(
+                    atk_data, ts.active(), def_data, state_.teams[static_cast<std::size_t>(def)].active(),
+                    atk_data.fast_move.power, atk_data.fast_move.type, type_chart_);
+                fm_energy[static_cast<std::size_t>(p)] = atk_data.fast_move.energy_gain;
+                ts.pending_fast_move = false;
+            }
+        }
+    }
+
+    // Apply fast move damage and energy simultaneously.
+    for (int p = 0; p < 2; ++p) {
+        if (fm_damage[static_cast<std::size_t>(p)] > 0) {
+            const int def = 1 - p;
+            auto& def_state = state_.teams[static_cast<std::size_t>(def)].active();
+            def_state.hp = std::max(0, def_state.hp - fm_damage[static_cast<std::size_t>(p)]);
+        }
+        if (fm_energy[static_cast<std::size_t>(p)] > 0) {
+            auto& atk_state = state_.teams[static_cast<std::size_t>(p)].active();
+            atk_state.energy = std::min(config_.max_energy, atk_state.energy + fm_energy[static_cast<std::size_t>(p)]);
+        }
+    }
+
+    // Advance battle time by 0.5s (don't tick down a switch timer just set this turn).
+    advance_time(config_.turn_time, /*skip_timer_p0=*/swapped0, /*skip_timer_p1=*/swapped1);
+    finish_turn();
 }
 
 void BattleEngine::step_turn(Action action0, Action action1) {
@@ -429,74 +501,12 @@ void BattleEngine::step_turn(Action action0, Action action1) {
         return;
     }
 
-    // 4. Normal turn without Charged Moves: advance fast-move cooldowns and register hits.
-    std::array<int, 2> fm_damage = {0, 0};
-    std::array<int, 2> fm_energy = {0, 0};
-
-    for (int p = 0; p < 2; ++p) {
-        auto& ts = state_.teams[static_cast<std::size_t>(p)];
-        if (ts.fast_move_cooldown > 0) {
-            --ts.fast_move_cooldown;
-            if (ts.fast_move_cooldown == 0 && ts.pending_fast_move) {
-                const int def = 1 - p;
-                const auto& atk_data = active_data(p);
-                const auto& def_data = active_data(def);
-                fm_damage[static_cast<std::size_t>(p)] = calculate_damage(
-                    atk_data, ts.active(), def_data, state_.teams[static_cast<std::size_t>(def)].active(),
-                    atk_data.fast_move.power, atk_data.fast_move.type, type_chart_);
-                fm_energy[static_cast<std::size_t>(p)] = atk_data.fast_move.energy_gain;
-                ts.pending_fast_move = false;
-            }
-        }
-    }
-
-    // Apply fast move damage and energy simultaneously.
-    for (int p = 0; p < 2; ++p) {
-        if (fm_damage[static_cast<std::size_t>(p)] > 0) {
-            const int def = 1 - p;
-            auto& def_state = state_.teams[static_cast<std::size_t>(def)].active();
-            def_state.hp = std::max(0, def_state.hp - fm_damage[static_cast<std::size_t>(p)]);
-        }
-        if (fm_energy[static_cast<std::size_t>(p)] > 0) {
-            auto& atk_state = state_.teams[static_cast<std::size_t>(p)].active();
-            atk_state.energy = std::min(config_.max_energy, atk_state.energy + fm_energy[static_cast<std::size_t>(p)]);
-        }
-    }
-
-    // Advance universal clock by 1 turn (don't tick down a switch timer just set this turn).
-    advance_clock(1, /*skip_timer_p0=*/swapped[0], /*skip_timer_p1=*/swapped[1]);
-
-    if (check_battle_end()) {
-        return;
-    }
-
-    // Check for faints.
-    if (!state_.teams[0].active().is_alive() || !state_.teams[1].active().is_alive()) {
-        for (int p = 0; p < 2; ++p) {
-            if (!state_.teams[static_cast<std::size_t>(p)].active().is_alive()) {
-                state_.teams[static_cast<std::size_t>(p)].fast_move_cooldown = 0;
-                state_.teams[static_cast<std::size_t>(p)].pending_fast_move = false;
-                state_.teams[static_cast<std::size_t>(p)].faint_wait_turns = 0;
-            }
-        }
-        state_.phase = Phase::ForcedSwitch;
-    } else {
-        state_.phase = Phase::Turn;
-    }
+    // 4. Normal turn without Charged Moves: resolve fast moves and finish the turn.
+    resolve_fast_moves(swapped[0], swapped[1]);
 }
 
 void BattleEngine::begin_charged_move() {
-    const int a = state_.cm_attacker;
-    const int d = 1 - a;
-    const int move_idx = state_.cm_move_idx;
-
-    const auto& atk_data = active_data(a);
-    const auto& move = atk_data.charged_moves[static_cast<std::size_t>(move_idx)];
-
-    auto& atk_state = state_.teams[static_cast<std::size_t>(a)].active();
-    atk_state.energy = std::max(0, atk_state.energy - move.energy_cost);
-    atk_state.revealed_charged[static_cast<std::size_t>(move_idx)] = true;
-
+    const int d = 1 - state_.cm_attacker;
     if (state_.teams[static_cast<std::size_t>(d)].shields > 0) {
         state_.phase = Phase::ShieldDecision;
     } else {
@@ -524,7 +534,11 @@ void BattleEngine::resolve_charged_move(bool shielded) {
     auto& atk_state = atk_team.active();
     auto& def_state = def_team.active();
 
-    // 1. Apply Charged Move damage (1 if shielded).
+    // 1. Subtract energy and reveal the charged move.
+    atk_state.energy = std::max(0, atk_state.energy - move.energy_cost);
+    atk_state.revealed_charged[static_cast<std::size_t>(move_idx)] = true;
+
+    // 2. Apply Charged Move damage (1 if shielded).
     int cm_damage = 1;
     if (shielded) {
         def_team.shields = std::max(0, def_team.shields - 1);
@@ -534,10 +548,10 @@ void BattleEngine::resolve_charged_move(bool shielded) {
     }
     def_state.hp = std::max(0, def_state.hp - cm_damage);
 
-    // 2. Apply buff/debuff BEFORE opponent's in-progress fast move damage is calculated.
+    // 3. Apply buff/debuff BEFORE opponent's in-progress fast move damage is calculated.
     apply_buff(move.buff, atk_state, def_state, rng_);
 
-    // 3. Resolve opponent's in-progress fast move (lands on original attacker with updated stages).
+    // 4. Resolve opponent's in-progress fast move (lands on attacker with updated stages).
     if (def_team.pending_fast_move) {
         const int fm_damage = calculate_damage(
             def_data, def_state, atk_data, atk_state,
@@ -548,35 +562,22 @@ void BattleEngine::resolve_charged_move(bool shielded) {
         def_team.fast_move_cooldown = 0;
     }
 
-    // 4. Advance universal clock for the Charged Move animation/window.
-    advance_clock(config_.charged_move_turns);
+    // 5. Advance battle time for the Charged Move animation (8.0s).
+    advance_time(config_.charged_move_time);
 
     state_.cm_attacker = -1;
     state_.cm_move_idx = -1;
 
-    // 5. Check battle end / timeout.
-    if (check_battle_end()) {
+    // 6. If the battle ended (KO/timeout) or either active fainted, cancel any queued CMP and finish the turn.
+    if (state_.teams[0].alive_count() == 0 || state_.teams[1].alive_count() == 0 ||
+        state_.time >= config_.max_time || !atk_state.is_alive() || !def_state.is_alive()) {
         state_.cmp_queued_player = -1;
         state_.cmp_queued_move_idx = -1;
+        finish_turn();
         return;
     }
 
-    // 6. Check faints.
-    if (!atk_state.is_alive() || !def_state.is_alive()) {
-        state_.cmp_queued_player = -1;
-        state_.cmp_queued_move_idx = -1;
-        for (int p = 0; p < 2; ++p) {
-            if (!state_.teams[static_cast<std::size_t>(p)].active().is_alive()) {
-                state_.teams[static_cast<std::size_t>(p)].fast_move_cooldown = 0;
-                state_.teams[static_cast<std::size_t>(p)].pending_fast_move = false;
-                state_.teams[static_cast<std::size_t>(p)].faint_wait_turns = 0;
-            }
-        }
-        state_.phase = Phase::ForcedSwitch;
-        return;
-    }
-
-    // 7. If a second CMP Charged Move was queued, resolve it immediately.
+    // 7. If a second CMP Charged Move was queued, resolve it within this same turn.
     if (state_.cmp_queued_player >= 0) {
         state_.cm_attacker = state_.cmp_queued_player;
         state_.cm_move_idx = state_.cmp_queued_move_idx;
@@ -586,11 +587,11 @@ void BattleEngine::resolve_charged_move(bool shielded) {
         return;
     }
 
-    // 8. Offer 0-turn post-CM switch if either player can voluntarily switch.
+    // 8. Offer 0-turn post-CM switch (within this same turn) if either player can voluntarily switch.
     if (can_voluntary_switch(0) || can_voluntary_switch(1)) {
         state_.phase = Phase::PostChargedSwitch;
     } else {
-        state_.phase = Phase::Turn;
+        finish_turn();
     }
 }
 
@@ -599,11 +600,11 @@ void BattleEngine::step_post_charged_switch(Action action0, Action action1) {
     for (int p = 0; p < 2; ++p) {
         const int slot = action_to_switch_slot(actions[static_cast<std::size_t>(p)]);
         if (slot >= 0) {
-            // 0-turn switch: no clock advance, incoming Pokemon acts on the next Turn.
+            // 0-turn switch: no extra time elapsed, incoming Pokemon acts on the next Turn.
             perform_switch(p, slot, /*voluntary=*/true);
         }
     }
-    state_.phase = Phase::Turn;
+    finish_turn();
 }
 
 void BattleEngine::step_forced_switch(Action action0, Action action1) {
@@ -619,22 +620,22 @@ void BattleEngine::step_forced_switch(Action action0, Action action1) {
         if (slot >= 0) {
             perform_switch(p, slot, /*voluntary=*/false);
         } else {
-            // Waiting out the faint switch clock (1 turn at a time, up to faint_switch_max_turns).
-            ++ts.faint_wait_turns;
+            // Waiting out the faint switch clock (0.5s at a time, up to faint_switch_max_time).
+            ts.faint_wait_time += config_.turn_time;
             anyone_waited = true;
         }
     }
 
     if (anyone_waited) {
-        advance_clock(1);
+        advance_time(config_.turn_time);
         if (check_battle_end()) {
             return;
         }
     }
 
     if (state_.teams[0].active().is_alive() && state_.teams[1].active().is_alive()) {
-        state_.teams[0].faint_wait_turns = 0;
-        state_.teams[1].faint_wait_turns = 0;
+        state_.teams[0].faint_wait_time = 0.0f;
+        state_.teams[1].faint_wait_time = 0.0f;
         state_.phase = Phase::Turn;
     } else {
         state_.phase = Phase::ForcedSwitch;

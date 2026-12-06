@@ -65,10 +65,11 @@ enum class Winner : std::uint8_t {
 };
 
 struct BattleConfig {
-    int max_turns = 600;               // 5 minutes (300s * 2 turns/s)
-    int switch_timer_turns = 90;       // 45 seconds (45s * 2 turns/s)
-    int charged_move_turns = 16;       // 8 seconds (8s * 2 turns/s)
-    int faint_switch_max_turns = 24;   // 12 seconds (12s * 2 turns/s)
+    float max_time = 300.0f;             // 5 minutes
+    float turn_time = 0.5f;              // 0.5 seconds per normal turn
+    float switch_cooldown = 45.0f;       // 45 seconds
+    float charged_move_time = 8.0f;      // 8 seconds per charged move
+    float faint_switch_max_time = 12.0f; // 12 seconds
     int initial_shields = 2;
     int max_energy = 100;
 };

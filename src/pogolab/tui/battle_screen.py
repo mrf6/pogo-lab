@@ -41,7 +41,6 @@ from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
 
 _PHASE_LABELS: dict[Phase, tuple[str, str]] = {
     Phase.TURN: ("TURN", "#3B82F6"),
-    Phase.SHIELD_DECISION: ("SHIELD", "#F59E0B"),
     Phase.FORCED_SWITCH: ("SWITCH", "#A855F7"),
     Phase.FINISHED: ("FINISHED", "#22C55E"),
 }
@@ -422,15 +421,19 @@ class BattleScreen(Screen[None]):
 
     def _render_header(self) -> None:
         snap = self.current_snapshot
-        seconds = snap.turn * BASE_TURN_SECONDS
-        phase_text, phase_color = _PHASE_LABELS.get(snap.phase, (str(snap.phase), "#9CA3AF"))
+        if snap.phase == Phase.FINISHED:
+            phase_text, phase_color = _PHASE_LABELS[Phase.FINISHED]
+        elif snap.is_charged_move:
+            phase_text, phase_color = ("CHARGED MOVE", "#F59E0B")
+        else:
+            phase_text, phase_color = _PHASE_LABELS.get(snap.phase, (str(snap.phase), "#9CA3AF"))
         total_steps = len(self.replay.snapshots) - 1
 
         clock = self.query_one("#battle-clock", Static)
         clock.update(
-            f"[bold]Turn {snap.turn:>3}[/bold][dim]/{self.replay.max_turns}[/dim] "
-            f"[dim]({seconds:>5.1f}s)[/dim]   "
-            f"[bold black on {phase_color}] {phase_text:^8} [/]   "
+            f"[bold]Turn {snap.turn:>3}[/bold] "
+            f"[dim]({snap.time:>5.1f}s/{self.replay.max_time:.0f}s)[/dim]   "
+            f"[bold black on {phase_color}] {phase_text:^12} [/]   "
             f"[dim]Step {snap.step_index:>3}/{total_steps:<3}[/dim]"
         )
 
@@ -539,12 +542,9 @@ class BattleScreen(Screen[None]):
                 hp_label.update("")
 
         timer_widget = self.query_one(f"#p{player}-switch-timer", Static)
-        if team_snap.switch_timer > 0:
-            timer_secs = team_snap.switch_timer * BASE_TURN_SECONDS
+        if team_snap.switch_timer > 0.0:
             timer_widget.update(
-                f"[dim]Switch[/dim]\n"
-                f"[bold #F59E0B]{team_snap.switch_timer}t[/]\n"
-                f"[dim]({timer_secs:.1f}s)[/dim]"
+                f"[dim]Switch[/dim]\n[bold #F59E0B]{team_snap.switch_timer:.1f}s[/]"
             )
         else:
             timer_widget.update("[dim]Switch[/dim]\n[bold #22C55E]Ready[/]")

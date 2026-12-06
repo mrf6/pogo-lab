@@ -64,7 +64,7 @@ class TeamSnapshot:
 
     active_idx: int
     shields: int
-    switch_timer: int
+    switch_timer: float
     fast_move_cooldown: int
     pokemon: tuple[PokemonSnapshot, ...]
 
@@ -101,7 +101,9 @@ class BattleSnapshot:
 
     step_index: int
     turn: int
+    time: float
     phase: Phase
+    is_charged_move: bool
     winner: Winner
     teams: tuple[TeamSnapshot, TeamSnapshot]
     actions: tuple[Action | None, Action | None]
@@ -118,7 +120,7 @@ class BattleReplay:
     teams: tuple[tuple[Pokemon, ...], tuple[Pokemon, ...]]
     snapshots: tuple[BattleSnapshot, ...]
     seed: int
-    max_turns: int
+    max_time: float
     winner: Winner
 
 
@@ -141,7 +143,7 @@ def _snapshot_state(state: BattleState) -> tuple[TeamSnapshot, TeamSnapshot]:
             TeamSnapshot(
                 active_idx=int(team.active_idx),
                 shields=int(team.shields),
-                switch_timer=int(team.switch_timer),
+                switch_timer=float(team.switch_timer),
                 fast_move_cooldown=int(team.fast_move_cooldown),
                 pokemon=mons,
             )
@@ -172,14 +174,23 @@ def _build_step_log(
     prev_phase: Phase,
     prev_teams: tuple[TeamSnapshot, TeamSnapshot],
     next_turn: int,
+    next_phase: Phase,
     next_winner: Winner,
     next_teams: tuple[TeamSnapshot, TeamSnapshot],
     actions: tuple[Action, Action],
     teams_meta: tuple[tuple[Pokemon, ...], tuple[Pokemon, ...]],
+    *,
+    display_turn: int | None = None,
 ) -> tuple[str, ...]:
     """Generate human-readable log lines describing what happened during a single engine step."""
     lines: list[str] = []
-    prefix = f"T{next_turn:03d}"
+    prefix = f"T{(display_turn if display_turn is not None else next_turn):03d}"
+
+    cm_resolved_immediately = (
+        prev_phase == Phase.TURN
+        and next_phase != Phase.SHIELD_DECISION
+        and any(_charged_move_index(a) is not None for a in actions)
+    )
 
     for player in (0, 1):
         action = actions[player]
@@ -215,7 +226,9 @@ def _build_step_log(
         prev_mon = prev_team.pokemon[active_idx]
         next_mon = next_team.pokemon[active_idx]
 
-        if prev_phase == Phase.SHIELD_DECISION and next_mon.hp < prev_mon.hp:
+        if (prev_phase == Phase.SHIELD_DECISION or cm_resolved_immediately) and (
+            next_mon.hp < prev_mon.hp
+        ):
             dmg = prev_mon.hp - next_mon.hp
             lines.append(f"{prefix} {p_label} {active_name} took {dmg} damage")
 
@@ -229,14 +242,22 @@ def _build_step_log(
                 sign = "+" if def_diff > 0 else ""
                 lines.append(f"{prefix} {p_label} {active_name} Def {sign}{def_diff}")
 
-    # Report faints cleanly
+    # Report faints and any automatic switch-in of a player's last remaining Pokémon
     for player in (0, 1):
+        p_label = f"P{player + 1}"
+        fainted_active = False
         for idx in range(len(teams_meta[player])):
             was_alive = prev_teams[player].pokemon[idx].is_alive
             now_alive = next_teams[player].pokemon[idx].is_alive
             if was_alive and not now_alive:
                 fainted_name = teams_meta[player][idx].species.name
-                lines.append(f"{prefix} P{player + 1} {fainted_name} fainted!")
+                lines.append(f"{prefix} {p_label} {fainted_name} fainted!")
+                if idx == prev_teams[player].active_idx:
+                    fainted_active = True
+
+        if fainted_active and next_teams[player].active_idx != prev_teams[player].active_idx:
+            incoming = teams_meta[player][next_teams[player].active_idx].species.name
+            lines.append(f"{prefix} {p_label} sent out {incoming}")
 
     if next_winner != Winner.NONE:
         if next_winner == Winner.PLAYER_0:
@@ -356,7 +377,9 @@ def record_battle(
         BattleSnapshot(
             step_index=0,
             turn=int(state.turn),
+            time=float(state.time),
             phase=state.phase,
+            is_charged_move=False,
             winner=state.winner,
             teams=initial_teams,
             actions=(None, None),
@@ -370,113 +393,119 @@ def record_battle(
         )
     ]
 
-    for step_idx in range(1, max_steps + 1):
+    for _ in range(1, max_steps + 1):
         if engine.is_done:
             break
 
-        prev_state = engine.state()
-        prev_turn = int(prev_state.turn)
-        prev_phase = prev_state.phase
-        prev_teams = snapshots[-1].teams
-        prev_pending = (
-            bool(prev_state.teams[0].pending_fast_move),
-            bool(prev_state.teams[1].pending_fast_move),
+        start_state = engine.state()
+        start_turn = int(start_state.turn)
+        start_phase = start_state.phase
+        start_teams = snapshots[-1].teams
+        start_pending = (
+            bool(start_state.teams[0].pending_fast_move),
+            bool(start_state.teams[1].pending_fast_move),
         )
 
         a0 = bot0.choose_action(engine, 0)
         a1 = bot1.choose_action(engine, 1)
-        engine.step(a0, a1)
+        cm_used = (
+            _charged_move_index(a0) if start_phase == Phase.TURN else None,
+            _charged_move_index(a1) if start_phase == Phase.TURN else None,
+        )
+        is_cm_turn = cm_used[0] is not None or cm_used[1] is not None
+        display_turn = start_turn + 1 if start_phase == Phase.TURN else start_turn
 
-        next_state = engine.state()
-        next_teams = _snapshot_state(next_state)
+        engine.step(a0, a1)
+        cur_state = engine.state()
+        cur_teams = _snapshot_state(cur_state)
+        log_entries: list[str] = list(
+            _build_step_log(
+                prev_turn=start_turn,
+                prev_phase=start_phase,
+                prev_teams=start_teams,
+                next_turn=int(cur_state.turn),
+                next_phase=cur_state.phase,
+                next_winner=cur_state.winner,
+                next_teams=cur_teams,
+                actions=(a0, a1),
+                teams_meta=teams_tuple,
+                display_turn=display_turn,
+            )
+        )
+
+        # Fold all intra-turn sub-decisions (ShieldDecision, CMP follow-up, PostChargedSwitch)
+        # into the single game turn snapshot so each Turn progresses turn by 1.
+        while (
+            start_phase == Phase.TURN and not engine.is_done and int(cur_state.turn) == start_turn
+        ):
+            sub_prev_turn = int(cur_state.turn)
+            sub_prev_phase = cur_state.phase
+            sub_prev_teams = cur_teams
+
+            sub_a0 = bot0.choose_action(engine, 0)
+            sub_a1 = bot1.choose_action(engine, 1)
+            engine.step(sub_a0, sub_a1)
+
+            cur_state = engine.state()
+            cur_teams = _snapshot_state(cur_state)
+            log_entries.extend(
+                _build_step_log(
+                    prev_turn=sub_prev_turn,
+                    prev_phase=sub_prev_phase,
+                    prev_teams=sub_prev_teams,
+                    next_turn=int(cur_state.turn),
+                    next_phase=cur_state.phase,
+                    next_winner=cur_state.winner,
+                    next_teams=cur_teams,
+                    actions=(sub_a0, sub_a1),
+                    teams_meta=teams_tuple,
+                    display_turn=display_turn,
+                )
+            )
+
         next_pending = (
-            bool(next_state.teams[0].pending_fast_move),
-            bool(next_state.teams[1].pending_fast_move),
+            bool(cur_state.teams[0].pending_fast_move),
+            bool(cur_state.teams[1].pending_fast_move),
         )
         fast_used = (
-            prev_phase == Phase.TURN and a0 == Action.FAST_MOVE,
-            prev_phase == Phase.TURN and a1 == Action.FAST_MOVE,
+            start_phase == Phase.TURN and a0 == Action.FAST_MOVE,
+            start_phase == Phase.TURN and a1 == Action.FAST_MOVE,
         )
         fast_progress = (
             _compute_fast_move_progress(
-                prev_phase,
-                prev_teams[0],
-                prev_pending[0],
-                next_teams[0],
+                start_phase,
+                start_teams[0],
+                start_pending[0],
+                cur_teams[0],
                 next_pending[0],
                 a0,
                 teams_tuple[0],
             ),
             _compute_fast_move_progress(
-                prev_phase,
-                prev_teams[1],
-                prev_pending[1],
-                next_teams[1],
+                start_phase,
+                start_teams[1],
+                start_pending[1],
+                cur_teams[1],
                 next_pending[1],
                 a1,
                 teams_tuple[1],
             ),
         )
-        cm_used = (
-            _charged_move_index(a0) if prev_phase == Phase.TURN else None,
-            _charged_move_index(a1) if prev_phase == Phase.TURN else None,
-        )
-        log_entries = _build_step_log(
-            prev_turn=prev_turn,
-            prev_phase=prev_phase,
-            prev_teams=prev_teams,
-            next_turn=int(next_state.turn),
-            next_winner=next_state.winner,
-            next_teams=next_teams,
-            actions=(a0, a1),
-            teams_meta=teams_tuple,
-        )
-
-        # Fold 0-turn PostChargedSwitch into the charged-move resolution frame so the
-        # TUI never shows a separate POST-CM phase or a 0/N dead frame before the next turn.
-        if next_state.phase == Phase.POST_CHARGED_SWITCH and not engine.is_done:
-            sw0 = bot0.choose_action(engine, 0)
-            sw1 = bot1.choose_action(engine, 1)
-            engine.step(sw0, sw1)
-            post_state = engine.state()
-            post_teams = _snapshot_state(post_state)
-            post_logs = _build_step_log(
-                prev_turn=int(next_state.turn),
-                prev_phase=Phase.POST_CHARGED_SWITCH,
-                prev_teams=next_teams,
-                next_turn=int(post_state.turn),
-                next_winner=post_state.winner,
-                next_teams=post_teams,
-                actions=(sw0, sw1),
-                teams_meta=teams_tuple,
-            )
-            log_entries = (*log_entries, *post_logs)
-
-            updated_progress = list(fast_progress)
-            for p_idx in (0, 1):
-                if post_teams[p_idx].active_idx != next_teams[p_idx].active_idx:
-                    new_fm = teams_tuple[p_idx][post_teams[p_idx].active_idx].fast_move
-                    updated_progress[p_idx] = FastMoveProgress(
-                        elapsed=0,
-                        total=new_fm.turns if new_fm else 0,
-                        landed=False,
-                    )
-            fast_progress = (updated_progress[0], updated_progress[1])
-            next_state = post_state
-            next_teams = post_teams
 
         snapshots.append(
             BattleSnapshot(
                 step_index=len(snapshots),
-                turn=int(next_state.turn),
-                phase=next_state.phase,
-                winner=next_state.winner,
-                teams=next_teams,
+                turn=int(cur_state.turn),
+                time=float(cur_state.time),
+                phase=cur_state.phase,
+                is_charged_move=is_cm_turn,
+                winner=cur_state.winner,
+                teams=cur_teams,
                 actions=(a0, a1),
                 fast_move_used=fast_used,
                 fast_move_progress=fast_progress,
                 charged_move_used=cm_used,
-                log_entries=log_entries,
+                log_entries=tuple(log_entries),
             )
         )
 
@@ -485,7 +514,7 @@ def record_battle(
         teams=teams_tuple,
         snapshots=tuple(snapshots),
         seed=seed,
-        max_turns=int(engine.config().max_turns),
+        max_time=float(engine.config().max_time),
         winner=final_state.winner,
     )
 

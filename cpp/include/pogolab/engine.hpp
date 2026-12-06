@@ -60,9 +60,11 @@ private:
     void step_forced_switch(Action action0, Action action1);
 
     void perform_switch(int player, int slot, bool voluntary) noexcept;
+    void resolve_fast_moves(bool swapped0, bool swapped1) noexcept;
     void begin_charged_move();
     void resolve_charged_move(bool shielded);
-    void advance_clock(int turns, bool skip_timer_p0 = false, bool skip_timer_p1 = false) noexcept;
+    void advance_time(float seconds, bool skip_timer_p0 = false, bool skip_timer_p1 = false) noexcept;
+    void finish_turn() noexcept;
     bool check_battle_end() noexcept;
     void resolve_timeout() noexcept;
     void sync_rng_state() noexcept { state_.rng_state = rng_.state; }
