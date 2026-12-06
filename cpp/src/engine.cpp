@@ -660,6 +660,12 @@ BattleState BattleEngine::blind_state(int player) const noexcept {
             ps.revealed_charged = {false, false};
         }
     }
+    if (copy.cm_attacker == opp) {
+        copy.cm_move_idx = -1;
+    }
+    if (copy.cmp_queued_player == opp) {
+        copy.cmp_queued_move_idx = -1;
+    }
     copy.rng_state = 0;
     return copy;
 }

@@ -626,6 +626,44 @@ def test_blind_state_masks_hidden_opponent_info() -> None:
     assert blind0.teams[1].pokemon[1].max_hp == -1
 
 
+def test_blind_state_masks_incoming_charged_move_before_shield_decision() -> None:
+    chart = _make_neutral_chart()
+    engine = BattleEngine(chart)
+
+    bait = _make_cm(power=35, energy_cost=35)
+    nuke = _make_cm(power=110, energy_cost=50)
+    mon0 = _make_mon(
+        attack=125.0, max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[bait, nuke]
+    )
+    mon1 = _make_mon(
+        attack=120.0, max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[bait, nuke]
+    )
+
+    engine.reset([mon0], [mon1], seed=1)
+    engine.step(Action.FAST_MOVE, Action.FAST_MOVE)
+    # CMP tie: P0 throws nuke (idx 1), P1 queues bait (idx 0).
+    engine.step(Action.CHARGED_MOVE_1, Action.CHARGED_MOVE_0)
+    assert engine.state().phase == Phase.SHIELD_DECISION
+    assert engine.state().cm_attacker == 0
+    assert engine.state().cm_move_idx == 1
+    assert engine.state().cmp_queued_player == 1
+    assert engine.state().cmp_queued_move_idx == 0
+
+    # Defender (P1) must NOT see which move P0 threw, but still sees their own queued move.
+    blind1 = engine.blind_state(1)
+    assert blind1.cm_attacker == 0
+    assert blind1.cm_move_idx == -1
+    assert blind1.cmp_queued_player == 1
+    assert blind1.cmp_queued_move_idx == 0
+
+    # Attacker (P0) sees their own move, but must NOT see which move P1 queued on CMP.
+    blind0 = engine.blind_state(0)
+    assert blind0.cm_attacker == 0
+    assert blind0.cm_move_idx == 1
+    assert blind0.cmp_queued_player == 1
+    assert blind0.cmp_queued_move_idx == -1
+
+
 def test_real_game_data_3v3_deterministic_battles() -> None:
     game_data = load_game_data()
 

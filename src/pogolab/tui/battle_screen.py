@@ -184,7 +184,7 @@ class BattleScreen(Screen[None]):
         Binding("up", "speed_up", "Faster", priority=True),
         Binding("down", "speed_down", "Slower", priority=True),
         Binding("tab", "toggle_log", "Log", priority=True),
-        Binding("r", "roll_matchup", "New Matchup", priority=True),
+        Binding("n", "roll_matchup", "New Matchup", priority=True),
         Binding("escape", "go_home", "Home", priority=True),
     ]
 

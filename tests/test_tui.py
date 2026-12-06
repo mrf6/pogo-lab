@@ -454,12 +454,12 @@ def test_battle_screen_controls_layout_and_scrubbing():
             assert screen.show_log is False
             assert not log_panel.has_class("-visible")
 
-            # Pressing r rolls a fresh matchup and resets turn to 0
+            # Pressing n rolls a fresh matchup and resets turn to 0
             await pilot.press("right")
             await pilot.pause()
             assert screen.turn == 1
             first_seed = screen.replay.seed
-            await pilot.press("r")
+            await pilot.press("n")
             await pilot.pause()
             assert screen.turn == 0
             assert screen.replay.seed != first_seed

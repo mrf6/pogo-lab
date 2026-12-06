@@ -6,8 +6,7 @@ reinforcement learning and large-scale raid simulations.
 
 ## Development
 
-Prerequisites: [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer. uv can
-install Python if a compatible interpreter is not already available.
+Prerequisites: [uv](https://docs.astral.sh/uv/), Python 3.12+, CMake 3.18+, and a C++20 compiler (for the native battle engine extension). uv can install Python if a compatible interpreter is not already available.
 
 ```sh
 uv sync --locked
@@ -41,10 +40,14 @@ uv run pogolab
 
 Keybindings:
 - `1` (or `Enter`) on Home: open Rank Checker
+- `2` on Home: open Battle Sim Visualizer
 - `Tab` in Pokémon search: autocomplete the top prefix match
 - `Shift+Tab`: cycle PvP league (Great, Ultra, Master)
 - `Ctrl+B`: toggle Best Buddy max level (Lv 50 / Lv 51)
 - `Ctrl+F`: cycle IV floor preset (Wild, Friend, Raid/Egg, Lucky)
+- `p` / `Left` / `Right` / `Up` / `Down` in Battle Sim: play/pause, scrub turns, and adjust playback speed
+- `Tab` in Battle Sim: toggle battle turn log
+- `n` in Battle Sim: new battle
 - `Esc`: dismiss autocomplete or return to Home
 - `Ctrl+C`: quit
 
