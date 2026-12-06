@@ -41,7 +41,6 @@ from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
 
 _PHASE_LABELS: dict[Phase, tuple[str, str]] = {
     Phase.TURN: ("TURN", "#3B82F6"),
-    Phase.FORCED_SWITCH: ("SWITCH", "#A855F7"),
     Phase.FINISHED: ("FINISHED", "#22C55E"),
 }
 
@@ -180,8 +179,8 @@ class BattleScreen(Screen[None]):
 
     BINDINGS = [
         Binding("p", "toggle_play", "Play/Pause", priority=True),
-        Binding("left", "prev_step", "Prev", priority=True),
-        Binding("right", "next_step", "Next", priority=True),
+        Binding("left", "prev_turn", "Prev", priority=True),
+        Binding("right", "next_turn", "Next", priority=True),
         Binding("up", "speed_up", "Faster", priority=True),
         Binding("down", "speed_down", "Slower", priority=True),
         Binding("tab", "toggle_log", "Log", priority=True),
@@ -189,7 +188,7 @@ class BattleScreen(Screen[None]):
         Binding("escape", "go_home", "Home", priority=True),
     ]
 
-    step_index: reactive[int] = reactive(0)
+    turn: reactive[int] = reactive(0)
     is_playing: reactive[bool] = reactive(False)
     speed_index: reactive[int] = reactive(2)  # 1.0x
     show_log: reactive[bool] = reactive(False)
@@ -216,7 +215,7 @@ class BattleScreen(Screen[None]):
 
     @property
     def current_snapshot(self) -> BattleSnapshot:
-        return self.replay.snapshots[self.step_index]
+        return self.replay.snapshots[self.turn]
 
     def _build_random_replay(self) -> BattleReplay:
         team0, team1 = generate_random_gl_teams(self.game_data, rng=self._rng)
@@ -352,13 +351,13 @@ class BattleScreen(Screen[None]):
             self._playback_timer = self.set_interval(interval, self._advance_playback)
 
     def _advance_playback(self) -> None:
-        last_idx = len(self.replay.snapshots) - 1
-        if self.step_index < last_idx:
-            self.step_index += 1
+        last_turn = len(self.replay.snapshots) - 1
+        if self.turn < last_turn:
+            self.turn += 1
         else:
             self.is_playing = False
 
-    def watch_step_index(self) -> None:
+    def watch_turn(self) -> None:
         if self.is_mounted:
             self._render_snapshot()
 
@@ -381,19 +380,19 @@ class BattleScreen(Screen[None]):
             self._render_log()
 
     def action_toggle_play(self) -> None:
-        if not self.is_playing and self.step_index >= len(self.replay.snapshots) - 1:
-            self.step_index = 0
+        if not self.is_playing and self.turn >= len(self.replay.snapshots) - 1:
+            self.turn = 0
         self.is_playing = not self.is_playing
 
-    def action_prev_step(self) -> None:
+    def action_prev_turn(self) -> None:
         self.is_playing = False
-        if self.step_index > 0:
-            self.step_index -= 1
+        if self.turn > 0:
+            self.turn -= 1
 
-    def action_next_step(self) -> None:
+    def action_next_turn(self) -> None:
         self.is_playing = False
-        if self.step_index < len(self.replay.snapshots) - 1:
-            self.step_index += 1
+        if self.turn < len(self.replay.snapshots) - 1:
+            self.turn += 1
 
     def action_speed_up(self) -> None:
         if self.speed_index < len(PLAYBACK_SPEEDS) - 1:
@@ -410,10 +409,10 @@ class BattleScreen(Screen[None]):
         self.is_playing = False
         self.replay = self._build_random_replay()
         self._widget_sprite_keys.clear()
-        if self.step_index == 0:
+        if self.turn == 0:
             self._render_snapshot()
         else:
-            self.step_index = 0
+            self.turn = 0
 
     def action_go_home(self) -> None:
         self.is_playing = False
@@ -427,14 +426,13 @@ class BattleScreen(Screen[None]):
             phase_text, phase_color = ("CHARGED MOVE", "#F59E0B")
         else:
             phase_text, phase_color = _PHASE_LABELS.get(snap.phase, (str(snap.phase), "#9CA3AF"))
-        total_steps = len(self.replay.snapshots) - 1
+        total_turns = len(self.replay.snapshots) - 1
 
         clock = self.query_one("#battle-clock", Static)
         clock.update(
-            f"[bold]Turn {snap.turn:>3}[/bold] "
+            f"[bold]Turn {snap.turn:>3}[/bold][dim]/{total_turns:<3}[/dim] "
             f"[dim]({snap.time:>5.1f}s/{self.replay.max_time:.0f}s)[/dim]   "
-            f"[bold black on {phase_color}] {phase_text:^12} [/]   "
-            f"[dim]Step {snap.step_index:>3}/{total_steps:<3}[/dim]"
+            f"[bold black on {phase_color}] {phase_text:^12} [/]"
         )
 
         speed_str = f"{self.playback_speed:g}x"
@@ -551,9 +549,9 @@ class BattleScreen(Screen[None]):
 
     def _render_log(self) -> None:
         lines: list[str] = []
-        for idx in range(self.step_index + 1):
+        for idx in range(self.turn + 1):
             snap = self.replay.snapshots[idx]
-            is_current = idx == self.step_index
+            is_current = idx == self.turn
             for entry in snap.log_entries:
                 escaped = escape(entry)
                 if is_current:

@@ -97,9 +97,8 @@ class FastMoveProgress:
 
 @dataclass(frozen=True, slots=True)
 class BattleSnapshot:
-    """Immutable battle state snapshot + structured turn log for one recorded step."""
+    """Immutable battle state snapshot + structured turn log for one game turn."""
 
-    step_index: int
     turn: int
     time: float
     phase: Phase
@@ -359,9 +358,9 @@ def record_battle(
     bot1: BattleBot,
     *,
     seed: int = 0,
-    max_steps: int = 5000,
+    max_turns: int = 5000,
 ) -> BattleReplay:
-    """Simulate a full battle and record per-step snapshots and turn log entries."""
+    """Simulate a full battle and record one snapshot and turn log per game turn."""
     engine = create_engine(game_data)
     engine.reset(to_team_data(team0), to_team_data(team1), seed=seed)
 
@@ -375,7 +374,6 @@ def record_battle(
 
     snapshots: list[BattleSnapshot] = [
         BattleSnapshot(
-            step_index=0,
             turn=int(state.turn),
             time=float(state.time),
             phase=state.phase,
@@ -393,7 +391,7 @@ def record_battle(
         )
     ]
 
-    for _ in range(1, max_steps + 1):
+    for _ in range(1, max_turns + 1):
         if engine.is_done:
             break
 
@@ -409,11 +407,11 @@ def record_battle(
         a0 = bot0.choose_action(engine, 0)
         a1 = bot1.choose_action(engine, 1)
         cm_used = (
-            _charged_move_index(a0) if start_phase == Phase.TURN else None,
-            _charged_move_index(a1) if start_phase == Phase.TURN else None,
+            _charged_move_index(a0),
+            _charged_move_index(a1),
         )
         is_cm_turn = cm_used[0] is not None or cm_used[1] is not None
-        display_turn = start_turn + 1 if start_phase == Phase.TURN else start_turn
+        display_turn = start_turn + 1
 
         engine.step(a0, a1)
         cur_state = engine.state()
@@ -433,11 +431,9 @@ def record_battle(
             )
         )
 
-        # Fold all intra-turn sub-decisions (ShieldDecision, CMP follow-up, PostChargedSwitch)
-        # into the single game turn snapshot so each Turn progresses turn by 1.
-        while (
-            start_phase == Phase.TURN and not engine.is_done and int(cur_state.turn) == start_turn
-        ):
+        # Fold all intra-turn sub-decisions (ShieldDecision, CMP follow-up,
+        # PostChargedSwitch, ForcedSwitch) so every snapshot is exactly 1 game turn.
+        while not engine.is_done and cur_state.phase != Phase.TURN:
             sub_prev_turn = int(cur_state.turn)
             sub_prev_phase = cur_state.phase
             sub_prev_teams = cur_teams
@@ -468,33 +464,35 @@ def record_battle(
             bool(cur_state.teams[1].pending_fast_move),
         )
         fast_used = (
-            start_phase == Phase.TURN and a0 == Action.FAST_MOVE,
-            start_phase == Phase.TURN and a1 == Action.FAST_MOVE,
+            a0 == Action.FAST_MOVE,
+            a1 == Action.FAST_MOVE,
         )
-        fast_progress = (
-            _compute_fast_move_progress(
-                start_phase,
-                start_teams[0],
-                start_pending[0],
-                cur_teams[0],
-                next_pending[0],
-                a0,
-                teams_tuple[0],
-            ),
-            _compute_fast_move_progress(
-                start_phase,
-                start_teams[1],
-                start_pending[1],
-                cur_teams[1],
-                next_pending[1],
-                a1,
-                teams_tuple[1],
-            ),
-        )
+        fast_progress_list: list[FastMoveProgress] = []
+        for p_idx, action in ((0, a0), (1, a1)):
+            if cur_teams[p_idx].active_idx != start_teams[p_idx].active_idx:
+                new_fm = teams_tuple[p_idx][cur_teams[p_idx].active_idx].fast_move
+                fast_progress_list.append(
+                    FastMoveProgress(
+                        elapsed=0,
+                        total=new_fm.turns if new_fm else 0,
+                        landed=False,
+                    )
+                )
+            else:
+                fast_progress_list.append(
+                    _compute_fast_move_progress(
+                        start_phase,
+                        start_teams[p_idx],
+                        start_pending[p_idx],
+                        cur_teams[p_idx],
+                        next_pending[p_idx],
+                        action,
+                        teams_tuple[p_idx],
+                    )
+                )
 
         snapshots.append(
             BattleSnapshot(
-                step_index=len(snapshots),
                 turn=int(cur_state.turn),
                 time=float(cur_state.time),
                 phase=cur_state.phase,
@@ -503,7 +501,7 @@ def record_battle(
                 teams=cur_teams,
                 actions=(a0, a1),
                 fast_move_used=fast_used,
-                fast_move_progress=fast_progress,
+                fast_move_progress=(fast_progress_list[0], fast_progress_list[1]),
                 charged_move_used=cm_used,
                 log_entries=tuple(log_entries),
             )

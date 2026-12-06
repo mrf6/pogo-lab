@@ -260,8 +260,7 @@ def test_battle_replay_generation_and_modulo_energy_bar():
 
     replay = record_battle(game_data, team0, team1, GreedyBot(), GreedyBot(), seed=99)
     assert len(replay.snapshots) > 5
-    assert replay.snapshots[0].step_index == 0
-    assert replay.snapshots[0].turn == 0
+    assert all(snap.turn == idx for idx, snap in enumerate(replay.snapshots))
     assert replay.winner in (Winner.PLAYER_0, Winner.PLAYER_1, Winner.TIE)
     assert replay.snapshots[-1].winner == replay.winner
 
@@ -299,11 +298,8 @@ def test_battle_replay_generation_and_modulo_energy_bar():
     widths = {len(Text.from_markup(render_hp_bar(hp, 150)).plain) for hp in (150, 99, 9, 0)}
     assert len(widths) == 1
 
-    # ShieldDecision and PostChargedSwitch are folded into the single charged-move turn frame
-    assert all(
-        snap.phase not in (Phase.SHIELD_DECISION, Phase.POST_CHARGED_SWITCH)
-        for snap in replay.snapshots
-    )
+    # All intra-turn sub-phases are folded so every snapshot is 1:1 with Turn
+    assert all(snap.phase in (Phase.TURN, Phase.FINISHED) for snap in replay.snapshots)
     assert any(snap.is_charged_move for snap in replay.snapshots)
 
 
@@ -349,12 +345,10 @@ def test_fast_move_loading_progress_aligns_with_damage():
     all_logs = [entry for snap in replay.snapshots for entry in snap.log_entries]
     assert any("took " in entry and "damage" in entry for entry in all_logs)
 
-    # No SHIELD_DECISION or POST_CHARGED_SWITCH frames in replay; each CM turn advances turn by 1
-    # and time by 8.0s (or 16.0s on CMP), and the next frame resumes at 1/N fast moves.
-    assert all(
-        snap.phase not in (Phase.SHIELD_DECISION, Phase.POST_CHARGED_SWITCH)
-        for snap in replay.snapshots
-    )
+    # No sub-phase frames in replay; each turn is 1:1 with snapshots, and each CM turn advances
+    # turn by 1 and time by 8.0s (or 16.0s on CMP), with the next turn resuming at 1/N fast moves.
+    assert all(snap.turn == idx for idx, snap in enumerate(replay.snapshots))
+    assert all(snap.phase in (Phase.TURN, Phase.FINISHED) for snap in replay.snapshots)
     cm_indices = [idx for idx, snap in enumerate(replay.snapshots) if snap.is_charged_move]
     assert cm_indices
     first_cm_idx = cm_indices[0]
@@ -379,7 +373,7 @@ def test_battle_screen_controls_layout_and_scrubbing():
 
             screen = app.screen
             assert isinstance(screen, BattleScreen)
-            assert screen.step_index == 0
+            assert screen.turn == 0
             assert screen.is_playing is False
             assert screen.playback_speed == 1.0
             assert screen.show_log is False
@@ -412,17 +406,17 @@ def test_battle_screen_controls_layout_and_scrubbing():
             p0_sw = screen.query_one("#p0-switch-timer")
             assert p0_b0.region.x < p0_b1.region.x < p0_sw.region.x
 
-            # Step forward/backward with Right / Left arrows
+            # Step forward/backward across turns with Right / Left arrows
             await pilot.press("right")
             await pilot.pause()
-            assert screen.step_index == 1
-            # Step 1 in Greedy vs Greedy starts fast moves on both sides
+            assert screen.turn == 1
+            # Turn 1 in Greedy vs Greedy starts fast moves on both sides
             assert screen.query_one("#p0-fast-move", FastMoveMeter).has_class("-active-move")
             assert screen.query_one("#p1-fast-move", FastMoveMeter).has_class("-active-move")
 
             await pilot.press("left")
             await pilot.pause()
-            assert screen.step_index == 0
+            assert screen.turn == 0
             assert not screen.query_one("#p0-fast-move", FastMoveMeter).has_class("-active-move")
 
             # Speed controls Up / Down across PLAYBACK_SPEEDS
@@ -460,14 +454,14 @@ def test_battle_screen_controls_layout_and_scrubbing():
             assert screen.show_log is False
             assert not log_panel.has_class("-visible")
 
-            # Pressing r rolls a fresh matchup and resets step_index to 0
+            # Pressing r rolls a fresh matchup and resets turn to 0
             await pilot.press("right")
             await pilot.pause()
-            assert screen.step_index == 1
+            assert screen.turn == 1
             first_seed = screen.replay.seed
             await pilot.press("r")
             await pilot.pause()
-            assert screen.step_index == 0
+            assert screen.turn == 0
             assert screen.replay.seed != first_seed
 
             # Esc returns to HomeScreen
