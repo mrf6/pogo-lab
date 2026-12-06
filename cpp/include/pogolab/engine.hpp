@@ -60,6 +60,7 @@ private:
     void step_forced_switch(Action action0, Action action1);
 
     void perform_switch(int player, int slot, bool voluntary) noexcept;
+    std::array<bool, 2> apply_voluntary_switches(Action action0, Action action1) noexcept;
     void resolve_fast_moves(bool swapped0, bool swapped1) noexcept;
     void begin_charged_move();
     void resolve_charged_move(bool shielded);

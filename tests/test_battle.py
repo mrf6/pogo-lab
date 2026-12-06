@@ -324,6 +324,80 @@ def test_self_debuff_applies_before_in_progress_fast_move_and_zero_turn_post_cm_
     assert st.teams[0].switch_timer == pytest.approx(config.switch_cooldown)
 
 
+def test_cmp_tie_with_simultaneous_zero_turn_post_cm_switches() -> None:
+    chart = _make_neutral_chart()
+    config = BattleConfig()
+    config.initial_shields = 0
+    engine = BattleEngine(chart, config)
+
+    cm = _make_cm(power=30, energy_cost=35)
+    lead0 = _make_mon(
+        attack=125.0, max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[cm]
+    )
+    back0 = _make_mon(max_hp=200)
+    lead1 = _make_mon(
+        attack=120.0, max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[cm]
+    )
+    back1 = _make_mon(max_hp=200)
+
+    engine.reset([lead0, back0], [lead1, back1], seed=17)
+    engine.step(Action.FAST_MOVE, Action.FAST_MOVE)
+    turn_before = engine.state().turn
+    time_before = engine.state().time
+
+    # Both throw CM simultaneously (0 shields) -> both resolve (+16.0s), then offer 0-turn switch.
+    engine.step(Action.CHARGED_MOVE_0, Action.CHARGED_MOVE_0)
+    st = engine.state()
+    assert st.phase == Phase.POST_CHARGED_SWITCH
+    assert st.turn == turn_before
+    assert st.time == pytest.approx(time_before + 2.0 * config.charged_move_time)
+
+    # Both players simultaneously take the 0-turn switch -> +1 turn total, still +16.0s.
+    engine.step(Action.SWITCH_1, Action.SWITCH_1)
+    st = engine.state()
+    assert st.phase == Phase.TURN
+    assert st.turn == turn_before + 1
+    assert st.time == pytest.approx(time_before + 2.0 * config.charged_move_time)
+    assert st.teams[0].active_idx == 1
+    assert st.teams[1].active_idx == 1
+    assert st.teams[0].switch_timer == pytest.approx(config.switch_cooldown)
+    assert st.teams[1].switch_timer == pytest.approx(config.switch_cooldown)
+
+
+def test_switch_timer_expiring_during_cm_unlocks_zero_turn_switch() -> None:
+    chart = _make_neutral_chart()
+    config = BattleConfig()
+    config.initial_shields = 0
+    config.switch_cooldown = 8.0  # short cooldown so a single 8s CM expires it
+    engine = BattleEngine(chart, config)
+
+    cm = _make_cm(power=20, energy_cost=35)
+    lead0 = _make_mon(max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[cm])
+    back0 = _make_mon(max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[cm])
+    lead1 = _make_mon(max_hp=200, fast_power=1, fast_energy=50, fast_turns=1, charged=[cm])
+
+    engine.reset([lead0, back0], [lead1], seed=21)
+    # P0 switches (sets 8.0s switch timer), P1 charges energy.
+    engine.step(Action.SWITCH_1, Action.FAST_MOVE)
+    assert engine.state().teams[0].active_idx == 1
+    assert engine.state().teams[0].switch_timer == pytest.approx(8.0)
+
+    # P1 throws CM (8.0s) -> P0's switch timer drops 8.0s -> 0.0s, unlocking 0-turn switch!
+    turn_before = engine.state().turn
+    engine.step(Action.WAIT, Action.CHARGED_MOVE_0)
+    st = engine.state()
+    assert st.phase == Phase.POST_CHARGED_SWITCH
+    assert st.teams[0].switch_timer == pytest.approx(0.0)
+    assert Action.SWITCH_0 in engine.legal_actions(0)
+
+    engine.step(Action.SWITCH_0, Action.WAIT)
+    st = engine.state()
+    assert st.phase == Phase.TURN
+    assert st.turn == turn_before + 1
+    assert st.teams[0].active_idx == 0
+    assert st.teams[0].switch_timer == pytest.approx(config.switch_cooldown)
+
+
 # ---------------------------------------------------------------------------
 # CMP (Base Effective Attack Only — Ignores Shadow & Stat Stages)
 # ---------------------------------------------------------------------------

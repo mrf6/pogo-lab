@@ -318,6 +318,19 @@ void BattleEngine::perform_switch(int player, int slot, bool voluntary) noexcept
     }
 }
 
+std::array<bool, 2> BattleEngine::apply_voluntary_switches(Action action0, Action action1) noexcept {
+    const std::array<Action, 2> actions = {action0, action1};
+    std::array<bool, 2> swapped = {false, false};
+    for (int p = 0; p < 2; ++p) {
+        const int slot = action_to_switch_slot(actions[static_cast<std::size_t>(p)]);
+        if (slot >= 0) {
+            perform_switch(p, slot, /*voluntary=*/true);
+            swapped[static_cast<std::size_t>(p)] = true;
+        }
+    }
+    return swapped;
+}
+
 void BattleEngine::advance_time(float seconds, bool skip_timer_p0, bool skip_timer_p1) noexcept {
     if (seconds <= 0.0f) {
         return;
@@ -452,17 +465,10 @@ void BattleEngine::resolve_fast_moves(bool swapped0, bool swapped1) noexcept {
 
 void BattleEngine::step_turn(Action action0, Action action1) {
     const std::array<Action, 2> actions = {action0, action1};
-    std::array<bool, 2> swapped = {false, false};
 
     // 1. Voluntary 1-turn swaps have highest priority.
     // Incoming Pokemon will receive any fast move or charged move landing this turn.
-    for (int p = 0; p < 2; ++p) {
-        const int slot = action_to_switch_slot(actions[static_cast<std::size_t>(p)]);
-        if (slot >= 0) {
-            perform_switch(p, slot, /*voluntary=*/true);
-            swapped[static_cast<std::size_t>(p)] = true;
-        }
-    }
+    const std::array<bool, 2> swapped = apply_voluntary_switches(action0, action1);
 
     // 2. Start fast moves for free players who chose FastMove.
     for (int p = 0; p < 2; ++p) {
@@ -596,14 +602,8 @@ void BattleEngine::resolve_charged_move(bool shielded) {
 }
 
 void BattleEngine::step_post_charged_switch(Action action0, Action action1) {
-    const std::array<Action, 2> actions = {action0, action1};
-    for (int p = 0; p < 2; ++p) {
-        const int slot = action_to_switch_slot(actions[static_cast<std::size_t>(p)]);
-        if (slot >= 0) {
-            // 0-turn switch: no extra time elapsed, incoming Pokemon acts on the next Turn.
-            perform_switch(p, slot, /*voluntary=*/true);
-        }
-    }
+    // 0-turn switch: no extra time elapsed, incoming Pokemon acts on the next Turn.
+    apply_voluntary_switches(action0, action1);
     finish_turn();
 }
 
