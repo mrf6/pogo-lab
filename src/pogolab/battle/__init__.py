@@ -18,7 +18,16 @@ from pogolab.battle._core import (
     calculate_damage,
     stat_stage_multiplier,
 )
-from pogolab.battle.bots import BattleBot, GreedyBot, RandomBot, play_battle
+from pogolab.battle.bots import (
+    BOT_SPECS,
+    DEFAULT_BOT_KEY,
+    BattleBot,
+    BotSpec,
+    GreedyBot,
+    RandomBot,
+    get_bot_spec,
+    play_battle,
+)
 from pogolab.battle.bridge import (
     create_engine,
     to_buff_data,
@@ -32,11 +41,14 @@ from pogolab.battle.bridge import (
 
 __all__ = [
     "Action",
+    "BOT_SPECS",
     "BattleBot",
     "BattleConfig",
     "BattleEngine",
     "BattleState",
+    "BotSpec",
     "ChargedMoveData",
+    "DEFAULT_BOT_KEY",
     "ElementType",
     "FastMoveData",
     "GreedyBot",
@@ -50,6 +62,7 @@ __all__ = [
     "Winner",
     "calculate_damage",
     "create_engine",
+    "get_bot_spec",
     "play_battle",
     "stat_stage_multiplier",
     "to_buff_data",

@@ -7,15 +7,17 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from pogolab.battle import (
+    DEFAULT_BOT_KEY,
     Action,
     BattleBot,
     BattleState,
     Phase,
     Winner,
     create_engine,
+    get_bot_spec,
     to_team_data,
 )
-from pogolab.data import ChargedMove, GameData, Type
+from pogolab.data import ChargedMove, GameData, Species, Type
 from pogolab.pokemon import Pokemon
 from pogolab.tui.helpers import TYPE_COLORS
 
@@ -113,6 +115,37 @@ class BattleSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class PokemonSlotConfig:
+    """User-configurable Pokémon slot (species + moveset)."""
+
+    species_id: str = ""
+    fast_move_id: str = ""
+    charged_move_ids: tuple[str, ...] = ()
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.species_id
+
+
+@dataclass(frozen=True, slots=True)
+class BattleSetupConfig:
+    """Complete 3v3 battle setup (two teams and each player's bot key)."""
+
+    teams: tuple[tuple[PokemonSlotConfig, ...], tuple[PokemonSlotConfig, ...]]
+    bot_keys: tuple[str, str] = (DEFAULT_BOT_KEY, DEFAULT_BOT_KEY)
+
+    @classmethod
+    def empty(
+        cls,
+        *,
+        team_size: int = 3,
+        bot_keys: tuple[str, str] = (DEFAULT_BOT_KEY, DEFAULT_BOT_KEY),
+    ) -> BattleSetupConfig:
+        empty_team = tuple(PokemonSlotConfig() for _ in range(team_size))
+        return cls(teams=(empty_team, empty_team), bot_keys=bot_keys)
+
+
+@dataclass(frozen=True, slots=True)
 class BattleReplay:
     """Complete pre-recorded battle for instant deterministic scrubbing."""
 
@@ -121,6 +154,8 @@ class BattleReplay:
     seed: int
     max_time: float
     winner: Winner
+    bot_keys: tuple[str, str] = (DEFAULT_BOT_KEY, DEFAULT_BOT_KEY)
+    bot_names: tuple[str, str] = ("Greedy", "Greedy")
 
 
 def _snapshot_state(state: BattleState) -> tuple[TeamSnapshot, TeamSnapshot]:
@@ -315,6 +350,135 @@ def generate_random_gl_teams(
     return (tuple(built[:team_size]), tuple(built[team_size:]))
 
 
+def random_moveset_for_species(
+    species: Species,
+    *,
+    rng: random.Random | None = None,
+) -> tuple[str, tuple[str, ...]]:
+    """Choose a random legal (fast_move_id, charged_move_ids) pair for ``species``."""
+    generator = rng if rng is not None else random.Random()
+    fast_id = generator.choice(species.fast_moves).id if species.fast_moves else ""
+    num_charged = min(2, len(species.charged_moves))
+    if num_charged > 0:
+        chosen = sorted(
+            generator.sample(species.charged_moves, num_charged),
+            key=lambda mv: (mv.energy_cost, mv.name),
+        )
+        charged_ids = tuple(mv.id for mv in chosen)
+    else:
+        charged_ids = ()
+    return fast_id, charged_ids
+
+
+def slot_from_pokemon(pokemon: Pokemon) -> PokemonSlotConfig:
+    """Convert a configured ``Pokemon`` instance into a ``PokemonSlotConfig``."""
+    return PokemonSlotConfig(
+        species_id=pokemon.species.id,
+        fast_move_id=pokemon.fast_move.id if pokemon.fast_move is not None else "",
+        charged_move_ids=tuple(mv.id for mv in pokemon.charged_moves),
+    )
+
+
+def setup_config_from_replay(replay: BattleReplay) -> BattleSetupConfig:
+    """Extract a ``BattleSetupConfig`` from an existing ``BattleReplay``."""
+    return BattleSetupConfig(
+        teams=(
+            tuple(slot_from_pokemon(mon) for mon in replay.teams[0]),
+            tuple(slot_from_pokemon(mon) for mon in replay.teams[1]),
+        ),
+        bot_keys=replay.bot_keys,
+    )
+
+
+def random_gl_team_slots(
+    game_data: GameData,
+    *,
+    rng: random.Random | None = None,
+    species_pool: Sequence[str] = GREAT_LEAGUE_META_IDS,
+    team_size: int = 3,
+) -> tuple[tuple[PokemonSlotConfig, ...], tuple[PokemonSlotConfig, ...]]:
+    """Generate two random Great League teams as ``PokemonSlotConfig`` tuples."""
+    team0, team1 = generate_random_gl_teams(
+        game_data,
+        rng=rng,
+        species_pool=species_pool,
+        team_size=team_size,
+    )
+    return (
+        tuple(slot_from_pokemon(mon) for mon in team0),
+        tuple(slot_from_pokemon(mon) for mon in team1),
+    )
+
+
+def validate_slot_config(game_data: GameData, slot: PokemonSlotConfig) -> str | None:
+    """Return an error string if ``slot`` is incomplete or invalid, else ``None``."""
+    if not slot.species_id:
+        return "Pokémon required"
+    species = game_data.species.get(slot.species_id)
+    if species is None:
+        return f"Unknown Pokémon: {slot.species_id}"
+
+    legal_fast = {mv.id for mv in species.fast_moves}
+    if not slot.fast_move_id or slot.fast_move_id not in legal_fast:
+        return f"{species.name} needs a valid fast move"
+
+    legal_charged = {mv.id for mv in species.charged_moves}
+    non_empty_cm = [cid for cid in slot.charged_move_ids if cid]
+    if not non_empty_cm:
+        return f"{species.name} needs at least 1 charged move"
+    if len(non_empty_cm) > 2:
+        return f"{species.name} can have at most 2 charged moves"
+    if len(set(non_empty_cm)) != len(non_empty_cm):
+        return f"{species.name} cannot have duplicate charged moves"
+    for cid in non_empty_cm:
+        if cid not in legal_charged:
+            return f"Invalid charged move for {species.name}"
+    return None
+
+
+def build_pokemon_from_slot(
+    game_data: GameData,
+    slot: PokemonSlotConfig,
+    *,
+    cp_cap: int | None = 1500,
+) -> Pokemon:
+    """Construct a battle-ready ``Pokemon`` from a validated ``PokemonSlotConfig``."""
+    error = validate_slot_config(game_data, slot)
+    if error is not None:
+        raise ValueError(error)
+
+    species = game_data.species[slot.species_id]
+    fast_by_id = {mv.id: mv for mv in species.fast_moves}
+    charged_by_id = {mv.id: mv for mv in species.charged_moves}
+    fast_move = fast_by_id[slot.fast_move_id]
+    charged_moves = tuple(charged_by_id[cid] for cid in slot.charged_move_ids if cid)
+    return Pokemon(
+        species,
+        cp_cap=cp_cap,
+        fast_move=fast_move,
+        charged_moves=charged_moves,
+    )
+
+
+def validate_battle_setup(game_data: GameData, config: BattleSetupConfig) -> str | None:
+    """Validate a full 3v3 ``BattleSetupConfig``; return the first error message or ``None``."""
+    for player in (0, 1):
+        p_label = f"P{player + 1}"
+        try:
+            get_bot_spec(config.bot_keys[player])
+        except ValueError as exc:
+            return f"{p_label}: {exc}"
+        team = config.teams[player]
+        if len(team) != 3:
+            return f"{p_label} must have 3 Pokémon"
+        for slot_idx, slot in enumerate(team):
+            slot_label = "Lead" if slot_idx == 0 else f"Slot {slot_idx + 1}"
+            err = validate_slot_config(game_data, slot)
+            if err is not None:
+                return f"{p_label} {slot_label}: {err}"
+    return None
+
+
 def _compute_fast_move_progress(
     prev_phase: Phase,
     prev_team: TeamSnapshot,
@@ -359,6 +523,8 @@ def record_battle(
     *,
     seed: int = 0,
     max_turns: int = 5000,
+    bot_keys: tuple[str, str] = (DEFAULT_BOT_KEY, DEFAULT_BOT_KEY),
+    bot_names: tuple[str, str] | None = None,
 ) -> BattleReplay:
     """Simulate a full battle and record one snapshot and turn log per game turn."""
     engine = create_engine(game_data)
@@ -508,12 +674,51 @@ def record_battle(
         )
 
     final_state = engine.state()
+    resolved_bot_names = (
+        bot_names
+        if bot_names is not None
+        else (get_bot_spec(bot_keys[0]).name, get_bot_spec(bot_keys[1]).name)
+    )
     return BattleReplay(
         teams=teams_tuple,
         snapshots=tuple(snapshots),
         seed=seed,
         max_time=float(engine.config().max_time),
         winner=final_state.winner,
+        bot_keys=bot_keys,
+        bot_names=resolved_bot_names,
+    )
+
+
+def record_battle_from_setup(
+    game_data: GameData,
+    config: BattleSetupConfig,
+    *,
+    seed: int = 0,
+    max_turns: int = 5000,
+) -> BattleReplay:
+    """Validate ``config``, build teams and bots, and record a complete ``BattleReplay``."""
+    error = validate_battle_setup(game_data, config)
+    if error is not None:
+        raise ValueError(error)
+
+    team0 = tuple(build_pokemon_from_slot(game_data, slot) for slot in config.teams[0])
+    team1 = tuple(build_pokemon_from_slot(game_data, slot) for slot in config.teams[1])
+    spec0 = get_bot_spec(config.bot_keys[0])
+    spec1 = get_bot_spec(config.bot_keys[1])
+    # Derive deterministic independent per-bot seeds from the battle seed
+    bot0 = spec0.create(seed=seed ^ 0x5A5A5A5A)
+    bot1 = spec1.create(seed=seed ^ 0xA5A5A5A5)
+    return record_battle(
+        game_data,
+        team0,
+        team1,
+        bot0,
+        bot1,
+        seed=seed,
+        max_turns=max_turns,
+        bot_keys=(spec0.key, spec1.key),
+        bot_names=(spec0.name, spec1.name),
     )
 
 

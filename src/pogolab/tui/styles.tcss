@@ -371,3 +371,160 @@ Screen {
     width: 100%;
     height: auto;
 }
+
+/* Battle Edit / Setup Screen */
+#edit-header {
+    height: 3;
+    padding: 0 2;
+    background: $surface;
+    border-bottom: solid $primary-background;
+    align-vertical: middle;
+}
+
+#edit-title {
+    width: auto;
+    height: auto;
+    margin-right: 2;
+}
+
+#edit-validation {
+    width: 1fr;
+    height: auto;
+    text-align: right;
+    margin-right: 2;
+}
+
+#start-battle-btn {
+    height: 3;
+    min-width: 18;
+}
+
+#edit-roster {
+    width: 100%;
+    height: auto;
+    padding: 1 1 0 1;
+}
+
+.edit-team-panel {
+    width: 1fr;
+    height: auto;
+    padding: 0 1;
+    margin: 0 1;
+    background: $surface;
+    border: round $primary-background;
+}
+
+.edit-team-header {
+    width: 100%;
+    height: 3;
+    align-vertical: middle;
+    padding: 0 1;
+}
+
+.edit-player-label {
+    width: 1fr;
+    height: auto;
+}
+
+.edit-bot-label {
+    width: auto;
+    height: auto;
+    margin-right: 1;
+}
+
+.edit-bot-select {
+    width: 16;
+}
+
+.slot-card {
+    width: 100%;
+    height: 4;
+    padding: 0 1;
+    margin-bottom: 1;
+    background: $panel;
+    border: round $panel;
+    content-align: left middle;
+}
+
+.slot-card:hover {
+    border: round $primary;
+}
+
+.slot-card.-selected {
+    border: heavy $primary;
+    background: $boost;
+}
+
+.slot-card.-invalid {
+    border: round #EF4444;
+}
+
+#edit-slot-panel {
+    width: 100%;
+    height: 1fr;
+    min-height: 11;
+    margin: 1 2 0 2;
+    padding: 1 2;
+    background: $surface;
+    border: round $primary-background;
+}
+
+#edit-slot-title {
+    width: 100%;
+    height: 1;
+    margin-bottom: 1;
+}
+
+#edit-slot-body {
+    width: 100%;
+    height: 1fr;
+    align-vertical: middle;
+}
+
+#edit-sprite-wrap {
+    width: 16;
+    height: 100%;
+    margin-right: 2;
+    align: center middle;
+}
+
+#edit-slot-sprite {
+    display: none;
+    width: auto;
+    height: 7;
+}
+
+#edit-slot-sprite.-visible {
+    display: block;
+}
+
+#edit-fields {
+    width: 1fr;
+    height: auto;
+}
+
+.edit-field-row {
+    width: 100%;
+    height: auto;
+    margin-bottom: 1;
+}
+
+.edit-field-col {
+    width: 1fr;
+    height: auto;
+    margin-right: 2;
+}
+
+#edit-suggestions {
+    display: none;
+    position: absolute;
+    overlay: screen;
+    height: auto;
+    max-height: 8;
+    border: round $primary;
+    background: $surface;
+}
+
+#edit-suggestions.-visible {
+    display: block;
+}

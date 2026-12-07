@@ -18,23 +18,26 @@ from textual.widget import Widget
 from textual.widgets import Footer, Static
 from textual_image.widget import Image as TerminalImage
 
-from pogolab.battle import GreedyBot, Phase, Winner
+from pogolab.battle import DEFAULT_BOT_KEY, Phase, Winner
 from pogolab.data import FastMove, GameData
+from pogolab.tui.battle_edit_screen import BattleEditScreen
 from pogolab.tui.battle_replay import (
     BASE_TURN_SECONDS,
     PLAYBACK_SPEEDS,
     BattleReplay,
+    BattleSetupConfig,
     BattleSnapshot,
     FastMoveProgress,
     darken_hex,
     format_shields,
     format_stat_stages,
     format_type_badges,
-    generate_random_gl_teams,
-    record_battle,
+    random_gl_team_slots,
+    record_battle_from_setup,
     render_charged_energy_bar,
     render_compact_hp_bar,
     render_hp_bar,
+    setup_config_from_replay,
 )
 from pogolab.tui.helpers import TYPE_COLORS
 from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
@@ -184,7 +187,8 @@ class BattleScreen(Screen[None]):
         Binding("up", "speed_up", "Faster", priority=True),
         Binding("down", "speed_down", "Slower", priority=True),
         Binding("tab", "toggle_log", "Log", priority=True),
-        Binding("n", "roll_matchup", "New Matchup", priority=True),
+        Binding("ctrl+e", "edit_battle", "Edit Teams", priority=True),
+        Binding("ctrl+n", "restart_battle", "New Battle", priority=True),
         Binding("escape", "go_home", "Home", priority=True),
     ]
 
@@ -197,6 +201,7 @@ class BattleScreen(Screen[None]):
         self,
         game_data: GameData,
         *,
+        config: BattleSetupConfig | None = None,
         replay: BattleReplay | None = None,
         seed: int | None = None,
     ) -> None:
@@ -207,7 +212,21 @@ class BattleScreen(Screen[None]):
         self._widget_sprite_keys: dict[str, tuple[str, bool, bool, int] | None] = {}
         self._playback_timer: Timer | None = None
         self._rng = random.Random(seed)
-        self.replay: BattleReplay = replay if replay is not None else self._build_random_replay()
+        if replay is not None:
+            self.replay: BattleReplay = replay
+            self.config: BattleSetupConfig = (
+                config if config is not None else setup_config_from_replay(replay)
+            )
+        elif config is not None:
+            self.config = config
+            self.replay = self._record_for_config(config)
+        else:
+            team0, team1 = random_gl_team_slots(self.game_data, rng=self._rng)
+            self.config = BattleSetupConfig(
+                teams=(team0, team1),
+                bot_keys=(DEFAULT_BOT_KEY, DEFAULT_BOT_KEY),
+            )
+            self.replay = self._record_for_config(self.config)
 
     @property
     def playback_speed(self) -> float:
@@ -217,16 +236,18 @@ class BattleScreen(Screen[None]):
     def current_snapshot(self) -> BattleSnapshot:
         return self.replay.snapshots[self.turn]
 
-    def _build_random_replay(self) -> BattleReplay:
-        team0, team1 = generate_random_gl_teams(self.game_data, rng=self._rng)
-        battle_seed = self._rng.randint(1, 2**31 - 1)
-        return record_battle(
+    def _next_battle_seed(self) -> int:
+        prev_seed = self.replay.seed if hasattr(self, "replay") else None
+        candidate = self._rng.randint(1, 2**31 - 1)
+        if prev_seed is not None and candidate == prev_seed:
+            candidate = (candidate % (2**31 - 2)) + 1
+        return candidate
+
+    def _record_for_config(self, config: BattleSetupConfig) -> BattleReplay:
+        return record_battle_from_setup(
             self.game_data,
-            team0,
-            team1,
-            GreedyBot(),
-            GreedyBot(),
-            seed=battle_seed,
+            config,
+            seed=self._next_battle_seed(),
         )
 
     def _get_sprite_pil(
@@ -405,14 +426,34 @@ class BattleScreen(Screen[None]):
     def action_toggle_log(self) -> None:
         self.show_log = not self.show_log
 
-    def action_roll_matchup(self) -> None:
+    def _apply_replay(self, replay: BattleReplay) -> None:
         self.is_playing = False
-        self.replay = self._build_random_replay()
+        self.replay = replay
         self._widget_sprite_keys.clear()
         if self.turn == 0:
             self._render_snapshot()
         else:
             self.turn = 0
+
+    def action_restart_battle(self) -> None:
+        """Re-simulate the battle with the current teams and bots using a fresh seed."""
+        self._apply_replay(self._record_for_config(self.config))
+
+    def action_edit_battle(self) -> None:
+        """Open BattleEditScreen pre-filled with the current teams and bots."""
+        self.is_playing = False
+        edit_screen = BattleEditScreen(
+            self.game_data,
+            initial_config=self.config,
+            mode="edit",
+        )
+        self.app.push_screen(edit_screen, self._on_edit_complete)
+
+    def _on_edit_complete(self, new_config: BattleSetupConfig | None) -> None:
+        if new_config is None:
+            return
+        self.config = new_config
+        self._apply_replay(self._record_for_config(new_config))
 
     def action_go_home(self) -> None:
         self.is_playing = False
@@ -449,8 +490,11 @@ class BattleScreen(Screen[None]):
         elif snap.winner == Winner.TIE:
             winner_text = "   [bold #FACC15]★ Tie![/]"
 
+        bot0_name, bot1_name = self.replay.bot_names
         status = self.query_one("#battle-status", Static)
-        status.update(f"{play_badge}{winner_text}   [dim]Greedy vs Greedy[/dim]")
+        status.update(
+            f"{play_badge}{winner_text}   [dim]{escape(bot0_name)} vs {escape(bot1_name)}[/dim]"
+        )
 
     def _render_player(self, player: int, snap: BattleSnapshot) -> None:
         team_meta = self.replay.teams[player]
