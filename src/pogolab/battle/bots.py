@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Protocol
 
 from pogolab.battle._core import Action, BattleEngine, Phase, Winner
@@ -68,6 +70,37 @@ class GreedyBot:
         if Action.FAST_MOVE in actions:
             return Action.FAST_MOVE
         return actions[0]
+
+
+@dataclass(frozen=True, slots=True)
+class BotSpec:
+    """Metadata and factory for a selectable battle bot."""
+
+    key: str
+    name: str
+    factory: Callable[[int | None], BattleBot]
+
+    def create(self, *, seed: int | None = None) -> BattleBot:
+        """Instantiate a fresh bot instance, optionally seeded."""
+        return self.factory(seed)
+
+
+BOT_SPECS: tuple[BotSpec, ...] = (
+    BotSpec(key="greedy", name="Greedy", factory=lambda _seed: GreedyBot()),
+    BotSpec(key="random", name="Random", factory=lambda seed: RandomBot(seed=seed)),
+)
+
+DEFAULT_BOT_KEY: str = BOT_SPECS[0].key
+_BOT_SPECS_BY_KEY: dict[str, BotSpec] = {spec.key: spec for spec in BOT_SPECS}
+
+
+def get_bot_spec(key: str) -> BotSpec:
+    """Look up a registered bot specification by its key."""
+    try:
+        return _BOT_SPECS_BY_KEY[key]
+    except KeyError as exc:
+        valid = ", ".join(spec.key for spec in BOT_SPECS)
+        raise ValueError(f"Unknown bot key {key!r}; expected one of: {valid}") from exc
 
 
 def play_battle(
