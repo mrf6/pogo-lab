@@ -19,13 +19,17 @@ class BattleBot(Protocol):
 
 
 class RandomBot:
-    """Selects uniformly at random among legal actions."""
+    """Selects uniformly at random among legal actions, avoiding WAIT when alternatives exist."""
 
     def __init__(self, seed: int | None = None) -> None:
         self._rng = random.Random(seed)
 
     def choose_action(self, engine: BattleEngine, player: int) -> Action:
         actions = engine.legal_actions(player)
+        if engine.state().phase != Phase.POST_CHARGED_SWITCH:
+            non_wait = [action for action in actions if action != Action.WAIT]
+            if non_wait:
+                actions = non_wait
         return self._rng.choice(actions)
 
 
