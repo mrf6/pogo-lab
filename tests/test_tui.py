@@ -816,3 +816,34 @@ def test_charged_move_subframes_cmp_shields_zero_shields_post_switch_and_catch()
             assert battle.turn == first_cm_turn + 1
 
     asyncio.run(run_ui())
+
+
+def test_form_change_replay_tracks_form_species_and_logs():
+    game_data = load_game_data()
+    morpeko = Pokemon(
+        species=game_data.species["morpeko_full_belly"],
+        cp_cap=1500,
+        fast_move=game_data.fast_moves["thunder_shock"],
+        charged_moves=(game_data.charged_moves["aura_wheel_electric"],),
+    )
+    azumarill = Pokemon(
+        species=game_data.species["azumarill"],
+        cp_cap=1500,
+        fast_move=game_data.fast_moves["bubble"],
+        charged_moves=(game_data.charged_moves["ice_beam"],),
+    )
+    replay = record_battle(
+        game_data,
+        (morpeko,),
+        (azumarill,),
+        GreedyBot(),
+        GreedyBot(),
+        seed=7,
+    )
+    seen_forms = {
+        replay.form_species_id(0, 0, snap.teams[0].pokemon[0].form_idx) for snap in replay.snapshots
+    }
+    assert "morpeko_full_belly" in seen_forms
+    assert "morpeko_hangry" in seen_forms
+    all_logs = "\n".join(line for snap in replay.snapshots for line in snap.log_entries)
+    assert "changed form to Morpeko (Hangry)!" in all_logs

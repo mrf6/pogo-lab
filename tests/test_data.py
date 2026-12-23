@@ -9,6 +9,8 @@ import pytest
 
 from pogolab import Pokemon
 from pogolab.data import (
+    DamageMethod,
+    FormChangeTrigger,
     IVs,
     Type,
     load_game_data,
@@ -22,12 +24,90 @@ def test_load_game_data_end_to_end():
     assert len(game_data.type_chart.multipliers) == 18
     assert "charging_air_slash" in game_data.fast_moves
     assert "charging_psycho_cut" in game_data.fast_moves
-    for alt_id in ("aegislash_blade", "morpeko_hangry", "minior_meteor"):
+    for alt_id in (
+        "aegislash_blade",
+        "cramorant_gorging",
+        "cramorant_gulping",
+        "mimikyu_busted",
+        "minior_meteor",
+        "morpeko_hangry",
+    ):
         assert alt_id in game_data.species
     assert (
         game_data.fast_moves["charging_psycho_cut"]
         in game_data.species["aegislash_shield"].fast_moves
     )
+
+
+def test_form_change_data_and_special_moves():
+    game_data = load_game_data()
+
+    # Cramorant Gulp Missile moves
+    arrokuda = game_data.charged_moves["gulp_missile_arrokuda"]
+    assert arrokuda.damage_method == DamageMethod.PERCENT_MAX_HP
+    assert arrokuda.power == 15
+    assert arrokuda.energy_cost == 0
+    assert arrokuda.instant is True
+    assert arrokuda.ignores_faint is True
+    assert arrokuda.buff is not None
+    assert arrokuda.buff.opponent_defense == -1
+
+    pikachu = game_data.charged_moves["gulp_missile_pikachu"]
+    assert pikachu.damage_method == DamageMethod.PERCENT_MAX_HP
+    assert pikachu.buff is not None
+    assert pikachu.buff.opponent_attack == -2
+
+    # Morpeko toggle
+    morpeko_fb = game_data.species["morpeko_full_belly"]
+    assert morpeko_fb.form_change is not None
+    assert morpeko_fb.form_change.trigger == FormChangeTrigger.CHARGED_MOVE
+    assert morpeko_fb.form_change.target_form_id == "morpeko_hangry"
+    assert morpeko_fb.form_change.reset_on_switch is True
+
+    # Aegislash Shield <-> Blade
+    aegi_shield = game_data.species["aegislash_shield"]
+    assert aegi_shield.form_change is not None
+    assert aegi_shield.form_change.trigger == FormChangeTrigger.ACTIVATE_CHARGED
+    assert aegi_shield.form_change.target_form_id == "aegislash_blade"
+    aegi_blade = game_data.species["aegislash_blade"]
+    assert aegi_blade.form_change is not None
+    assert aegi_blade.form_change.trigger == FormChangeTrigger.ACTIVATE_SHIELD
+    assert aegi_blade.form_change.target_form_id == "aegislash_shield"
+
+    # Mimikyu Disguise -> Busted
+    mimikyu = game_data.species["mimikyu"]
+    assert mimikyu.form_change is not None
+    assert mimikyu.form_change.trigger == FormChangeTrigger.CHARGED_MOVE_DAMAGE
+    assert mimikyu.form_change.protect is True
+    assert mimikyu.form_change.target_form_id == "mimikyu_busted"
+    assert mimikyu.form_change.reset_on_switch is False
+    busted = game_data.species["mimikyu_busted"]
+    assert busted.native_stat_stages == (0, -1)
+
+    # Cramorant Base -> Gulping/Gorging -> Base
+    cram = game_data.species["cramorant"]
+    assert cram.form_change is not None
+    assert cram.form_change.move_ids == ("dive", "surf")
+    assert cram.form_change.high_hp_form_id == "cramorant_gulping"
+    assert cram.form_change.low_hp_form_id == "cramorant_gorging"
+    assert cram.form_change.hp_threshold == pytest.approx(0.5)
+    gulping = game_data.species["cramorant_gulping"]
+    gorging = game_data.species["cramorant_gorging"]
+    assert gulping.form_change is not None
+    assert gulping.form_change.counter_move_id == "gulp_missile_arrokuda"
+    assert gorging.form_change is not None
+    assert gorging.form_change.counter_move_id == "gulp_missile_pikachu"
+
+    # Minior Core -> Meteor (battle start) -> Core (HP < 50%)
+    minior_core = game_data.species["minior_core"]
+    assert minior_core.form_change is not None
+    assert minior_core.form_change.trigger == FormChangeTrigger.BATTLE_START
+    assert minior_core.form_change.target_form_id == "minior_meteor"
+    minior_meteor = game_data.species["minior_meteor"]
+    assert minior_meteor.form_change is not None
+    assert minior_meteor.form_change.trigger == FormChangeTrigger.HP_THRESHOLD
+    assert minior_meteor.form_change.hp_threshold == pytest.approx(0.5)
+    assert minior_meteor.form_change.target_form_id == "minior_core"
 
 
 def test_type_chart_effectiveness():

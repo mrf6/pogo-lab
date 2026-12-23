@@ -832,6 +832,38 @@
     "energy_cost": 50,
     "buff": null
   },
+  "gulp_missile_arrokuda": {
+    "name": "Gulp Missile (Arrokuda)",
+    "type": "water",
+    "power": 15,
+    "energy_cost": 0,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": 0,
+      "opponent_defense": -1,
+      "probability": 1.0
+    },
+    "damage_method": "percent_max_hp",
+    "instant": true,
+    "ignores_faint": true
+  },
+  "gulp_missile_pikachu": {
+    "name": "Gulp Missile (Pikachu)",
+    "type": "water",
+    "power": 15,
+    "energy_cost": 0,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": -2,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "damage_method": "percent_max_hp",
+    "instant": true,
+    "ignores_faint": true
+  },
   "gunk_shot": {
     "name": "Gunk Shot",
     "type": "poison",

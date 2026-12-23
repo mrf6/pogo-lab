@@ -16,6 +16,7 @@ from pogolab.battle import (
     Winner,
     create_engine,
     get_bot_spec,
+    get_form_species_ids,
     to_team_data,
 )
 from pogolab.data import ChargedMove, GameData, Species, Type
@@ -59,6 +60,7 @@ class PokemonSnapshot:
     atk_stage: int
     def_stage: int
     is_alive: bool
+    form_idx: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,10 +159,21 @@ class BattleReplay:
     winner: Winner
     bot_keys: tuple[str, str] = (DEFAULT_BOT_KEY, DEFAULT_BOT_KEY)
     bot_names: tuple[str, str] = ("Greedy", "Greedy")
+    form_ids: tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]] = ((), ())
 
     @property
     def total_turns(self) -> int:
         return self.snapshots[-1].turn if self.snapshots else 0
+
+    def form_species_id(self, player: int, slot: int, form_idx: int) -> str:
+        """Return the species ID for ``(player, slot)`` in ``form_idx``."""
+        if (
+            player < len(self.form_ids)
+            and slot < len(self.form_ids[player])
+            and 0 <= form_idx < len(self.form_ids[player][slot])
+        ):
+            return self.form_ids[player][slot][form_idx]
+        return self.teams[player][slot].species.id
 
 
 def _snapshot_state(state: BattleState) -> tuple[TeamSnapshot, TeamSnapshot]:
@@ -175,6 +188,7 @@ def _snapshot_state(state: BattleState) -> tuple[TeamSnapshot, TeamSnapshot]:
                 atk_stage=int(team.pokemon[i].atk_stage),
                 def_stage=int(team.pokemon[i].def_stage),
                 is_alive=bool(team.pokemon[i].is_alive),
+                form_idx=int(team.pokemon[i].form_idx),
             )
             for i in range(team.team_size)
         )
@@ -208,6 +222,27 @@ def _switch_target_index(action: Action) -> int | None:
     return None
 
 
+def _resolve_form_name(
+    player: int,
+    slot: int,
+    form_idx: int,
+    teams_meta: tuple[tuple[Pokemon, ...], tuple[Pokemon, ...]],
+    form_ids: tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]] | None,
+    game_data: GameData | None,
+) -> str:
+    if (
+        form_ids is not None
+        and game_data is not None
+        and player < len(form_ids)
+        and slot < len(form_ids[player])
+        and 0 <= form_idx < len(form_ids[player][slot])
+    ):
+        sid = form_ids[player][slot][form_idx]
+        if sid in game_data.species:
+            return game_data.species[sid].name
+    return teams_meta[player][slot].species.name
+
+
 def _append_outcome_logs(
     lines: list[str],
     prefix: str,
@@ -216,13 +251,27 @@ def _append_outcome_logs(
     teams_meta: tuple[tuple[Pokemon, ...], tuple[Pokemon, ...]],
     active_before: tuple[int, int],
     winner: Winner,
+    *,
+    form_ids: tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]] | None = None,
+    game_data: GameData | None = None,
 ) -> None:
-    """Append stat-stage changes, faints/auto-switches, and battle-end lines."""
+    """Append form changes, stat-stage changes, faints/auto-switches, and battle-end lines."""
     for player in (0, 1):
         p_idx = active_before[player]
-        p_name = teams_meta[player][p_idx].species.name
         prev_mon = prev_teams[player].pokemon[p_idx]
         next_mon = next_teams[player].pokemon[p_idx]
+        if next_teams[player].active_idx == p_idx and next_mon.form_idx != prev_mon.form_idx:
+            prev_name = _resolve_form_name(
+                player, p_idx, prev_mon.form_idx, teams_meta, form_ids, game_data
+            )
+            next_name = _resolve_form_name(
+                player, p_idx, next_mon.form_idx, teams_meta, form_ids, game_data
+            )
+            lines.append(f"{prefix} P{player + 1} {prev_name} changed form to {next_name}!")
+
+        p_name = _resolve_form_name(
+            player, p_idx, next_mon.form_idx, teams_meta, form_ids, game_data
+        )
         if next_teams[player].active_idx == p_idx:
             atk_diff = next_mon.atk_stage - prev_mon.atk_stage
             def_diff = next_mon.def_stage - prev_mon.def_stage
@@ -268,6 +317,8 @@ def _build_step_log(
     teams_meta: tuple[tuple[Pokemon, ...], tuple[Pokemon, ...]],
     *,
     display_turn: int | None = None,
+    form_ids: tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]] | None = None,
+    game_data: GameData | None = None,
 ) -> tuple[str, ...]:
     """Generate human-readable log lines describing what happened during a single engine step."""
     lines: list[str] = []
@@ -322,6 +373,8 @@ def _build_step_log(
         teams_meta,
         (prev_teams[0].active_idx, prev_teams[1].active_idx),
         next_winner,
+        form_ids=form_ids,
+        game_data=game_data,
     )
     if not lines and next_turn != prev_turn:
         lines.append(f"{prefix} Turn advanced")
@@ -601,6 +654,8 @@ def _build_cm_subframe_log(
     shield_action: Action | None = None,
     prefix_lines: Sequence[str] = (),
     winner: Winner = Winner.NONE,
+    form_ids: tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]] | None = None,
+    game_data: GameData | None = None,
 ) -> list[str]:
     """Build turn-log lines for a single resolved Charged Move sub-frame."""
     prefix = f"T{display_turn:03d}"
@@ -627,7 +682,15 @@ def _build_cm_subframe_log(
         lines.append(f"{prefix} P{defender + 1} {def_mon.species.name} took {dmg} damage")
 
     _append_outcome_logs(
-        lines, prefix, prev_teams, next_teams, teams_meta, active_before_cm, winner
+        lines,
+        prefix,
+        prev_teams,
+        next_teams,
+        teams_meta,
+        active_before_cm,
+        winner,
+        form_ids=form_ids,
+        game_data=game_data,
     )
     return lines
 
@@ -690,13 +753,35 @@ def record_battle(
     and an optional single post-CM switch frame if either player switches.
     """
     engine = create_engine(game_data)
-    engine.reset(to_team_data(team0), to_team_data(team1), seed=seed)
+    engine.reset(
+        to_team_data(team0, game_data=game_data),
+        to_team_data(team1, game_data=game_data),
+        seed=seed,
+    )
 
     teams_tuple = (tuple(team0), tuple(team1))
+    form_ids: tuple[tuple[tuple[str, ...], ...], tuple[tuple[str, ...], ...]] = (
+        tuple(get_form_species_ids(mon.species, game_data) for mon in team0),
+        tuple(get_form_species_ids(mon.species, game_data) for mon in team1),
+    )
     state = engine.state()
     initial_teams = _snapshot_state(state)
-    lead0 = teams_tuple[0][initial_teams[0].active_idx].species.name
-    lead1 = teams_tuple[1][initial_teams[1].active_idx].species.name
+    lead0 = _resolve_form_name(
+        0,
+        initial_teams[0].active_idx,
+        initial_teams[0].active.form_idx,
+        teams_tuple,
+        form_ids,
+        game_data,
+    )
+    lead1 = _resolve_form_name(
+        1,
+        initial_teams[1].active_idx,
+        initial_teams[1].active.form_idx,
+        teams_tuple,
+        form_ids,
+        game_data,
+    )
 
     snapshots: list[BattleSnapshot] = [
         BattleSnapshot(
@@ -749,6 +834,8 @@ def record_battle(
                     actions=(a0, a1),
                     teams_meta=teams_tuple,
                     display_turn=display_turn,
+                    form_ids=form_ids,
+                    game_data=game_data,
                 )
             )
             cur_state, cur_teams = _fold_forced_switches(
@@ -820,6 +907,8 @@ def record_battle(
                 shield_action=shield_action,
                 prefix_lines=prefix_lines,
                 winner=frame_state.winner,
+                form_ids=form_ids,
+                game_data=game_data,
             )
             if fold_forced and frame_state.phase == Phase.FORCED_SWITCH:
                 frame_state, frame_teams = _fold_forced_switches(
@@ -988,6 +1077,7 @@ def record_battle(
         winner=final_state.winner,
         bot_keys=bot_keys,
         bot_names=resolved_bot_names,
+        form_ids=form_ids,
     )
 
 

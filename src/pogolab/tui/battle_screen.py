@@ -18,7 +18,7 @@ from textual.widget import Widget
 from textual.widgets import Footer, Static
 from textual_image.widget import Image as TerminalImage
 
-from pogolab.battle import DEFAULT_BOT_KEY, Phase, Winner
+from pogolab.battle import DEFAULT_BOT_KEY, Phase, Winner, get_form_moves
 from pogolab.data import FastMove, GameData
 from pogolab.tui.battle_edit_screen import BattleEditScreen
 from pogolab.tui.battle_replay import (
@@ -506,14 +506,19 @@ class BattleScreen(Screen[None]):
         active_idx = team_snap.active_idx
         active_mon = team_meta[active_idx]
         active_state = team_snap.active
+        active_species_id = self.replay.form_species_id(player, active_idx, active_state.form_idx)
+        active_species = self.game_data.species.get(active_species_id, active_mon.species)
+        active_fast_move, active_charged_moves = get_form_moves(
+            active_mon, active_species_id, self.game_data
+        )
         flip_x = player == 0
 
         # Active Pokémon header, HP, shields, stat stages
         p_tag = "[bold #38BDF8]P1[/]" if player == 0 else "[bold #F472B6]P2[/]"
         header = self.query_one(f"#p{player}-active-header", Static)
         header.update(
-            f"{p_tag}  [bold]{escape(active_mon.species.name)}[/bold]  "
-            f"[dim]{active_mon.cp} CP[/dim]  {format_type_badges(active_mon.species.types)}"
+            f"{p_tag}  [bold]{escape(active_species.name)}[/bold]  "
+            f"[dim]{active_mon.cp} CP[/dim]  {format_type_badges(active_species.types)}"
         )
 
         hp_widget = self.query_one(f"#p{player}-active-hp", Static)
@@ -527,7 +532,7 @@ class BattleScreen(Screen[None]):
 
         self._set_sprite(
             f"p{player}-active-sprite",
-            active_mon.species.id,
+            active_species_id,
             flip_x=flip_x,
             fainted=not active_state.is_alive,
             scale=3,
@@ -535,15 +540,15 @@ class BattleScreen(Screen[None]):
 
         # Fast move loading-meter box
         fast_box = self.query_one(f"#p{player}-fast-move", FastMoveMeter)
-        fast_box.set_state(active_mon.fast_move, snap.fast_move_progress[player])
+        fast_box.set_state(active_fast_move, snap.fast_move_progress[player])
 
         # Charged move boxes (modulo energy meter)
         for cm_idx in (0, 1):
             cm_box = self.query_one(f"#p{player}-cm-{cm_idx}", Static)
             cm_fired = snap.charged_move_used[player] == cm_idx
             cm_box.set_class(cm_fired, "-active-move")
-            if cm_idx < len(active_mon.charged_moves):
-                cm = active_mon.charged_moves[cm_idx]
+            if cm_idx < len(active_charged_moves):
+                cm = active_charged_moves[cm_idx]
                 cm_color = TYPE_COLORS.get(cm.type, "#888888")
                 bar = render_charged_energy_bar(cm, active_state.energy)
                 cost_tag = f"({cm.energy_cost}e)"
@@ -567,11 +572,13 @@ class BattleScreen(Screen[None]):
             hp_label = self.query_one(f"#p{player}-bench-hp-{slot}", Static)
             if slot < len(bench_indices):
                 mon_idx = bench_indices[slot]
-                benched_mon = team_meta[mon_idx]
                 benched_state = team_snap.pokemon[mon_idx]
+                benched_species_id = self.replay.form_species_id(
+                    player, mon_idx, benched_state.form_idx
+                )
                 self._set_sprite(
                     f"p{player}-bench-sprite-{slot}",
-                    benched_mon.species.id,
+                    benched_species_id,
                     flip_x=flip_x,
                     fainted=not benched_state.is_alive,
                     scale=2,

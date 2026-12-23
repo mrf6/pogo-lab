@@ -91,6 +91,42 @@ class FastMove:
     turns: int
 
 
+class DamageMethod(StrEnum):
+    """Damage calculation method for a charged move."""
+
+    STANDARD = "standard"
+    PERCENT_MAX_HP = "percent_max_hp"
+
+
+class FormChangeTrigger(StrEnum):
+    """Trigger condition for an in-battle form change."""
+
+    NONE = "none"
+    BATTLE_START = "battle_start"
+    ACTIVATE_CHARGED = "activate_charged"
+    ACTIVATE_SHIELD = "activate_shield"
+    CHARGED_MOVE = "charged_move"
+    CHARGED_MOVE_DAMAGE = "charged_move_damage"
+    HP_THRESHOLD = "hp_threshold"
+
+
+@dataclass(frozen=True, slots=True)
+class FormChange:
+    """In-battle form change configuration for a species."""
+
+    trigger: FormChangeTrigger
+    target_form_id: str | None = None
+    high_hp_form_id: str | None = None
+    low_hp_form_id: str | None = None
+    move_ids: tuple[str, ...] = ()
+    hp_threshold: float | None = None
+    protect: bool = False
+    counter_move_id: str | None = None
+    reset_on_switch: bool = False
+    original_form_id: str | None = None
+    animation_time: float = 0.0
+
+
 @dataclass(frozen=True, slots=True)
 class ChargedMove:
     """A PvP charged move."""
@@ -101,6 +137,9 @@ class ChargedMove:
     power: int
     energy_cost: int
     buff: MoveBuff | None = None
+    damage_method: DamageMethod = DamageMethod.STANDARD
+    instant: bool = False
+    ignores_faint: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +152,8 @@ class Species:
     base_stats: BaseStats
     fast_moves: tuple[FastMove, ...]
     charged_moves: tuple[ChargedMove, ...]
+    form_change: FormChange | None = None
+    native_stat_stages: tuple[int, int] = (0, 0)
 
 
 @dataclass(frozen=True, slots=True)

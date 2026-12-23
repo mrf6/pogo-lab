@@ -59,12 +59,18 @@ class GreedyBot:
         # Normal Turn: prefer highest-power affordable charged move, else fast move.
         active_idx = state.teams[player].active_idx
         mon_data = engine.pokemon_data(player, active_idx)
+        form_idx = state.teams[player].active.form_idx
+        charged_moves = (
+            mon_data.forms[form_idx].charged_moves
+            if mon_data.num_forms > 0 and 0 <= form_idx < mon_data.num_forms
+            else mon_data.charged_moves
+        )
 
         best_cm: Action | None = None
         best_power = -1
         for cm_idx, action in ((0, Action.CHARGED_MOVE_0), (1, Action.CHARGED_MOVE_1)):
             if action in actions:
-                power = mon_data.charged_moves[cm_idx].power
+                power = charged_moves[cm_idx].power
                 if power > best_power:
                     best_power = power
                     best_cm = action
