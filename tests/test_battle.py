@@ -677,7 +677,9 @@ def test_real_game_data_3v3_deterministic_battles() -> None:
         )
 
     all_ids = [
-        sid for sid, sp in game_data.species.items() if sp.fast_moves and len(sp.charged_moves) >= 1
+        sid
+        for sid, sp in game_data.species.items()
+        if not sp.battle_only_form and sp.fast_moves and len(sp.charged_moves) >= 1
     ]
     team0 = to_team_data([build_mon(sid) for sid in all_ids[:3]])
     team1 = to_team_data([build_mon(sid) for sid in all_ids[3:6]])

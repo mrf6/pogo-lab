@@ -157,6 +157,7 @@ def load_species(
             charged_moves=resolved_charged,
             form_change=form_change,
             on_enter_stat_stages=on_enter_stat_stages,
+            battle_only_form=bool(entry.get("battle_only_form", False)),
         )
 
     for species_id, sp in species_map.items():

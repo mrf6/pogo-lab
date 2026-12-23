@@ -30,6 +30,7 @@ from pogolab.tui.battle_replay import (
     render_hp_bar,
     render_precise_bar,
     validate_battle_setup,
+    validate_slot_config,
 )
 from pogolab.tui.battle_screen import BattleScreen, FastMoveMeter
 from pogolab.tui.helpers import (
@@ -847,3 +848,29 @@ def test_form_change_replay_tracks_form_species_and_logs():
     assert "morpeko_hangry" in seen_forms
     all_logs = "\n".join(line for snap in replay.snapshots for line in snap.log_entries)
     assert "changed form to Morpeko (Hangry)!" in all_logs
+
+
+def test_battle_only_forms_excluded_from_search_and_slot_validation():
+    game_data = load_game_data()
+
+    for query, base_id, battle_only_id in (
+        ("morpeko", "morpeko_full_belly", "morpeko_hangry"),
+        ("aegislash", "aegislash_shield", "aegislash_blade"),
+        ("cramorant", "cramorant", "cramorant_gulping"),
+        ("mimikyu", "mimikyu", "mimikyu_busted"),
+        ("minior", "minior_core", "minior_meteor"),
+    ):
+        ids = {sp.id for sp in search_species(query, game_data.species, limit=20)}
+        assert base_id in ids
+        assert battle_only_id not in ids
+
+    err = validate_slot_config(
+        game_data,
+        PokemonSlotConfig(
+            species_id="morpeko_hangry",
+            fast_move_id="thunder_shock",
+            charged_move_ids=("aura_wheel_dark",),
+        ),
+    )
+    assert err is not None
+    assert "battle-only form" in err

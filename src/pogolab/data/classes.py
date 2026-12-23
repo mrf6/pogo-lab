@@ -150,6 +150,7 @@ class Species:
     charged_moves: tuple[ChargedMove, ...]
     form_change: FormChange | None = None
     on_enter_stat_stages: tuple[int, int] = (0, 0)
+    battle_only_form: bool = False
 
 
 @dataclass(frozen=True, slots=True)

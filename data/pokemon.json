@@ -112,7 +112,8 @@
       "trigger": "on_shield",
       "target_form_id": "aegislash_shield",
       "switch_reset_form_id": "aegislash_shield"
-    }
+    },
+    "battle_only_form": true
   },
   "aegislash_shield": {
     "name": "Aegislash (Shield)",
@@ -3706,7 +3707,8 @@
       "counter_move_id": "gulp_missile_pikachu",
       "animation_time": 3.0,
       "switch_reset_form_id": "cramorant"
-    }
+    },
+    "battle_only_form": true
   },
   "cramorant_gulping": {
     "name": "Cramorant (Gulping)",
@@ -3735,7 +3737,8 @@
       "counter_move_id": "gulp_missile_arrokuda",
       "animation_time": 3.0,
       "switch_reset_form_id": "cramorant"
-    }
+    },
+    "battle_only_form": true
   },
   "cranidos": {
     "name": "Cranidos",
@@ -12891,7 +12894,8 @@
     "on_enter_stat_stages": [
       0,
       -1
-    ]
+    ],
+    "battle_only_form": true
   },
   "minccino": {
     "name": "Minccino",
@@ -12963,7 +12967,8 @@
       "hp_threshold": 0.5,
       "target_form_id": "minior_core",
       "animation_time": 5.0
-    }
+    },
+    "battle_only_form": true
   },
   "minun": {
     "name": "Minun",
@@ -13191,7 +13196,8 @@
       "trigger": "after_charged_move",
       "target_form_id": "morpeko_full_belly",
       "switch_reset_form_id": "morpeko_full_belly"
-    }
+    },
+    "battle_only_form": true
   },
   "mothim": {
     "name": "Mothim",

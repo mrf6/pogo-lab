@@ -76,6 +76,10 @@ class Pokemon:
         charged_moves: tuple[ChargedMove, ...] = (),
         is_shadow: bool = False,
     ) -> None:
+        if species.battle_only_form:
+            raise ValueError(
+                f"{species.name} is a battle-only form; configure its base form instead"
+            )
         if len(charged_moves) > 2:
             raise ValueError(f"Pokemon can have at most 2 charged moves, got {len(charged_moves)}")
 

@@ -33,6 +33,17 @@ def test_load_game_data_end_to_end():
         "morpeko_hangry",
     ):
         assert alt_id in game_data.species
+        assert game_data.species[alt_id].battle_only_form is True
+        with pytest.raises(ValueError, match="battle-only form"):
+            Pokemon(species=game_data.species[alt_id])
+    for base_id in (
+        "aegislash_shield",
+        "cramorant",
+        "mimikyu",
+        "minior_core",
+        "morpeko_full_belly",
+    ):
+        assert game_data.species[base_id].battle_only_form is False
     assert (
         game_data.fast_moves["charging_psycho_cut"]
         in game_data.species["aegislash_shield"].fast_moves

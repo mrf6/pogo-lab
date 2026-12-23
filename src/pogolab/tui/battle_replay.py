@@ -396,6 +396,7 @@ def generate_random_gl_teams(
         game_data.species[sid]
         for sid in species_pool
         if sid in game_data.species
+        and not game_data.species[sid].battle_only_form
         and game_data.species[sid].fast_moves
         and len(game_data.species[sid].charged_moves) >= 1
     ]
@@ -493,6 +494,8 @@ def validate_slot_config(game_data: GameData, slot: PokemonSlotConfig) -> str | 
     species = game_data.species.get(slot.species_id)
     if species is None:
         return f"Unknown Pokémon: {slot.species_id}"
+    if species.battle_only_form:
+        return f"{species.name} is a battle-only form and cannot be selected"
 
     legal_fast = {mv.id for mv in species.fast_moves}
     if not slot.fast_move_id or slot.fast_move_id not in legal_fast:
