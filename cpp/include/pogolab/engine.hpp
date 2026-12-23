@@ -30,6 +30,9 @@ public:
     [[nodiscard]] bool is_action_legal(int player, Action action) const noexcept;
 
     [[nodiscard]] const BattleState& state() const noexcept { return state_; }
+    [[nodiscard]] const StepEvents& last_step_events() const noexcept {
+        return last_step_events_;
+    }
     [[nodiscard]] const std::optional<BattleState>& last_mid_cmp_state() const noexcept {
         return last_mid_cmp_state_;
     }
@@ -48,6 +51,7 @@ private:
     BattleConfig config_;
     std::array<std::array<PokemonData, kMaxTeamSize>, 2> team_data_{};
     BattleState state_{};
+    StepEvents last_step_events_{};
     std::optional<BattleState> last_mid_cmp_state_{};
     SplitMix64 rng_{};
 

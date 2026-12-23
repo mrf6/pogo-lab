@@ -1084,3 +1084,106 @@ def test_mega_third_charged_move_and_damage_scaling_in_battle() -> None:
     dmg_lvl1 = run_mega_cm2(mega_level=1)
     dmg_lvl4 = run_mega_cm2(mega_level=4)
     assert dmg_lvl4 > dmg_lvl1
+
+
+# ---------------------------------------------------------------------------
+# Observability: revealed_fast & StepEvents
+# ---------------------------------------------------------------------------
+
+
+def test_revealed_fast_and_blind_state_no_leak() -> None:
+    chart = _make_neutral_chart()
+    engine = BattleEngine(chart)
+    mon0 = _make_mon(fast_turns=2, max_hp=200)
+    mon1_lead = _make_mon(fast_turns=2, max_hp=200)
+    mon1_bench = _make_mon(fast_turns=1, max_hp=200)
+    engine.reset([mon0], [mon1_lead, mon1_bench], seed=10)
+
+    # At Turn 0, lead is revealed, bench is not, and neither has revealed_fast yet.
+    bs0 = engine.blind_state(0)
+    assert bs0.teams[1].pokemon[0].revealed is True
+    assert bs0.teams[1].pokemon[0].revealed_fast is False
+    assert bs0.teams[1].pokemon[1].revealed is False
+    assert bs0.teams[1].pokemon[1].revealed_fast is False
+
+    # Opponent waits -> fast move still not revealed.
+    engine.step(Action.WAIT, Action.WAIT)
+    assert engine.blind_state(0).teams[1].pokemon[0].revealed_fast is False
+
+    # Opponent starts a fast move -> revealed_fast flips to True immediately.
+    engine.step(Action.WAIT, Action.FAST_MOVE)
+    assert engine.blind_state(0).teams[1].pokemon[0].revealed_fast is True
+    ev = engine.last_step_events()
+    assert ev.fast_move_started == [False, True]
+    assert ev.fast_move_landed == [False, False]
+
+    # Finish opponent's 2-turn fast move -> fast_move_landed triggers with slot 0.
+    engine.step(Action.WAIT, Action.WAIT)
+    ev = engine.last_step_events()
+    assert ev.fast_move_started == [False, False]
+    assert ev.fast_move_landed == [False, True]
+    assert ev.fast_move_slot == [-1, 0]
+
+    # Opponent switches to bench slot 1 -> revealed is True, but revealed_fast is still False.
+    engine.step(Action.WAIT, Action.SWITCH_1)
+    ev = engine.last_step_events()
+    assert ev.switched == [False, True]
+    bs0 = engine.blind_state(0)
+    assert bs0.teams[1].pokemon[1].revealed is True
+    assert bs0.teams[1].pokemon[1].revealed_fast is False
+
+
+def test_step_events_charged_moves_shield_and_cmp() -> None:
+    chart = _make_neutral_chart()
+    cm_bait = _make_cm(power=40, energy_cost=35)
+    cm_nuke = _make_cm(power=90, energy_cost=50)
+
+    # 1. With shields: ShieldDecision must NOT emit a resolved charged move before shielding.
+    engine = BattleEngine(chart)
+    mon0 = _make_mon(
+        attack=140.0, fast_energy=25, fast_turns=1, max_hp=300, charged=[cm_bait, cm_nuke]
+    )
+    mon1 = _make_mon(
+        attack=120.0, fast_energy=25, fast_turns=1, max_hp=300, charged=[cm_bait, cm_nuke]
+    )
+    engine.reset([mon0], [mon1], seed=11)
+
+    for _ in range(2):
+        engine.step(Action.FAST_MOVE, Action.FAST_MOVE)  # 50 energy each
+
+    # Player 0 throws CM 1 (nuke) while Player 1 sneaks a fast move -> enters ShieldDecision.
+    engine.step(Action.CHARGED_MOVE_1, Action.FAST_MOVE)
+    assert engine.state().phase == Phase.SHIELD_DECISION
+    ev = engine.last_step_events()
+    assert ev.num_charged_moves == 0
+    assert ev.fast_move_started == [False, True]
+    assert engine.blind_state(1).cm_move_idx == -1
+
+    # Player 1 shields -> resolved CM event recorded + sneaked fast move landed.
+    engine.step(Action.WAIT, Action.SHIELD)
+    ev = engine.last_step_events()
+    assert ev.num_charged_moves == 1
+    assert ev.charged_moves[0].attacker == 0
+    assert ev.charged_moves[0].attacker_slot == 0
+    assert ev.charged_moves[0].move_idx == 1
+    assert ev.charged_moves[0].shielded is True
+    assert ev.fast_move_landed == [False, True]
+    assert ev.fast_move_slot == [-1, 0]
+
+    # 2. Unshielded CMP tie: both charged moves resolve in one step and both are recorded.
+    cfg = BattleConfig()
+    cfg.initial_shields = 0
+    cmp_engine = BattleEngine(chart, cfg)
+    cmp_engine.reset([mon0], [mon1], seed=12)
+    for _ in range(2):
+        cmp_engine.step(Action.FAST_MOVE, Action.FAST_MOVE)  # 50 energy each
+
+    cmp_engine.step(Action.CHARGED_MOVE_0, Action.CHARGED_MOVE_1)
+    ev = cmp_engine.last_step_events()
+    assert ev.num_charged_moves == 2
+    assert ev.charged_moves[0].attacker == 0  # higher Attack wins CMP
+    assert ev.charged_moves[0].move_idx == 0
+    assert ev.charged_moves[0].shielded is False
+    assert ev.charged_moves[1].attacker == 1
+    assert ev.charged_moves[1].move_idx == 1
+    assert ev.charged_moves[1].shielded is False
