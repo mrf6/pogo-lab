@@ -343,11 +343,11 @@ void BattleEngine::change_form(int player, int slot, int8_t new_form_idx, bool a
         auto clamp_stage = [](int value) -> int8_t {
             return static_cast<int8_t>(std::clamp(value, kMinStatStage, kMaxStatStage));
         };
-        if (new_form.native_atk_stage != 0) {
-            ps.atk_stage = clamp_stage(ps.atk_stage + new_form.native_atk_stage);
+        if (new_form.enter_atk_stage != 0) {
+            ps.atk_stage = clamp_stage(ps.atk_stage + new_form.enter_atk_stage);
         }
-        if (new_form.native_def_stage != 0) {
-            ps.def_stage = clamp_stage(ps.def_stage + new_form.native_def_stage);
+        if (new_form.enter_def_stage != 0) {
+            ps.def_stage = clamp_stage(ps.def_stage + new_form.enter_def_stage);
         }
     }
 }
@@ -360,7 +360,7 @@ void BattleEngine::check_hp_form_change(int player) noexcept {
     }
     const auto& pd = active_data(player);
     const auto* form = pd.active_form(ps.form_idx);
-    if (form == nullptr || form->trigger != FormChangeTrigger::HpThreshold || form->target_form < 0) {
+    if (form == nullptr || form->trigger != FormChangeTrigger::BelowHpThreshold || form->target_form < 0) {
         return;
     }
     const float ratio = static_cast<float>(ps.hp) / static_cast<float>(ps.max_hp);
@@ -378,8 +378,8 @@ void BattleEngine::perform_switch(int player, int slot, bool voluntary) noexcept
     const auto& outgoing_data = active_data(player);
     auto& outgoing_state = ts.active();
     if (const auto* form = outgoing_data.active_form(outgoing_state.form_idx)) {
-        if (form->reset_on_switch && outgoing_state.form_idx != form->original_form) {
-            change_form(player, ts.active_idx, form->original_form, /*apply_native_stages=*/false);
+        if (form->switch_reset_form >= 0 && outgoing_state.form_idx != form->switch_reset_form) {
+            change_form(player, ts.active_idx, form->switch_reset_form, /*apply_native_stages=*/false);
         }
     }
     outgoing_state.reset_stages();
@@ -624,7 +624,7 @@ void BattleEngine::resolve_charged_move(bool shielded) {
 
     // 0. Pre-attack form change (e.g. Aegislash Shield -> Blade before damage calculation).
     if (const auto* atk_form = atk_data.active_form(atk_state.form_idx)) {
-        if (atk_form->trigger == FormChangeTrigger::ActivateCharged &&
+        if (atk_form->trigger == FormChangeTrigger::BeforeChargedMove &&
             atk_form->target_form >= 0 &&
             atk_form->matches_move(move_idx)) {
             change_form(a, atk_team.active_idx, atk_form->target_form);
@@ -643,17 +643,18 @@ void BattleEngine::resolve_charged_move(bool shielded) {
         def_team.shields = std::max(0, def_team.shields - 1);
         // Shield-triggered form change (e.g. Aegislash Blade -> Shield).
         if (const auto* def_form = def_data.active_form(def_state.form_idx)) {
-            if (def_form->trigger == FormChangeTrigger::ActivateShield &&
+            if (def_form->trigger == FormChangeTrigger::OnShield &&
                 def_form->target_form >= 0) {
                 change_form(d, def_team.active_idx, def_form->target_form);
             }
         }
     } else {
         const auto* def_form = def_data.active_form(def_state.form_idx);
-        const bool protected_by_form =
-            !move.instant && def_form != nullptr &&
-            def_form->trigger == FormChangeTrigger::ChargedMoveDamage && def_form->protect;
-        if (protected_by_form) {
+        const bool blocked_by_form =
+            def_form != nullptr &&
+            def_form->trigger == FormChangeTrigger::OnUnshieldedChargedHit &&
+            def_form->blocks_unshielded_cm;
+        if (blocked_by_form) {
             cm_damage = 1;
         } else {
             cm_damage = calculate_charged_damage(
@@ -667,7 +668,7 @@ void BattleEngine::resolve_charged_move(bool shielded) {
 
     // 3b. Attacker post-attack form change (e.g. Morpeko toggle, Cramorant Surf/Dive).
     if (const auto* atk_form = atk_data.active_form(atk_state.form_idx)) {
-        if (atk_form->trigger == FormChangeTrigger::ChargedMove &&
+        if (atk_form->trigger == FormChangeTrigger::AfterChargedMove &&
             atk_form->matches_move(move_idx)) {
             if (atk_form->high_hp_form >= 0 && atk_form->low_hp_form >= 0 && atk_state.max_hp > 0) {
                 const float hp_ratio =
@@ -681,23 +682,28 @@ void BattleEngine::resolve_charged_move(bool shielded) {
         }
     }
 
-    // 3c. Defender post-attack reactions on unshielded non-instant charged moves:
-    //     - Mimikyu Disguise -> Busted (with -1 Defense native stage)
+    // 3c. Defender post-attack reactions on unshielded charged moves:
+    //     - Mimikyu Disguise -> Busted (with -1 Defense on-enter stage)
     //     - Cramorant Gulping/Gorging -> Gulp Missile counter-attack (even if fainted) + revert
-    if (!shielded && !move.instant) {
+    if (!shielded) {
         if (const auto* def_form = def_data.active_form(def_state.form_idx)) {
-            if (def_form->trigger == FormChangeTrigger::ChargedMoveDamage &&
-                def_form->target_form >= 0) {
-                change_form(d, def_team.active_idx, def_form->target_form);
-            } else if (def_form->has_counter_move) {
-                const auto& counter = def_form->counter_move;
-                const int gm_damage = calculate_charged_damage(
-                    def_data, def_state, atk_data, atk_state, counter, type_chart_);
-                atk_state.hp = std::max(0, atk_state.hp - gm_damage);
-                apply_buff(counter.buff, def_state, atk_state, rng_);
-                if (def_form->counter_revert_form >= 0) {
-                    change_form(d, def_team.active_idx, def_form->counter_revert_form,
-                                /*apply_native_stages=*/false);
+            if (def_form->trigger == FormChangeTrigger::OnUnshieldedChargedHit) {
+                if (def_form->has_counter_move) {
+                    const auto& counter = def_form->counter_move;
+                    const float counter_anim_time = def_form->animation_time;
+                    const int gm_damage = calculate_charged_damage(
+                        def_data, def_state, atk_data, atk_state, counter, type_chart_);
+                    atk_state.hp = std::max(0, atk_state.hp - gm_damage);
+                    apply_buff(counter.buff, def_state, atk_state, rng_);
+                    if (def_form->target_form >= 0) {
+                        change_form(d, def_team.active_idx, def_form->target_form,
+                                    /*apply_native_stages=*/false);
+                    }
+                    if (counter_anim_time > 0.0f) {
+                        advance_time(counter_anim_time);
+                    }
+                } else if (def_form->target_form >= 0) {
+                    change_form(d, def_team.active_idx, def_form->target_form);
                 }
             }
         }

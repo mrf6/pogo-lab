@@ -909,13 +909,17 @@ def test_cramorant_gulp_missile_gulping_and_gorging() -> None:
     # Registeel throws unshielded Focus Blast -> Gulp Missile (Arrokuda) fires!
     opp_hp_before = engine.state().teams[1].active.hp
     opp_max_hp = engine.state().teams[1].active.max_hp
+    time_before = engine.state().time
     expected_gm_dmg = int(0.15 * opp_max_hp) + 1
 
     engine.step(Action.WAIT, Action.CHARGED_MOVE_0)
-    # Gulp Missile deals floor(15% max HP) + 1, applies -1 opp Def, and reverts Cramorant to Base
+    # Gulp Missile deals floor(15% max HP) + 1, applies -1 opp Def, +3s animation, reverts to Base
     assert engine.state().teams[1].active.hp == max(0, opp_hp_before - expected_gm_dmg)
     assert engine.state().teams[1].active.def_stage == -1
     assert engine.state().teams[0].active.form_idx == 0  # Reverted to Base
+    assert engine.state().time == pytest.approx(
+        time_before + engine.config().charged_move_time + 3.0
+    )
 
 
 def test_minior_starts_in_meteor_and_transforms_to_core_below_half_hp() -> None:

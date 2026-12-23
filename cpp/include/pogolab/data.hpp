@@ -34,8 +34,6 @@ struct ChargedMoveData {
     int energy_cost = 35;
     MoveBuffData buff{};
     DamageMethod damage_method = DamageMethod::Standard;
-    bool instant = false;
-    bool ignores_faint = false;
 };
 
 struct FormData {
@@ -46,23 +44,21 @@ struct FormData {
     std::array<ChargedMoveData, kMaxChargedMoves> charged_moves{};
     int num_charged_moves = 0;
 
-    int8_t native_atk_stage = 0;
-    int8_t native_def_stage = 0;
+    int8_t enter_atk_stage = 0;
+    int8_t enter_def_stage = 0;
 
     FormChangeTrigger trigger = FormChangeTrigger::None;
     int8_t target_form = -1;
     int8_t high_hp_form = -1;
     int8_t low_hp_form = -1;
-    // Bitmask of charged move slots that trigger ActivateCharged/ChargedMove
+    // Bitmask of charged move slots that trigger BeforeChargedMove/AfterChargedMove
     // (bit 0 = slot 0, bit 1 = slot 1; 0x03 = any slot; 0x00 = none).
     std::uint8_t trigger_move_mask = 0x03;
     float hp_threshold = 0.0f;
-    bool protect = false;
+    bool blocks_unshielded_cm = false;
     bool has_counter_move = false;
     ChargedMoveData counter_move{};
-    int8_t counter_revert_form = -1;
-    bool reset_on_switch = false;
-    int8_t original_form = 0;
+    int8_t switch_reset_form = -1;
     float animation_time = 0.0f;
 
     [[nodiscard]] constexpr bool has_type(ElementType t) const noexcept {

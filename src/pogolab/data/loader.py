@@ -85,8 +85,6 @@ def load_charged_moves(path: Path | None = None) -> dict[str, ChargedMove]:
             energy_cost=int(entry["energy_cost"]),
             buff=buff,
             damage_method=DamageMethod(entry.get("damage_method", "standard")),
-            instant=bool(entry.get("instant", False)),
-            ignores_faint=bool(entry.get("ignores_faint", False)),
         )
     return moves
 
@@ -133,16 +131,17 @@ def load_species(
                 low_hp_form_id=raw_fc.get("low_hp_form_id"),
                 move_ids=move_ids,
                 hp_threshold=float(raw_threshold) if raw_threshold is not None else None,
-                protect=bool(raw_fc.get("protect", False)),
+                blocks_unshielded_cm=bool(raw_fc.get("blocks_unshielded_cm", False)),
                 counter_move_id=counter_move_id,
-                reset_on_switch=bool(raw_fc.get("reset_on_switch", False)),
-                original_form_id=raw_fc.get("original_form_id"),
+                switch_reset_form_id=raw_fc.get("switch_reset_form_id"),
                 animation_time=float(raw_fc.get("animation_time", 0.0)),
             )
 
-        raw_native = entry.get("native_stat_stages")
-        native_stat_stages = (
-            (int(raw_native[0]), int(raw_native[1])) if raw_native is not None else (0, 0)
+        raw_enter_stages = entry.get("on_enter_stat_stages")
+        on_enter_stat_stages = (
+            (int(raw_enter_stages[0]), int(raw_enter_stages[1]))
+            if raw_enter_stages is not None
+            else (0, 0)
         )
 
         species_map[species_id] = Species(
@@ -157,7 +156,7 @@ def load_species(
             fast_moves=resolved_fast,
             charged_moves=resolved_charged,
             form_change=form_change,
-            native_stat_stages=native_stat_stages,
+            on_enter_stat_stages=on_enter_stat_stages,
         )
 
     for species_id, sp in species_map.items():
@@ -167,7 +166,7 @@ def load_species(
             sp.form_change.target_form_id,
             sp.form_change.high_hp_form_id,
             sp.form_change.low_hp_form_id,
-            sp.form_change.original_form_id,
+            sp.form_change.switch_reset_form_id,
         ):
             if ref is not None and ref not in species_map:
                 raise KeyError(f"Unknown form target {ref!r} for species {species_id!r}")

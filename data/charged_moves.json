@@ -844,9 +844,7 @@
       "opponent_defense": -1,
       "probability": 1.0
     },
-    "damage_method": "percent_max_hp",
-    "instant": true,
-    "ignores_faint": true
+    "damage_method": "percent_max_hp"
   },
   "gulp_missile_pikachu": {
     "name": "Gulp Missile (Pikachu)",
@@ -860,9 +858,7 @@
       "opponent_defense": 0,
       "probability": 1.0
     },
-    "damage_method": "percent_max_hp",
-    "instant": true,
-    "ignores_faint": true
+    "damage_method": "percent_max_hp"
   },
   "gunk_shot": {
     "name": "Gunk Shot",

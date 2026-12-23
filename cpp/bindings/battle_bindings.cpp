@@ -61,11 +61,11 @@ NB_MODULE(_core, m) {
     nb::enum_<FormChangeTrigger>(m, "FormChangeTrigger")
         .value("NONE", FormChangeTrigger::None)
         .value("BATTLE_START", FormChangeTrigger::BattleStart)
-        .value("ACTIVATE_CHARGED", FormChangeTrigger::ActivateCharged)
-        .value("ACTIVATE_SHIELD", FormChangeTrigger::ActivateShield)
-        .value("CHARGED_MOVE", FormChangeTrigger::ChargedMove)
-        .value("CHARGED_MOVE_DAMAGE", FormChangeTrigger::ChargedMoveDamage)
-        .value("HP_THRESHOLD", FormChangeTrigger::HpThreshold);
+        .value("BEFORE_CHARGED_MOVE", FormChangeTrigger::BeforeChargedMove)
+        .value("AFTER_CHARGED_MOVE", FormChangeTrigger::AfterChargedMove)
+        .value("ON_SHIELD", FormChangeTrigger::OnShield)
+        .value("ON_UNSHIELDED_CHARGED_HIT", FormChangeTrigger::OnUnshieldedChargedHit)
+        .value("BELOW_HP_THRESHOLD", FormChangeTrigger::BelowHpThreshold);
 
     nb::enum_<Winner>(m, "Winner")
         .value("NONE", Winner::None)
@@ -105,9 +105,7 @@ NB_MODULE(_core, m) {
         .def_rw("power", &ChargedMoveData::power)
         .def_rw("energy_cost", &ChargedMoveData::energy_cost)
         .def_rw("buff", &ChargedMoveData::buff)
-        .def_rw("damage_method", &ChargedMoveData::damage_method)
-        .def_rw("instant", &ChargedMoveData::instant)
-        .def_rw("ignores_faint", &ChargedMoveData::ignores_faint);
+        .def_rw("damage_method", &ChargedMoveData::damage_method);
 
     nb::class_<FormData>(m, "FormData")
         .def(nb::init<>())
@@ -117,20 +115,18 @@ NB_MODULE(_core, m) {
         .def_rw("fast_move", &FormData::fast_move)
         .def_rw("charged_moves", &FormData::charged_moves)
         .def_rw("num_charged_moves", &FormData::num_charged_moves)
-        .def_rw("native_atk_stage", &FormData::native_atk_stage)
-        .def_rw("native_def_stage", &FormData::native_def_stage)
+        .def_rw("enter_atk_stage", &FormData::enter_atk_stage)
+        .def_rw("enter_def_stage", &FormData::enter_def_stage)
         .def_rw("trigger", &FormData::trigger)
         .def_rw("target_form", &FormData::target_form)
         .def_rw("high_hp_form", &FormData::high_hp_form)
         .def_rw("low_hp_form", &FormData::low_hp_form)
         .def_rw("trigger_move_mask", &FormData::trigger_move_mask)
         .def_rw("hp_threshold", &FormData::hp_threshold)
-        .def_rw("protect", &FormData::protect)
+        .def_rw("blocks_unshielded_cm", &FormData::blocks_unshielded_cm)
         .def_rw("has_counter_move", &FormData::has_counter_move)
         .def_rw("counter_move", &FormData::counter_move)
-        .def_rw("counter_revert_form", &FormData::counter_revert_form)
-        .def_rw("reset_on_switch", &FormData::reset_on_switch)
-        .def_rw("original_form", &FormData::original_form)
+        .def_rw("switch_reset_form", &FormData::switch_reset_form)
         .def_rw("animation_time", &FormData::animation_time);
 
     nb::class_<PokemonData>(m, "PokemonData")

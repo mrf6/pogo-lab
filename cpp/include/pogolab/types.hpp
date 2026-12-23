@@ -66,11 +66,11 @@ enum class DamageMethod : std::uint8_t {
 enum class FormChangeTrigger : std::uint8_t {
     None = 0,
     BattleStart = 1,
-    ActivateCharged = 2,
-    ActivateShield = 3,
-    ChargedMove = 4,
-    ChargedMoveDamage = 5,
-    HpThreshold = 6,
+    BeforeChargedMove = 2,
+    AfterChargedMove = 3,
+    OnShield = 4,
+    OnUnshieldedChargedHit = 5,
+    BelowHpThreshold = 6,
 };
 
 enum class Winner : std::uint8_t {

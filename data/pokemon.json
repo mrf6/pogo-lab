@@ -109,10 +109,9 @@
       "shadow_ball"
     ],
     "form_change": {
-      "trigger": "activate_shield",
+      "trigger": "on_shield",
       "target_form_id": "aegislash_shield",
-      "reset_on_switch": true,
-      "original_form_id": "aegislash_shield"
+      "switch_reset_form_id": "aegislash_shield"
     }
   },
   "aegislash_shield": {
@@ -136,10 +135,9 @@
       "shadow_ball"
     ],
     "form_change": {
-      "trigger": "activate_charged",
+      "trigger": "before_charged_move",
       "target_form_id": "aegislash_blade",
-      "reset_on_switch": true,
-      "original_form_id": "aegislash_shield"
+      "switch_reset_form_id": "aegislash_shield"
     }
   },
   "aerodactyl": {
@@ -3670,7 +3668,7 @@
       "dive"
     ],
     "form_change": {
-      "trigger": "charged_move",
+      "trigger": "after_charged_move",
       "move_ids": [
         "dive",
         "surf"
@@ -3678,8 +3676,7 @@
       "high_hp_form_id": "cramorant_gulping",
       "low_hp_form_id": "cramorant_gorging",
       "hp_threshold": 0.5,
-      "reset_on_switch": true,
-      "original_form_id": "cramorant"
+      "switch_reset_form_id": "cramorant"
     }
   },
   "cramorant_gorging": {
@@ -3704,14 +3701,11 @@
       "dive"
     ],
     "form_change": {
-      "trigger": "charged_move",
-      "move_ids": [
-        "gulp_missile_pikachu"
-      ],
+      "trigger": "on_unshielded_charged_hit",
       "target_form_id": "cramorant",
       "counter_move_id": "gulp_missile_pikachu",
-      "reset_on_switch": true,
-      "original_form_id": "cramorant"
+      "animation_time": 3.0,
+      "switch_reset_form_id": "cramorant"
     }
   },
   "cramorant_gulping": {
@@ -3736,14 +3730,11 @@
       "dive"
     ],
     "form_change": {
-      "trigger": "charged_move",
-      "move_ids": [
-        "gulp_missile_arrokuda"
-      ],
+      "trigger": "on_unshielded_charged_hit",
       "target_form_id": "cramorant",
       "counter_move_id": "gulp_missile_arrokuda",
-      "reset_on_switch": true,
-      "original_form_id": "cramorant"
+      "animation_time": 3.0,
+      "switch_reset_form_id": "cramorant"
     }
   },
   "cranidos": {
@@ -12872,11 +12863,9 @@
       "thunder"
     ],
     "form_change": {
-      "trigger": "charged_move_damage",
+      "trigger": "on_unshielded_charged_hit",
       "target_form_id": "mimikyu_busted",
-      "protect": true,
-      "reset_on_switch": false,
-      "original_form_id": "mimikyu"
+      "blocks_unshielded_cm": true
     }
   },
   "mimikyu_busted": {
@@ -12899,15 +12888,10 @@
       "play_rough",
       "thunder"
     ],
-    "native_stat_stages": [
+    "on_enter_stat_stages": [
       0,
       -1
-    ],
-    "form_change": {
-      "trigger": "none",
-      "reset_on_switch": false,
-      "original_form_id": "mimikyu"
-    }
+    ]
   },
   "minccino": {
     "name": "Minccino",
@@ -12951,9 +12935,7 @@
     ],
     "form_change": {
       "trigger": "battle_start",
-      "target_form_id": "minior_meteor",
-      "reset_on_switch": false,
-      "original_form_id": "minior_core"
+      "target_form_id": "minior_meteor"
     }
   },
   "minior_meteor": {
@@ -12977,11 +12959,9 @@
       "acrobatics"
     ],
     "form_change": {
-      "trigger": "hp_threshold",
+      "trigger": "below_hp_threshold",
       "hp_threshold": 0.5,
       "target_form_id": "minior_core",
-      "reset_on_switch": false,
-      "original_form_id": "minior_meteor",
       "animation_time": 5.0
     }
   },
@@ -13180,10 +13160,9 @@
       "aura_wheel_electric"
     ],
     "form_change": {
-      "trigger": "charged_move",
+      "trigger": "after_charged_move",
       "target_form_id": "morpeko_hangry",
-      "reset_on_switch": true,
-      "original_form_id": "morpeko_full_belly"
+      "switch_reset_form_id": "morpeko_full_belly"
     }
   },
   "morpeko_hangry": {
@@ -13209,10 +13188,9 @@
       "aura_wheel_dark"
     ],
     "form_change": {
-      "trigger": "charged_move",
+      "trigger": "after_charged_move",
       "target_form_id": "morpeko_full_belly",
-      "reset_on_switch": true,
-      "original_form_id": "morpeko_full_belly"
+      "switch_reset_form_id": "morpeko_full_belly"
     }
   },
   "mothim": {

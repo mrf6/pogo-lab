@@ -63,7 +63,7 @@ int resolve_cmp(const PokemonData& p0,
                 SplitMix64& rng) noexcept {
     auto cmp_attack = [](const PokemonData& pd, const PokemonState& ps) noexcept -> float {
         if (const auto* f = pd.active_form(ps.form_idx)) {
-            if (f->trigger == FormChangeTrigger::ActivateCharged && f->target_form >= 0) {
+            if (f->trigger == FormChangeTrigger::BeforeChargedMove && f->target_form >= 0) {
                 return pd.active_attack(f->target_form);
             }
         }

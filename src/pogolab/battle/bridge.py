@@ -64,13 +64,12 @@ _DAMAGE_METHOD_MAP: dict[DamageMethod, CppDamageMethod] = {
 }
 
 _FORM_TRIGGER_MAP: dict[FormChangeTrigger, CppFormChangeTrigger] = {
-    FormChangeTrigger.NONE: CppFormChangeTrigger.NONE,
     FormChangeTrigger.BATTLE_START: CppFormChangeTrigger.BATTLE_START,
-    FormChangeTrigger.ACTIVATE_CHARGED: CppFormChangeTrigger.ACTIVATE_CHARGED,
-    FormChangeTrigger.ACTIVATE_SHIELD: CppFormChangeTrigger.ACTIVATE_SHIELD,
-    FormChangeTrigger.CHARGED_MOVE: CppFormChangeTrigger.CHARGED_MOVE,
-    FormChangeTrigger.CHARGED_MOVE_DAMAGE: CppFormChangeTrigger.CHARGED_MOVE_DAMAGE,
-    FormChangeTrigger.HP_THRESHOLD: CppFormChangeTrigger.HP_THRESHOLD,
+    FormChangeTrigger.BEFORE_CHARGED_MOVE: CppFormChangeTrigger.BEFORE_CHARGED_MOVE,
+    FormChangeTrigger.AFTER_CHARGED_MOVE: CppFormChangeTrigger.AFTER_CHARGED_MOVE,
+    FormChangeTrigger.ON_SHIELD: CppFormChangeTrigger.ON_SHIELD,
+    FormChangeTrigger.ON_UNSHIELDED_CHARGED_HIT: CppFormChangeTrigger.ON_UNSHIELDED_CHARGED_HIT,
+    FormChangeTrigger.BELOW_HP_THRESHOLD: CppFormChangeTrigger.BELOW_HP_THRESHOLD,
 }
 
 _FAST_MOVE_SWAPS: dict[str, dict[str, str]] = {
@@ -119,7 +118,7 @@ def get_form_species_ids(species: Species, game_data: GameData | None = None) ->
                 fc.target_form_id,
                 fc.high_hp_form_id,
                 fc.low_hp_form_id,
-                fc.original_form_id,
+                fc.switch_reset_form_id,
             ):
                 if candidate is not None and candidate not in seen and candidate in gd.species:
                     seen.add(candidate)
@@ -197,8 +196,6 @@ def to_charged_move_data(move: ChargedMove) -> ChargedMoveData:
     data.energy_cost = move.energy_cost
     data.buff = to_buff_data(move.buff)
     data.damage_method = _DAMAGE_METHOD_MAP[move.damage_method]
-    data.instant = move.instant
-    data.ignores_faint = move.ignores_faint
     return data
 
 
@@ -238,8 +235,8 @@ def _build_form_data(
     fd.charged_moves = cm_list
     fd.num_charged_moves = len(charged_moves)
 
-    fd.native_atk_stage = form_species.native_stat_stages[0]
-    fd.native_def_stage = form_species.native_stat_stages[1]
+    fd.enter_atk_stage = form_species.on_enter_stat_stages[0]
+    fd.enter_def_stage = form_species.on_enter_stat_stages[1]
 
     fc = form_species.form_change
     if fc is not None:
@@ -268,16 +265,14 @@ def _build_form_data(
                     mask |= 1 << idx
             fd.trigger_move_mask = mask
         fd.hp_threshold = float(fc.hp_threshold) if fc.hp_threshold is not None else 0.0
-        fd.protect = fc.protect
+        fd.blocks_unshielded_cm = fc.blocks_unshielded_cm
         if fc.counter_move_id is not None:
             fd.has_counter_move = True
             fd.counter_move = to_charged_move_data(game_data.charged_moves[fc.counter_move_id])
-            fd.counter_revert_form = fd.target_form
-        fd.reset_on_switch = fc.reset_on_switch
-        fd.original_form = (
-            form_index_by_id[fc.original_form_id]
-            if fc.original_form_id is not None and fc.original_form_id in form_index_by_id
-            else 0
+        fd.switch_reset_form = (
+            form_index_by_id[fc.switch_reset_form_id]
+            if fc.switch_reset_form_id is not None and fc.switch_reset_form_id in form_index_by_id
+            else -1
         )
         fd.animation_time = float(fc.animation_time)
 
