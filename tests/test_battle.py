@@ -700,3 +700,16 @@ def test_real_game_data_3v3_deterministic_battles() -> None:
     assert winner_a == winner_b
     assert turn_a == turn_b
     assert time_a == pytest.approx(time_b)
+
+
+def test_random_bot_avoids_wait_when_alternatives_exist() -> None:
+    chart = _make_neutral_chart()
+    mon = _make_mon(fast_turns=2)
+    engine = BattleEngine(chart)
+    engine.reset([mon], [mon], seed=1)
+
+    bot = RandomBot(seed=42)
+    assert Action.WAIT in engine.legal_actions(0)
+    assert Action.FAST_MOVE in engine.legal_actions(0)
+    for _ in range(50):
+        assert bot.choose_action(engine, 0) != Action.WAIT

@@ -8,26 +8,38 @@ import random
 import pytest
 from rich.text import Text
 from textual.containers import Vertical
-from textual.widgets import DataTable, Input, OptionList
+from textual.widgets import DataTable, Input, OptionList, Select, Static
 from textual_image.widget import Image as TerminalImage
 
 from pogolab import IVs, Pokemon, load_game_data
-from pogolab.battle import GreedyBot, Phase, Winner
+from pogolab.battle import BOT_SPECS, Action, GreedyBot, Phase, Winner, get_bot_spec
 from pogolab.data.classes import ChargedMove, Type
 from pogolab.tui import PogoLabApp
 from pogolab.tui.app import HomeScreen, RankScreen
+from pogolab.tui.battle_edit_screen import BattleEditScreen
 from pogolab.tui.battle_replay import (
     GREAT_LEAGUE_META_IDS,
     PLAYBACK_SPEEDS,
+    BattleSetupConfig,
+    PokemonSlotConfig,
     darken_hex,
     generate_random_gl_teams,
     record_battle,
+    record_battle_from_setup,
     render_charged_energy_bar,
     render_hp_bar,
     render_precise_bar,
+    validate_battle_setup,
 )
 from pogolab.tui.battle_screen import BattleScreen, FastMoveMeter
-from pogolab.tui.helpers import LEAGUES, TYPE_COLORS, parse_lookup, rank_color, search_species
+from pogolab.tui.helpers import (
+    LEAGUES,
+    TYPE_COLORS,
+    parse_lookup,
+    rank_color,
+    search_moves,
+    search_species,
+)
 from pogolab.tui.sprites import load_sprites, sprite_to_pil
 
 
@@ -79,21 +91,21 @@ def test_home_screen_and_league_cycling():
             assert isinstance(app.screen, HomeScreen)
             assert app.screen.selected_index == 0
 
-            # Up/Down arrows navigate menu; Enter on index 1 opens BattleScreen
+            # Up/Down arrows navigate menu; Enter on index 1 opens BattleEditScreen
             await pilot.press("down")
             await pilot.pause()
             assert app.screen.selected_index == 1
             await pilot.press("enter")
             await pilot.pause()
-            assert isinstance(app.screen, BattleScreen)
+            assert isinstance(app.screen, BattleEditScreen)
 
-            # Esc returns to HomeScreen; pressing 2 also opens BattleScreen
+            # Esc returns to HomeScreen; pressing 2 also opens BattleEditScreen
             await pilot.press("escape")
             await pilot.pause()
             assert isinstance(app.screen, HomeScreen)
             await pilot.press("2")
             await pilot.pause()
-            assert isinstance(app.screen, BattleScreen)
+            assert isinstance(app.screen, BattleEditScreen)
             await pilot.press("escape")
             await pilot.pause()
             assert isinstance(app.screen, HomeScreen)
@@ -260,7 +272,12 @@ def test_battle_replay_generation_and_modulo_energy_bar():
 
     replay = record_battle(game_data, team0, team1, GreedyBot(), GreedyBot(), seed=99)
     assert len(replay.snapshots) > 5
-    assert all(snap.turn == idx for idx, snap in enumerate(replay.snapshots))
+    # Turns are non-decreasing, increment by at most 1, and only repeat on CM sub-frames
+    for prev, curr in zip(replay.snapshots, replay.snapshots[1:]):
+        assert curr.turn in (prev.turn, prev.turn + 1)
+        if curr.turn == prev.turn:
+            assert prev.is_charged_move and curr.is_charged_move
+    assert replay.total_turns == replay.snapshots[-1].turn
     assert replay.winner in (Winner.PLAYER_0, Winner.PLAYER_1, Winner.TIE)
     assert replay.snapshots[-1].winner == replay.winner
 
@@ -345,9 +362,7 @@ def test_fast_move_loading_progress_aligns_with_damage():
     all_logs = [entry for snap in replay.snapshots for entry in snap.log_entries]
     assert any("took " in entry and "damage" in entry for entry in all_logs)
 
-    # No sub-phase frames in replay; each turn is 1:1 with snapshots, and each CM turn advances
-    # turn by 1 and time by 8.0s (or 16.0s on CMP), with the next turn resuming at 1/N fast moves.
-    assert all(snap.turn == idx for idx, snap in enumerate(replay.snapshots))
+    # Each CM sub-frame advances time by 8.0s and keeps the same turn within a CM sequence.
     assert all(snap.phase in (Phase.TURN, Phase.FINISHED) for snap in replay.snapshots)
     cm_indices = [idx for idx, snap in enumerate(replay.snapshots) if snap.is_charged_move]
     assert cm_indices
@@ -355,9 +370,14 @@ def test_fast_move_loading_progress_aligns_with_damage():
     cm_prev = replay.snapshots[first_cm_idx - 1]
     cm_snap = replay.snapshots[first_cm_idx]
     assert cm_snap.turn == cm_prev.turn + 1
-    assert cm_snap.time - cm_prev.time in (pytest.approx(8.0), pytest.approx(16.0))
-    if cm_snap.phase == Phase.TURN and first_cm_idx + 1 < len(replay.snapshots):
-        following = replay.snapshots[first_cm_idx + 1]
+    assert cm_snap.time - cm_prev.time == pytest.approx(8.0)
+    # Find the first non-CM turn after this CM sequence
+    after_idx = first_cm_idx + 1
+    while after_idx < len(replay.snapshots) and replay.snapshots[after_idx].turn == cm_snap.turn:
+        after_idx += 1
+    if after_idx < len(replay.snapshots) and replay.snapshots[after_idx].phase == Phase.TURN:
+        following = replay.snapshots[after_idx]
+        assert following.turn == cm_snap.turn + 1
         assert any(p.elapsed >= 1 for p in following.fast_move_progress)
 
 
@@ -369,6 +389,13 @@ def test_battle_screen_controls_layout_and_scrubbing():
         async with app.run_test(size=(140, 42)) as pilot:
             await pilot.pause()
             await pilot.press("2")
+            await pilot.pause()
+            assert isinstance(app.screen, BattleEditScreen)
+
+            # Randomize teams and start battle
+            await pilot.press("ctrl+r")
+            await pilot.pause()
+            await pilot.press("ctrl+enter")
             await pilot.pause()
 
             screen = app.screen
@@ -454,19 +481,338 @@ def test_battle_screen_controls_layout_and_scrubbing():
             assert screen.show_log is False
             assert not log_panel.has_class("-visible")
 
-            # Pressing n rolls a fresh matchup and resets turn to 0
+            # Pressing ctrl+n restarts battle with the SAME teams/bots and a fresh seed
             await pilot.press("right")
             await pilot.pause()
             assert screen.turn == 1
             first_seed = screen.replay.seed
-            await pilot.press("n")
+            first_teams = (
+                tuple(m.species.id for m in screen.replay.teams[0]),
+                tuple(m.species.id for m in screen.replay.teams[1]),
+            )
+            await pilot.press("ctrl+n")
             await pilot.pause()
             assert screen.turn == 0
             assert screen.replay.seed != first_seed
+            assert (
+                tuple(m.species.id for m in screen.replay.teams[0]),
+                tuple(m.species.id for m in screen.replay.teams[1]),
+            ) == first_teams
 
-            # Esc returns to HomeScreen
+            # Esc returns directly to HomeScreen
             await pilot.press("escape")
             await pilot.pause()
             assert isinstance(app.screen, HomeScreen)
 
     asyncio.run(run())
+
+
+def test_search_moves_and_bot_registry():
+    game_data = load_game_data()
+    azu = game_data.species["azumarill"]
+
+    # Prefix matching on moves
+    matches = search_moves("bub", azu.fast_moves)
+    assert matches
+    assert matches[0].name == "Bubble"
+
+    # Empty query returns all legal moves sorted alphabetically
+    all_cm = search_moves("", azu.charged_moves, limit=20)
+    assert len(all_cm) == len(azu.charged_moves)
+    assert [m.name for m in all_cm] == sorted(m.name for m in azu.charged_moves)
+
+    # Bot registry
+    keys = [spec.key for spec in BOT_SPECS]
+    assert "greedy" in keys
+    assert "random" in keys
+    assert get_bot_spec("greedy").name == "Greedy"
+    assert get_bot_spec("random").name == "Random"
+    with pytest.raises(ValueError):
+        get_bot_spec("nonexistent")
+
+    # Setup validation rejects empty config and accepts valid 3v3
+    empty = BattleSetupConfig.empty()
+    assert validate_battle_setup(game_data, empty) is not None
+
+    alt = game_data.species["altaria"]
+    ska = game_data.species["skarmory"]
+    slot_a = PokemonSlotConfig(
+        azu.id, azu.fast_moves[0].id, tuple(m.id for m in azu.charged_moves[:2])
+    )
+    slot_b = PokemonSlotConfig(
+        alt.id, alt.fast_moves[0].id, tuple(m.id for m in alt.charged_moves[:2])
+    )
+    slot_c = PokemonSlotConfig(
+        ska.id, ska.fast_moves[0].id, tuple(m.id for m in ska.charged_moves[:2])
+    )
+    valid = BattleSetupConfig(
+        teams=((slot_a, slot_b, slot_c), (slot_c, slot_b, slot_a)),
+        bot_keys=("greedy", "random"),
+    )
+    assert validate_battle_setup(game_data, valid) is None
+    replay = record_battle_from_setup(game_data, valid, seed=123)
+    assert replay.bot_keys == ("greedy", "random")
+    assert replay.bot_names == ("Greedy", "Random")
+
+
+def test_battle_edit_screen_flow_autocomplete_and_edit_mode():
+    game_data = load_game_data()
+
+    async def run() -> None:
+        app = PogoLabApp(game_data=game_data)
+        async with app.run_test(size=(140, 42)) as pilot:
+            await pilot.pause()
+            await pilot.press("2")
+            await pilot.pause()
+
+            edit = app.screen
+            assert isinstance(edit, BattleEditScreen)
+
+            # Empty template cannot start; Ctrl+Enter shows validation hint and stays
+            await pilot.press("ctrl+enter")
+            await pilot.pause()
+            assert isinstance(app.screen, BattleEditScreen)
+            validation = str(edit.query_one("#edit-validation", Static).render())
+            assert "Pokémon required" in validation
+
+            # Change P2 bot to Random before randomizing teams
+            p2_bot_select = edit.query_one("#edit-bot-1", Select)
+            p2_bot_select.value = "random"
+            await pilot.pause()
+
+            # Ctrl+R randomizes all 6 Pokémon while preserving selected bots
+            await pilot.press("ctrl+r")
+            await pilot.pause()
+            cfg = edit.build_config()
+            assert cfg.bot_keys == ("greedy", "random")
+            assert all(not slot.is_empty for team in cfg.teams for slot in team)
+
+            # Manually edit P1 Lead using species & move autocomplete
+            edit.select_slot(0, 0)
+            await pilot.pause()
+            species_input = edit.query_one("#edit-species-input", Input)
+            species_input.value = "azum"
+            await pilot.pause()
+            await pilot.press("tab")
+            await pilot.pause()
+            assert edit.current_slot_config.species_id == "azumarill"
+            assert species_input.value == "Azumarill"
+
+            fast_input = edit.query_one("#edit-fast-input", Input)
+            fast_input.focus()
+            fast_input.value = "bub"
+            await pilot.pause()
+            await pilot.press("tab")
+            await pilot.pause()
+            assert edit.current_slot_config.fast_move_id == "bubble"
+            assert fast_input.value == "Bubble"
+
+            cm0_input = edit.query_one("#edit-cm0-input", Input)
+            cm0_input.focus()
+            cm0_input.value = "ice b"
+            await pilot.pause()
+            await pilot.press("tab")
+            await pilot.pause()
+            assert edit.current_slot_config.charged_move_ids[0] == "ice_beam"
+            assert cm0_input.value == "Ice Beam"
+
+            # Ctrl+Enter launches BattleScreen with customized P1 Lead and Greedy vs Random
+            await pilot.press("ctrl+enter")
+            await pilot.pause()
+            battle = app.screen
+            assert isinstance(battle, BattleScreen)
+            assert battle.replay.teams[0][0].species.id == "azumarill"
+            assert battle.replay.teams[0][0].fast_move is not None
+            assert battle.replay.teams[0][0].fast_move.id == "bubble"
+            assert battle.replay.bot_names == ("Greedy", "Random")
+            header_status = str(battle.query_one("#battle-status", Static).render())
+            assert "Greedy vs Random" in header_status
+
+            # Ctrl+E opens BattleEditScreen pre-filled; Esc cancels without changing battle
+            original_seed = battle.replay.seed
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            edit2 = app.screen
+            assert isinstance(edit2, BattleEditScreen)
+            assert edit2.mode == "edit"
+            assert edit2.build_config().teams[0][0].species_id == "azumarill"
+            assert edit2.build_config().bot_keys == ("greedy", "random")
+
+            await pilot.press("escape")
+            await pilot.pause()
+            assert app.screen is battle
+            assert battle.replay.seed == original_seed
+
+            # Ctrl+E again, switch P2 bot back to Greedy, and apply with Ctrl+Enter
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            edit3 = app.screen
+            assert isinstance(edit3, BattleEditScreen)
+            edit3.query_one("#edit-bot-1", Select).value = "greedy"
+            await pilot.pause()
+            await pilot.press("ctrl+enter")
+            await pilot.pause()
+            assert app.screen is battle
+            assert battle.replay.bot_names == ("Greedy", "Greedy")
+            assert battle.turn == 0
+
+            # Esc from BattleScreen still goes straight back to HomeScreen
+            await pilot.press("escape")
+            await pilot.pause()
+            assert isinstance(app.screen, HomeScreen)
+
+    asyncio.run(run())
+
+
+def test_charged_move_subframes_cmp_shields_zero_shields_post_switch_and_catch():
+    game_data = load_game_data()
+    azu_sp = game_data.species["azumarill"]
+    alt_sp = game_data.species["altaria"]
+    bubble = next(mv for mv in azu_sp.fast_moves if mv.id == "bubble")
+    ice_beam = next(mv for mv in azu_sp.charged_moves if mv.id == "ice_beam")
+
+    # 1. Mirror match: both Azumarills throw Ice Beam on the exact same turn (CMP tie),
+    # both with shields (turns 1 & 2 of CMs) and later with 0 shields.
+    azu = Pokemon(azu_sp, cp_cap=1500, fast_move=bubble, charged_moves=(ice_beam,))
+    alt = Pokemon(
+        alt_sp, cp_cap=1500, fast_move=alt_sp.fast_moves[0], charged_moves=alt_sp.charged_moves[:1]
+    )
+
+    replay = record_battle(
+        game_data,
+        (azu, azu, azu),
+        (azu, azu, azu),
+        GreedyBot(),
+        GreedyBot(),
+        seed=7,
+    )
+
+    # Group snapshots by turn to inspect multi-frame CMP turns
+    by_turn: dict[int, list] = {}
+    for snap in replay.snapshots:
+        by_turn.setdefault(snap.turn, []).append(snap)
+
+    cmp_turns = [frames for frames in by_turn.values() if len(frames) == 2]
+    assert len(cmp_turns) >= 3  # includes shielded CMPs and 0-shield CMPs
+
+    # First CMP turn (both players have 2 shields -> shields drop 2->1 on each sub-frame)
+    first_cmp = cmp_turns[0]
+    assert first_cmp[0].is_charged_move and first_cmp[1].is_charged_move
+    assert first_cmp[0].turn == first_cmp[1].turn
+    assert first_cmp[1].time - first_cmp[0].time == pytest.approx(8.0)
+    # Exactly one player highlighted per CM sub-frame, and they are opposite players
+    assert (first_cmp[0].charged_move_used[0] is None) != (
+        first_cmp[0].charged_move_used[1] is None
+    )
+    assert (first_cmp[1].charged_move_used[0] is None) != (
+        first_cmp[1].charged_move_used[1] is None
+    )
+    assert (first_cmp[0].charged_move_used[0] is not None) != (
+        first_cmp[1].charged_move_used[0] is not None
+    )
+
+    # Verify a 0-shield CMP turn is also split into 2 distinct sub-frames (+8.0s each)
+    zero_shield_cmps = [
+        frames
+        for frames in cmp_turns
+        if frames[0].teams[0].shields == 0 and frames[0].teams[1].shields == 0
+    ]
+    assert zero_shield_cmps
+    zs = zero_shield_cmps[0]
+    assert zs[1].time - zs[0].time == pytest.approx(8.0)
+    assert (zs[0].charged_move_used[0] is not None) != (zs[1].charged_move_used[0] is not None)
+
+    # 2. Both players switch in PostChargedSwitch -> exactly ONE combined switch sub-frame
+    class PostSwitchBot(GreedyBot):
+        def __init__(self) -> None:
+            self.switched = False
+
+        def choose_action(self, engine, player: int) -> Action:
+            if engine.state().phase == Phase.POST_CHARGED_SWITCH and not self.switched:
+                actions = engine.legal_actions(player)
+                if Action.SWITCH_1 in actions:
+                    self.switched = True
+                    return Action.SWITCH_1
+            return super().choose_action(engine, player)
+
+    sw_replay = record_battle(
+        game_data,
+        (azu, alt),
+        (azu, alt),
+        PostSwitchBot(),
+        PostSwitchBot(),
+        seed=7,
+    )
+    sw_by_turn: dict[int, list] = {}
+    for snap in sw_replay.snapshots:
+        sw_by_turn.setdefault(snap.turn, []).append(snap)
+
+    # First CMP turn has 3 sub-frames: CM #1, CM #2, and 1 combined double-switch frame
+    first_cm_turn = next(t for t, frames in sw_by_turn.items() if frames[0].is_charged_move)
+    frames = sw_by_turn[first_cm_turn]
+    assert len(frames) == 3
+    assert frames[2].is_charged_move is True
+    assert frames[2].charged_move_used == (None, None)
+    assert frames[2].time == pytest.approx(frames[1].time)
+    assert frames[2].teams[0].active_idx == 1
+    assert frames[2].teams[1].active_idx == 1
+
+    # 3. Catch / sac-swap: P1 switches on the same turn P2 throws a CM -> incoming mon is active
+    # on the very first frame of the CM turn.
+    class CatchBot(GreedyBot):
+        def choose_action(self, engine, player: int) -> Action:
+            if (
+                player == 0
+                and engine.state().phase == Phase.TURN
+                and engine.state().teams[1].active.energy >= ice_beam.energy_cost
+                and Action.SWITCH_1 in engine.legal_actions(0)
+            ):
+                return Action.SWITCH_1
+            if player == 0 and engine.state().phase == Phase.TURN:
+                return Action.WAIT
+            return super().choose_action(engine, player)
+
+    catch_replay = record_battle(
+        game_data,
+        (azu, alt),
+        (azu, alt),
+        CatchBot(),
+        GreedyBot(),
+        seed=7,
+    )
+    catch_cm = next(snap for snap in catch_replay.snapshots if snap.is_charged_move)
+    assert catch_cm.teams[0].active_idx == 1  # Altaria caught the Ice Beam on frame 1 of CM turn
+    assert any("switched in Altaria" in line for line in catch_cm.log_entries)
+
+    # 4. BattleScreen Left/Right scrubbing across CM sub-frames keeps Turn flat then increments
+    async def run_ui() -> None:
+        app = PogoLabApp(game_data=game_data)
+        async with app.run_test(size=(140, 42)) as pilot:
+            await pilot.pause()
+            battle = BattleScreen(game_data, replay=sw_replay)
+            app.push_screen(battle)
+            await pilot.pause()
+
+            # Jump to the frame right before the 3-frame CMP+switch turn
+            first_idx = next(
+                idx for idx, s in enumerate(sw_replay.snapshots) if s.turn == first_cm_turn
+            )
+            battle.frame_index = first_idx - 1
+            await pilot.pause()
+            assert battle.turn == first_cm_turn - 1
+
+            # Step right through all 3 sub-frames: frame_index increments, turn stays flat
+            for expected_offset in range(3):
+                await pilot.press("right")
+                await pilot.pause()
+                assert battle.frame_index == first_idx + expected_offset
+                assert battle.turn == first_cm_turn
+                clock_text = str(battle.query_one("#battle-clock", Static).render())
+                assert "CHARGED MOVE" in clock_text
+
+            # One more Right advances to the next normal turn
+            await pilot.press("right")
+            await pilot.pause()
+            assert battle.turn == first_cm_turn + 1
+
+    asyncio.run(run_ui())

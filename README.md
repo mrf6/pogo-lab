@@ -40,15 +40,18 @@ uv run pogolab
 
 Keybindings:
 - `1` (or `Enter`) on Home: open Rank Checker
-- `2` on Home: open Battle Sim Visualizer
-- `Tab` in Pokémon search: autocomplete the top prefix match
+- `2` on Home: open Battle Setup (team & bot editor)
+- `Tab` in Pokémon / Move search: autocomplete the top prefix match
 - `Shift+Tab`: cycle PvP league (Great, Ultra, Master)
 - `Ctrl+B`: toggle Best Buddy max level (Lv 50 / Lv 51)
 - `Ctrl+F`: cycle IV floor preset (Wild, Friend, Raid/Egg, Lucky)
+- `Ctrl+R` in Battle Setup / Edit: randomize both 3v3 teams (preserves selected bots)
+- `Ctrl+Enter` in Battle Setup / Edit: start or apply battle with the configured teams
 - `p` / `Left` / `Right` / `Up` / `Down` in Battle Sim: play/pause, scrub turns, and adjust playback speed
 - `Tab` in Battle Sim: toggle battle turn log
-- `n` in Battle Sim: new battle
-- `Esc`: dismiss autocomplete or return to Home
+- `Ctrl+E` in Battle Sim: edit teams, movesets, and bots
+- `Ctrl+N` in Battle Sim: restart battle with current teams (fresh RNG seed)
+- `Esc`: dismiss autocomplete, cancel edit, or return to Home
 - `Ctrl+C`: quit
 
 ## Roadmap

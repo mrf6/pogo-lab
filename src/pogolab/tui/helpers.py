@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import TypeVar
 
-from pogolab.data.classes import IVs, Species, Type
+from pogolab.data.classes import ChargedMove, FastMove, IVs, Species, Type
+
+_MoveT = TypeVar("_MoveT", FastMove, ChargedMove)
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +102,38 @@ def search_species(
 
     exact.sort(key=lambda sp: sp.name.lower())
     prefix.sort(key=lambda sp: sp.name.lower())
+    return (exact + prefix)[:limit]
+
+
+def search_moves(
+    query: str,
+    moves: Sequence[_MoveT],
+    *,
+    limit: int = 8,
+) -> list[_MoveT]:
+    """Return prefix-matching moves ordered by exact match then alphabetical name.
+
+    When ``query`` is empty, returns moves sorted alphabetically up to ``limit``.
+    """
+    if limit <= 0:
+        return []
+    cleaned = query.strip().lower()
+    if not cleaned:
+        return sorted(moves, key=lambda mv: mv.name.lower())[:limit]
+
+    exact: list[_MoveT] = []
+    prefix: list[_MoveT] = []
+
+    for move in moves:
+        name_lower = move.name.lower()
+        id_lower = move.id.lower()
+        if cleaned == name_lower or cleaned == id_lower:
+            exact.append(move)
+        elif name_lower.startswith(cleaned) or id_lower.startswith(cleaned):
+            prefix.append(move)
+
+    exact.sort(key=lambda mv: mv.name.lower())
+    prefix.sort(key=lambda mv: mv.name.lower())
     return (exact + prefix)[:limit]
 
 

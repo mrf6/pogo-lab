@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
 from rich.markup import escape
 from textual import events, on
 from textual.app import App, ComposeResult
@@ -11,14 +9,13 @@ from textual.binding import Binding
 from textual.containers import Center, Horizontal, Vertical
 from textual.reactive import reactive
 from textual.screen import Screen
-from textual.suggester import Suggester
 from textual.widgets import DataTable, Footer, Input, OptionList, Static
 from textual.widgets.option_list import Option
 from textual_image.widget import Image as TerminalImage
 
 from pogolab.data import GameData, IVs, Species, load_game_data
 from pogolab.rank_checker import RankedSpread, rank_species
-from pogolab.tui.battle_screen import BattleScreen
+from pogolab.tui.battle_edit_screen import BattleEditScreen, SpeciesSuggester
 from pogolab.tui.helpers import (
     IV_FLOORS,
     LEAGUES,
@@ -41,27 +38,6 @@ LOGO_ART = """
 ██║     ╚██████╔╝╚██████╔╝╚██████╔╝███████╗██║  ██║██████╔╝
 ╚═╝      ╚═════╝  ╚═════╝  ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝
 """.strip("\n")
-
-
-class SpeciesSuggester(Suggester):
-    """Inline prefix suggester for Pokémon species names."""
-
-    def __init__(self, species: Mapping[str, Species]) -> None:
-        super().__init__(use_cache=False, case_sensitive=False)
-        self._species = species
-
-    async def get_suggestion(self, value: str) -> str | None:
-        cleaned = value.strip()
-        if not cleaned:
-            return None
-        matches = search_species(cleaned, self._species, limit=1)
-        if not matches:
-            return None
-        top_name = matches[0].name
-        if top_name.lower().startswith(cleaned.lower()):
-            # Preserve the user's typed prefix so Textual renders the inline ghost suffix.
-            return value + top_name[len(cleaned) :]
-        return None
 
 
 class HomeScreen(Screen[None]):
@@ -132,7 +108,7 @@ class HomeScreen(Screen[None]):
     def action_open_battle_sim(self) -> None:
         app = self.app
         assert isinstance(app, PogoLabApp)
-        app.push_screen(BattleScreen(app.game_data))
+        app.push_screen(BattleEditScreen(app.game_data, mode="new"))
 
     def on_click(self, event: events.Click) -> None:
         if event.widget is None:

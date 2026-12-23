@@ -1,5 +1,6 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/array.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/vector.h>
 
 #include "pogolab/data.hpp"
@@ -164,6 +165,9 @@ NB_MODULE(_core, m) {
         .def("legal_actions", &BattleEngine::legal_actions, nb::arg("player"))
         .def("is_action_legal", &BattleEngine::is_action_legal, nb::arg("player"), nb::arg("action"))
         .def("state", &BattleEngine::state, nb::rv_policy::reference_internal)
+        .def("last_mid_cmp_state",
+             &BattleEngine::last_mid_cmp_state,
+             nb::rv_policy::reference_internal)
         .def("blind_state", &BattleEngine::blind_state, nb::arg("player"))
         .def("config", &BattleEngine::config, nb::rv_policy::reference_internal)
         .def("pokemon_data",
