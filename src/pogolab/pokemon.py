@@ -62,6 +62,7 @@ class Pokemon:
     fast_move: FastMove | None
     charged_moves: tuple[ChargedMove, ...]
     is_shadow: bool
+    cp_cap: int | None
 
     def __init__(
         self,
@@ -75,6 +76,10 @@ class Pokemon:
         charged_moves: tuple[ChargedMove, ...] = (),
         is_shadow: bool = False,
     ) -> None:
+        if species.battle_only_form:
+            raise ValueError(
+                f"{species.name} is a battle-only form; configure its base form instead"
+            )
         if len(charged_moves) > 2:
             raise ValueError(f"Pokemon can have at most 2 charged moves, got {len(charged_moves)}")
 
@@ -91,6 +96,7 @@ class Pokemon:
         object.__setattr__(self, "fast_move", fast_move)
         object.__setattr__(self, "charged_moves", charged_moves)
         object.__setattr__(self, "is_shadow", is_shadow)
+        object.__setattr__(self, "cp_cap", cp_cap)
 
     @property
     def stats(self) -> EffectiveStats:

@@ -10,7 +10,10 @@ from typing import Any
 from pogolab.data.classes import (
     BaseStats,
     ChargedMove,
+    DamageMethod,
     FastMove,
+    FormChange,
+    FormChangeTrigger,
     GameData,
     MoveBuff,
     Species,
@@ -81,6 +84,7 @@ def load_charged_moves(path: Path | None = None) -> dict[str, ChargedMove]:
             power=int(entry["power"]),
             energy_cost=int(entry["energy_cost"]),
             buff=buff,
+            damage_method=DamageMethod(entry.get("damage_method", "standard")),
         )
     return moves
 
@@ -107,6 +111,39 @@ def load_species(
                 f"Unknown charged move {exc.args[0]!r} for species {species_id!r}"
             ) from exc
 
+        raw_fc = entry.get("form_change")
+        form_change: FormChange | None = None
+        if raw_fc is not None:
+            counter_move_id = raw_fc.get("counter_move_id")
+            if counter_move_id is not None and counter_move_id not in charged_moves:
+                raise KeyError(
+                    f"Unknown counter move {counter_move_id!r} for species {species_id!r}"
+                )
+            move_ids = tuple(str(m) for m in raw_fc.get("move_ids", ()))
+            for m in move_ids:
+                if m not in charged_moves:
+                    raise KeyError(f"Unknown form change move {m!r} for species {species_id!r}")
+            raw_threshold = raw_fc.get("hp_threshold")
+            form_change = FormChange(
+                trigger=FormChangeTrigger(raw_fc["trigger"]),
+                target_form_id=raw_fc.get("target_form_id"),
+                high_hp_form_id=raw_fc.get("high_hp_form_id"),
+                low_hp_form_id=raw_fc.get("low_hp_form_id"),
+                move_ids=move_ids,
+                hp_threshold=float(raw_threshold) if raw_threshold is not None else None,
+                blocks_unshielded_cm=bool(raw_fc.get("blocks_unshielded_cm", False)),
+                counter_move_id=counter_move_id,
+                switch_reset_form_id=raw_fc.get("switch_reset_form_id"),
+                animation_time=float(raw_fc.get("animation_time", 0.0)),
+            )
+
+        raw_enter_stages = entry.get("on_enter_stat_stages")
+        on_enter_stat_stages = (
+            (int(raw_enter_stages[0]), int(raw_enter_stages[1]))
+            if raw_enter_stages is not None
+            else (0, 0)
+        )
+
         species_map[species_id] = Species(
             id=species_id,
             name=str(entry["name"]),
@@ -118,7 +155,23 @@ def load_species(
             ),
             fast_moves=resolved_fast,
             charged_moves=resolved_charged,
+            form_change=form_change,
+            on_enter_stat_stages=on_enter_stat_stages,
+            battle_only_form=bool(entry.get("battle_only_form", False)),
         )
+
+    for species_id, sp in species_map.items():
+        if sp.form_change is None:
+            continue
+        for ref in (
+            sp.form_change.target_form_id,
+            sp.form_change.high_hp_form_id,
+            sp.form_change.low_hp_form_id,
+            sp.form_change.switch_reset_form_id,
+        ):
+            if ref is not None and ref not in species_map:
+                raise KeyError(f"Unknown form target {ref!r} for species {species_id!r}")
+
     return species_map
 
 

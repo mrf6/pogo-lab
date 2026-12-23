@@ -23,25 +23,60 @@ int calculate_damage(const PokemonData& attacker_data,
     const float atk_shadow = attacker_data.is_shadow ? kShadowAttackMultiplier : 1.0f;
     const float def_shadow = defender_data.is_shadow ? kShadowDefenseMultiplier : 1.0f;
 
-    const float eff_atk =
-        attacker_data.attack * stat_stage_multiplier(attacker_state.atk_stage) * atk_shadow;
-    const float eff_def =
-        defender_data.defense * stat_stage_multiplier(defender_state.def_stage) * def_shadow;
+    const float base_atk = attacker_data.active_attack(attacker_state.form_idx);
+    const float base_def = defender_data.active_defense(defender_state.form_idx);
 
-    const float stab = attacker_data.has_type(move_type) ? kStabMultiplier : 1.0f;
-    const float type_eff = type_chart.effectiveness(move_type, defender_data.types);
+    const float eff_atk =
+        base_atk * stat_stage_multiplier(attacker_state.atk_stage) * atk_shadow;
+    const float eff_def =
+        base_def * stat_stage_multiplier(defender_state.def_stage) * def_shadow;
+
+    const float stab =
+        attacker_data.active_has_type(attacker_state.form_idx, move_type) ? kStabMultiplier : 1.0f;
+    const float type_eff =
+        type_chart.effectiveness(move_type, defender_data.active_types(defender_state.form_idx));
 
     const float raw = 0.5f * static_cast<float>(move_power) * (eff_atk / eff_def) * stab *
                       type_eff * kPvpBonusMultiplier;
     return static_cast<int>(std::floor(raw)) + 1;
 }
 
-int resolve_cmp(const PokemonData& p0, const PokemonData& p1, SplitMix64& rng) noexcept {
+int calculate_charged_damage(const PokemonData& attacker_data,
+                             const PokemonState& attacker_state,
+                             const PokemonData& defender_data,
+                             const PokemonState& defender_state,
+                             const ChargedMoveData& move,
+                             const TypeChartData& type_chart) noexcept {
+    if (move.damage_method == DamageMethod::PercentMaxHp) {
+        const float raw =
+            (static_cast<float>(move.power) / 100.0f) * static_cast<float>(defender_data.max_hp);
+        return static_cast<int>(std::floor(raw)) + 1;
+    }
+    return calculate_damage(attacker_data, attacker_state, defender_data, defender_state,
+                            move.power, move.type, type_chart);
+}
+
+int resolve_cmp(const PokemonData& p0,
+                const PokemonState& s0,
+                const PokemonData& p1,
+                const PokemonState& s1,
+                SplitMix64& rng) noexcept {
+    auto cmp_attack = [](const PokemonData& pd, const PokemonState& ps) noexcept -> float {
+        if (const auto* f = pd.active_form(ps.form_idx)) {
+            if (f->trigger == FormChangeTrigger::BeforeChargedMove && f->target_form >= 0) {
+                return pd.active_attack(f->target_form);
+            }
+        }
+        return pd.active_attack(ps.form_idx);
+    };
+
     // CMP uses base effective Attack only (excludes stat stages and Shadow bonus).
-    if (p0.attack > p1.attack) {
+    const float atk0 = cmp_attack(p0, s0);
+    const float atk1 = cmp_attack(p1, s1);
+    if (atk0 > atk1) {
         return 0;
     }
-    if (p1.attack > p0.attack) {
+    if (atk1 > atk0) {
         return 1;
     }
     return rng.next_bool() ? 1 : 0;

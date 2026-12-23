@@ -107,7 +107,13 @@
       "flash_cannon",
       "gyro_ball",
       "shadow_ball"
-    ]
+    ],
+    "form_change": {
+      "trigger": "on_shield",
+      "target_form_id": "aegislash_shield",
+      "switch_reset_form_id": "aegislash_shield"
+    },
+    "battle_only_form": true
   },
   "aegislash_shield": {
     "name": "Aegislash (Shield)",
@@ -128,7 +134,12 @@
       "flash_cannon",
       "gyro_ball",
       "shadow_ball"
-    ]
+    ],
+    "form_change": {
+      "trigger": "before_charged_move",
+      "target_form_id": "aegislash_blade",
+      "switch_reset_form_id": "aegislash_shield"
+    }
   },
   "aerodactyl": {
     "name": "Aerodactyl",
@@ -3656,7 +3667,78 @@
       "hydro_pump",
       "surf",
       "dive"
-    ]
+    ],
+    "form_change": {
+      "trigger": "after_charged_move",
+      "move_ids": [
+        "dive",
+        "surf"
+      ],
+      "high_hp_form_id": "cramorant_gulping",
+      "low_hp_form_id": "cramorant_gorging",
+      "hp_threshold": 0.5,
+      "switch_reset_form_id": "cramorant"
+    }
+  },
+  "cramorant_gorging": {
+    "name": "Cramorant (Gorging)",
+    "types": [
+      "flying",
+      "water"
+    ],
+    "base_stats": {
+      "attack": 173,
+      "defense": 163,
+      "hp": 172
+    },
+    "fast_moves": [
+      "peck",
+      "water_gun"
+    ],
+    "charged_moves": [
+      "fly",
+      "hydro_pump",
+      "surf",
+      "dive"
+    ],
+    "form_change": {
+      "trigger": "on_unshielded_charged_hit",
+      "target_form_id": "cramorant",
+      "counter_move_id": "gulp_missile_pikachu",
+      "animation_time": 3.0,
+      "switch_reset_form_id": "cramorant"
+    },
+    "battle_only_form": true
+  },
+  "cramorant_gulping": {
+    "name": "Cramorant (Gulping)",
+    "types": [
+      "flying",
+      "water"
+    ],
+    "base_stats": {
+      "attack": 173,
+      "defense": 163,
+      "hp": 172
+    },
+    "fast_moves": [
+      "peck",
+      "water_gun"
+    ],
+    "charged_moves": [
+      "fly",
+      "hydro_pump",
+      "surf",
+      "dive"
+    ],
+    "form_change": {
+      "trigger": "on_unshielded_charged_hit",
+      "target_form_id": "cramorant",
+      "counter_move_id": "gulp_missile_arrokuda",
+      "animation_time": 3.0,
+      "switch_reset_form_id": "cramorant"
+    },
+    "battle_only_form": true
   },
   "cranidos": {
     "name": "Cranidos",
@@ -12782,7 +12864,38 @@
       "shadow_sneak",
       "play_rough",
       "thunder"
-    ]
+    ],
+    "form_change": {
+      "trigger": "on_unshielded_charged_hit",
+      "target_form_id": "mimikyu_busted",
+      "blocks_unshielded_cm": true
+    }
+  },
+  "mimikyu_busted": {
+    "name": "Mimikyu (Busted)",
+    "types": [
+      "ghost",
+      "fairy"
+    ],
+    "base_stats": {
+      "attack": 177,
+      "defense": 199,
+      "hp": 146
+    },
+    "fast_moves": [
+      "shadow_claw",
+      "hex"
+    ],
+    "charged_moves": [
+      "shadow_sneak",
+      "play_rough",
+      "thunder"
+    ],
+    "on_enter_stat_stages": [
+      0,
+      -1
+    ],
+    "battle_only_form": true
   },
   "minccino": {
     "name": "Minccino",
@@ -12823,7 +12936,11 @@
       "power_gem",
       "ancient_power",
       "acrobatics"
-    ]
+    ],
+    "form_change": {
+      "trigger": "battle_start",
+      "target_form_id": "minior_meteor"
+    }
   },
   "minior_meteor": {
     "name": "Minior (Meteor)",
@@ -12844,7 +12961,14 @@
       "power_gem",
       "ancient_power",
       "acrobatics"
-    ]
+    ],
+    "form_change": {
+      "trigger": "below_hp_threshold",
+      "hp_threshold": 0.5,
+      "target_form_id": "minior_core",
+      "animation_time": 5.0
+    },
+    "battle_only_form": true
   },
   "minun": {
     "name": "Minun",
@@ -13039,7 +13163,12 @@
       "outrage",
       "psychic_fangs",
       "aura_wheel_electric"
-    ]
+    ],
+    "form_change": {
+      "trigger": "after_charged_move",
+      "target_form_id": "morpeko_hangry",
+      "switch_reset_form_id": "morpeko_full_belly"
+    }
   },
   "morpeko_hangry": {
     "name": "Morpeko (Hangry)",
@@ -13062,7 +13191,13 @@
       "outrage",
       "psychic_fangs",
       "aura_wheel_dark"
-    ]
+    ],
+    "form_change": {
+      "trigger": "after_charged_move",
+      "target_form_id": "morpeko_full_belly",
+      "switch_reset_form_id": "morpeko_full_belly"
+    },
+    "battle_only_form": true
   },
   "mothim": {
     "name": "Mothim",

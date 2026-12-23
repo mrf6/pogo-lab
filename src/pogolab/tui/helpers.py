@@ -83,6 +83,7 @@ def search_species(
     species: Mapping[str, Species],
     *,
     limit: int = 8,
+    include_battle_only: bool = False,
 ) -> list[Species]:
     """Return prefix-matching species ordered by exact match then alphabetical name."""
     cleaned = query.strip().lower()
@@ -93,6 +94,8 @@ def search_species(
     prefix: list[Species] = []
 
     for item in species.values():
+        if not include_battle_only and item.battle_only_form:
+            continue
         name_lower = item.name.lower()
         id_lower = item.id.lower()
         if cleaned == name_lower or cleaned == id_lower:

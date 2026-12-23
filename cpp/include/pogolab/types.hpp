@@ -7,6 +7,7 @@ namespace pogolab::battle {
 inline constexpr int kNumTypes = 18;
 inline constexpr int kMaxTeamSize = 3;
 inline constexpr int kMaxChargedMoves = 2;
+inline constexpr int kMaxForms = 3;
 inline constexpr int kMinStatStage = -4;
 inline constexpr int kMaxStatStage = 4;
 
@@ -55,6 +56,21 @@ enum class Action : std::uint8_t {
     Switch2 = 6,
     Shield = 7,
     NoShield = 8,
+};
+
+enum class DamageMethod : std::uint8_t {
+    Standard = 0,
+    PercentMaxHp = 1,
+};
+
+enum class FormChangeTrigger : std::uint8_t {
+    None = 0,
+    BattleStart = 1,
+    BeforeChargedMove = 2,
+    AfterChargedMove = 3,
+    OnShield = 4,
+    OnUnshieldedChargedHit = 5,
+    BelowHpThreshold = 6,
 };
 
 enum class Winner : std::uint8_t {

@@ -93,6 +93,18 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
             if (pd.num_charged_moves < 0 || pd.num_charged_moves > kMaxChargedMoves) {
                 throw std::invalid_argument("num_charged_moves must be between 0 and 2");
             }
+            if (pd.num_forms < 0 || pd.num_forms > kMaxForms) {
+                throw std::invalid_argument("num_forms must be between 0 and 3");
+            }
+            for (int f = 0; f < pd.num_forms; ++f) {
+                const auto& fd = pd.forms[static_cast<std::size_t>(f)];
+                if (fd.fast_move.turns <= 0) {
+                    throw std::invalid_argument("Form fast move turns must be positive");
+                }
+                if (fd.num_charged_moves < 0 || fd.num_charged_moves > kMaxChargedMoves) {
+                    throw std::invalid_argument("Form num_charged_moves must be between 0 and 2");
+                }
+            }
             td[static_cast<std::size_t>(i)] = pd;
 
             auto& ps = ts.pokemon[static_cast<std::size_t>(i)];
@@ -100,7 +112,15 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
             ps.hp = pd.max_hp;
             ps.max_hp = pd.max_hp;
             ps.energy = 0;
+            ps.form_idx = 0;
             ps.revealed = (i == 0);  // Lead is visible at Turn 0.
+
+            // Apply BattleStart form changes (e.g. Minior Core -> Meteor).
+            if (const auto* f0 = pd.active_form(0)) {
+                if (f0->trigger == FormChangeTrigger::BattleStart && f0->target_form >= 0) {
+                    change_form(p, i, f0->target_form);
+                }
+            }
         }
     }
 
@@ -192,8 +212,9 @@ bool BattleEngine::is_action_legal(int player, Action action) const noexcept {
             const int cm_idx = action_to_charged_idx(action);
             if (cm_idx >= 0) {
                 const auto& pd = active_data(player);
-                return cm_idx < pd.num_charged_moves &&
-                       ts.active().energy >= pd.charged_moves[static_cast<std::size_t>(cm_idx)].energy_cost;
+                const int form_idx = ts.active().form_idx;
+                return cm_idx < pd.active_num_charged_moves(form_idx) &&
+                       ts.active().energy >= pd.active_charged_move(form_idx, cm_idx).energy_cost;
             }
             const int slot = action_to_switch_slot(action);
             if (slot >= 0) {
@@ -259,8 +280,10 @@ std::vector<Action> BattleEngine::legal_actions(int player) const {
                 actions.push_back(Action::Wait);
                 actions.push_back(Action::FastMove);
                 const auto& pd = active_data(player);
-                for (int i = 0; i < pd.num_charged_moves; ++i) {
-                    if (ts.active().energy >= pd.charged_moves[static_cast<std::size_t>(i)].energy_cost) {
+                const int form_idx = ts.active().form_idx;
+                const int num_cm = pd.active_num_charged_moves(form_idx);
+                for (int i = 0; i < num_cm; ++i) {
+                    if (ts.active().energy >= pd.active_charged_move(form_idx, i).energy_cost) {
                         actions.push_back(i == 0 ? Action::ChargedMove0 : Action::ChargedMove1);
                     }
                 }
@@ -308,9 +331,58 @@ void BattleEngine::step(Action action0, Action action1) {
     sync_rng_state();
 }
 
+void BattleEngine::change_form(int player, int slot, int8_t new_form_idx, bool apply_native_stages) noexcept {
+    const auto& pd = team_data_[static_cast<std::size_t>(player)][static_cast<std::size_t>(slot)];
+    auto& ps = state_.teams[static_cast<std::size_t>(player)].pokemon[static_cast<std::size_t>(slot)];
+    if (pd.num_forms <= 0 || new_form_idx < 0 || new_form_idx >= pd.num_forms || ps.form_idx == new_form_idx) {
+        return;
+    }
+    ps.form_idx = new_form_idx;
+    if (apply_native_stages) {
+        const auto& new_form = pd.forms[static_cast<std::size_t>(new_form_idx)];
+        auto clamp_stage = [](int value) -> int8_t {
+            return static_cast<int8_t>(std::clamp(value, kMinStatStage, kMaxStatStage));
+        };
+        if (new_form.enter_atk_stage != 0) {
+            ps.atk_stage = clamp_stage(ps.atk_stage + new_form.enter_atk_stage);
+        }
+        if (new_form.enter_def_stage != 0) {
+            ps.def_stage = clamp_stage(ps.def_stage + new_form.enter_def_stage);
+        }
+    }
+}
+
+void BattleEngine::check_hp_form_change(int player) noexcept {
+    auto& ts = state_.teams[static_cast<std::size_t>(player)];
+    auto& ps = ts.active();
+    if (!ps.is_alive() || ps.max_hp <= 0) {
+        return;
+    }
+    const auto& pd = active_data(player);
+    const auto* form = pd.active_form(ps.form_idx);
+    if (form == nullptr || form->trigger != FormChangeTrigger::BelowHpThreshold || form->target_form < 0) {
+        return;
+    }
+    const float ratio = static_cast<float>(ps.hp) / static_cast<float>(ps.max_hp);
+    if (ratio < form->hp_threshold) {
+        const float anim_time = form->animation_time;
+        change_form(player, ts.active_idx, form->target_form);
+        if (anim_time > 0.0f) {
+            advance_time(anim_time);
+        }
+    }
+}
+
 void BattleEngine::perform_switch(int player, int slot, bool voluntary) noexcept {
     auto& ts = state_.teams[static_cast<std::size_t>(player)];
-    ts.active().reset_stages();
+    const auto& outgoing_data = active_data(player);
+    auto& outgoing_state = ts.active();
+    if (const auto* form = outgoing_data.active_form(outgoing_state.form_idx)) {
+        if (form->switch_reset_form >= 0 && outgoing_state.form_idx != form->switch_reset_form) {
+            change_form(player, ts.active_idx, form->switch_reset_form, /*apply_native_stages=*/false);
+        }
+    }
+    outgoing_state.reset_stages();
     ts.active_idx = slot;
     ts.active().revealed = true;
     ts.fast_move_cooldown = 0;
@@ -439,10 +511,11 @@ void BattleEngine::resolve_fast_moves(bool swapped0, bool swapped1) noexcept {
                 const int def = 1 - p;
                 const auto& atk_data = active_data(p);
                 const auto& def_data = active_data(def);
+                const auto& fm = atk_data.active_fast_move(ts.active().form_idx);
                 fm_damage[static_cast<std::size_t>(p)] = calculate_damage(
                     atk_data, ts.active(), def_data, state_.teams[static_cast<std::size_t>(def)].active(),
-                    atk_data.fast_move.power, atk_data.fast_move.type, type_chart_);
-                fm_energy[static_cast<std::size_t>(p)] = atk_data.fast_move.energy_gain;
+                    fm.power, fm.type, type_chart_);
+                fm_energy[static_cast<std::size_t>(p)] = fm.energy_gain;
                 ts.pending_fast_move = false;
             }
         }
@@ -460,6 +533,10 @@ void BattleEngine::resolve_fast_moves(bool swapped0, bool swapped1) noexcept {
             atk_state.energy = std::min(config_.max_energy, atk_state.energy + fm_energy[static_cast<std::size_t>(p)]);
         }
     }
+
+    // Check HP-threshold form changes (e.g. Minior Meteor -> Core) after fast move damage.
+    check_hp_form_change(0);
+    check_hp_form_change(1);
 
     // Advance battle time by 0.5s (don't tick down a switch timer just set this turn).
     advance_time(config_.turn_time, /*skip_timer_p0=*/swapped0, /*skip_timer_p1=*/swapped1);
@@ -479,7 +556,7 @@ void BattleEngine::step_turn(Action action0, Action action1) {
             actions[static_cast<std::size_t>(p)] == Action::FastMove) {
             auto& ts = state_.teams[static_cast<std::size_t>(p)];
             ts.pending_fast_move = true;
-            ts.fast_move_cooldown = active_data(p).fast_move.turns;
+            ts.fast_move_cooldown = active_data(p).active_fast_move(ts.active().form_idx).turns;
         }
     }
 
@@ -489,7 +566,10 @@ void BattleEngine::step_turn(Action action0, Action action1) {
 
     if (cm0 >= 0 || cm1 >= 0) {
         if (cm0 >= 0 && cm1 >= 0) {
-            const int cmp_winner = resolve_cmp(active_data(0), active_data(1), rng_);
+            const int cmp_winner = resolve_cmp(
+                active_data(0), state_.teams[0].active(),
+                active_data(1), state_.teams[1].active(),
+                rng_);
             const int cmp_loser = 1 - cmp_winner;
             state_.cm_attacker = static_cast<int8_t>(cmp_winner);
             state_.cm_move_idx = static_cast<int8_t>(cmp_winner == 0 ? cm0 : cm1);
@@ -536,40 +616,114 @@ void BattleEngine::resolve_charged_move(bool shielded) {
 
     const auto& atk_data = active_data(a);
     const auto& def_data = active_data(d);
-    const auto& move = atk_data.charged_moves[static_cast<std::size_t>(move_idx)];
 
     auto& atk_team = state_.teams[static_cast<std::size_t>(a)];
     auto& def_team = state_.teams[static_cast<std::size_t>(d)];
     auto& atk_state = atk_team.active();
     auto& def_state = def_team.active();
 
+    // 0. Pre-attack form change (e.g. Aegislash Shield -> Blade before damage calculation).
+    if (const auto* atk_form = atk_data.active_form(atk_state.form_idx)) {
+        if (atk_form->trigger == FormChangeTrigger::BeforeChargedMove &&
+            atk_form->target_form >= 0 &&
+            atk_form->matches_move(move_idx)) {
+            change_form(a, atk_team.active_idx, atk_form->target_form);
+        }
+    }
+
+    const auto& move = atk_data.active_charged_move(atk_state.form_idx, move_idx);
+
     // 1. Subtract energy and reveal the charged move.
     atk_state.energy = std::max(0, atk_state.energy - move.energy_cost);
     atk_state.revealed_charged[static_cast<std::size_t>(move_idx)] = true;
 
-    // 2. Apply Charged Move damage (1 if shielded).
+    // 2. Apply Charged Move damage (1 if shielded or blocked by Mimikyu Disguise).
     int cm_damage = 1;
     if (shielded) {
         def_team.shields = std::max(0, def_team.shields - 1);
+        // Shield-triggered form change (e.g. Aegislash Blade -> Shield).
+        if (const auto* def_form = def_data.active_form(def_state.form_idx)) {
+            if (def_form->trigger == FormChangeTrigger::OnShield &&
+                def_form->target_form >= 0) {
+                change_form(d, def_team.active_idx, def_form->target_form);
+            }
+        }
     } else {
-        cm_damage = calculate_damage(atk_data, atk_state, def_data, def_state,
-                                     move.power, move.type, type_chart_);
+        const auto* def_form = def_data.active_form(def_state.form_idx);
+        const bool blocked_by_form =
+            def_form != nullptr &&
+            def_form->trigger == FormChangeTrigger::OnUnshieldedChargedHit &&
+            def_form->blocks_unshielded_cm;
+        if (blocked_by_form) {
+            cm_damage = 1;
+        } else {
+            cm_damage = calculate_charged_damage(
+                atk_data, atk_state, def_data, def_state, move, type_chart_);
+        }
     }
     def_state.hp = std::max(0, def_state.hp - cm_damage);
 
     // 3. Apply buff/debuff BEFORE opponent's in-progress fast move damage is calculated.
     apply_buff(move.buff, atk_state, def_state, rng_);
 
-    // 4. Resolve opponent's in-progress fast move (lands on attacker with updated stages).
+    // 3b. Attacker post-attack form change (e.g. Morpeko toggle, Cramorant Surf/Dive).
+    if (const auto* atk_form = atk_data.active_form(atk_state.form_idx)) {
+        if (atk_form->trigger == FormChangeTrigger::AfterChargedMove &&
+            atk_form->matches_move(move_idx)) {
+            if (atk_form->high_hp_form >= 0 && atk_form->low_hp_form >= 0 && atk_state.max_hp > 0) {
+                const float hp_ratio =
+                    static_cast<float>(atk_state.hp) / static_cast<float>(atk_state.max_hp);
+                const int8_t next_form =
+                    (hp_ratio > atk_form->hp_threshold) ? atk_form->high_hp_form : atk_form->low_hp_form;
+                change_form(a, atk_team.active_idx, next_form);
+            } else if (atk_form->target_form >= 0) {
+                change_form(a, atk_team.active_idx, atk_form->target_form);
+            }
+        }
+    }
+
+    // 3c. Defender post-attack reactions on unshielded charged moves:
+    //     - Mimikyu Disguise -> Busted (with -1 Defense on-enter stage)
+    //     - Cramorant Gulping/Gorging -> Gulp Missile counter-attack (even if fainted) + revert
+    if (!shielded) {
+        if (const auto* def_form = def_data.active_form(def_state.form_idx)) {
+            if (def_form->trigger == FormChangeTrigger::OnUnshieldedChargedHit) {
+                if (def_form->has_counter_move) {
+                    const auto& counter = def_form->counter_move;
+                    const float counter_anim_time = def_form->animation_time;
+                    const int gm_damage = calculate_charged_damage(
+                        def_data, def_state, atk_data, atk_state, counter, type_chart_);
+                    atk_state.hp = std::max(0, atk_state.hp - gm_damage);
+                    apply_buff(counter.buff, def_state, atk_state, rng_);
+                    if (def_form->target_form >= 0) {
+                        change_form(d, def_team.active_idx, def_form->target_form,
+                                    /*apply_native_stages=*/false);
+                    }
+                    if (counter_anim_time > 0.0f) {
+                        advance_time(counter_anim_time);
+                    }
+                } else if (def_form->target_form >= 0) {
+                    change_form(d, def_team.active_idx, def_form->target_form);
+                }
+            }
+        }
+    }
+
+    // 4. Resolve opponent's in-progress fast move (lands on attacker with updated form & stages).
     if (def_team.pending_fast_move) {
+        const auto& def_fm = def_data.active_fast_move(def_state.form_idx);
         const int fm_damage = calculate_damage(
             def_data, def_state, atk_data, atk_state,
-            def_data.fast_move.power, def_data.fast_move.type, type_chart_);
+            def_fm.power, def_fm.type, type_chart_);
         atk_state.hp = std::max(0, atk_state.hp - fm_damage);
-        def_state.energy = std::min(config_.max_energy, def_state.energy + def_data.fast_move.energy_gain);
+        def_state.energy = std::min(config_.max_energy, def_state.energy + def_fm.energy_gain);
         def_team.pending_fast_move = false;
         def_team.fast_move_cooldown = 0;
     }
+
+    // 4b. Check HP-threshold form changes (e.g. Minior Meteor -> Core).
+    check_hp_form_change(a);
+    check_hp_form_change(d);
 
     // 5. Advance battle time for the Charged Move animation (8.0s).
     advance_time(config_.charged_move_time);
@@ -663,6 +817,7 @@ BattleState BattleEngine::blind_state(int player) const noexcept {
             ps.max_hp = -1;
             ps.atk_stage = 0;
             ps.def_stage = 0;
+            ps.form_idx = 0;
             ps.revealed_charged = {false, false};
         }
     }

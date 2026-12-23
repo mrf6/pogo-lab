@@ -677,7 +677,9 @@ def test_real_game_data_3v3_deterministic_battles() -> None:
         )
 
     all_ids = [
-        sid for sid, sp in game_data.species.items() if sp.fast_moves and len(sp.charged_moves) >= 1
+        sid
+        for sid, sp in game_data.species.items()
+        if not sp.battle_only_form and sp.fast_moves and len(sp.charged_moves) >= 1
     ]
     team0 = to_team_data([build_mon(sid) for sid in all_ids[:3]])
     team1 = to_team_data([build_mon(sid) for sid in all_ids[3:6]])
@@ -713,3 +715,242 @@ def test_random_bot_avoids_wait_when_alternatives_exist() -> None:
     assert Action.FAST_MOVE in engine.legal_actions(0)
     for _ in range(50):
         assert bot.choose_action(engine, 0) != Action.WAIT
+
+
+# ---------------------------------------------------------------------------
+# Form-Change Mechanics (Morpeko, Aegislash, Mimikyu, Cramorant, Minior)
+# ---------------------------------------------------------------------------
+
+
+def _build_species_mon(
+    game_data,
+    species_id: str,
+    fast_id: str,
+    charged_ids: tuple[str, ...],
+) -> Pokemon:
+    return Pokemon(
+        species=game_data.species[species_id],
+        cp_cap=1500,
+        fast_move=game_data.fast_moves[fast_id],
+        charged_moves=tuple(game_data.charged_moves[cid] for cid in charged_ids),
+    )
+
+
+def test_morpeko_toggles_form_and_aura_wheel_type_and_resets_on_switch() -> None:
+    game_data = load_game_data()
+    morpeko = _build_species_mon(
+        game_data, "morpeko_full_belly", "thunder_shock", ("aura_wheel_electric", "psychic_fangs")
+    )
+    partner = _build_species_mon(game_data, "azumarill", "bubble", ("ice_beam",))
+    # Azumarill is Water/Fairy: weak to Electric (1.6x), resists Dark (0.625x)
+    target = _build_species_mon(game_data, "azumarill", "bubble", ("ice_beam",))
+    target2 = _build_species_mon(game_data, "blissey", "pound", ("hyper_beam",))
+
+    config = BattleConfig()
+    config.initial_shields = 0
+    engine = create_engine(game_data, config)
+    engine.reset(
+        to_team_data([morpeko, partner], game_data=game_data),
+        to_team_data([target, target2], game_data=game_data),
+        seed=1,
+    )
+
+    assert engine.state().teams[0].active.form_idx == 0  # Full Belly
+
+    # Farm enough energy for Aura Wheel (45e) using Thunder Shock (9e / 2 turns) -> 5 fast moves
+    for _ in range(10):
+        a0 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(0) else Action.WAIT
+        engine.step(a0, Action.WAIT)
+    assert engine.state().teams[0].active.energy == 45
+
+    hp_before_electric = engine.state().teams[1].active.hp
+    engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
+    # Resolve optional PostChargedSwitch with WAIT
+    if engine.state().phase == Phase.POST_CHARGED_SWITCH:
+        engine.step(Action.WAIT, Action.WAIT)
+
+    dmg_electric = hp_before_electric - engine.state().teams[1].active.hp
+    assert engine.state().teams[0].active.form_idx == 1  # Hangry
+    assert engine.state().teams[0].active.atk_stage == 1  # Aura Wheel +1 Atk
+
+    # Farm again and throw Aura Wheel (now Dark, resisted by Fairy)
+    for _ in range(10):
+        a0 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(0) else Action.WAIT
+        engine.step(a0, Action.WAIT)
+    hp_before_dark = engine.state().teams[1].active.hp
+    engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
+    if engine.state().phase == Phase.POST_CHARGED_SWITCH:
+        engine.step(Action.WAIT, Action.WAIT)
+
+    dmg_dark = hp_before_dark - engine.state().teams[1].active.hp
+    # Electric SE (1.6x) at +0 Atk still outdamages Dark resisted (0.625x) at +1 Atk
+    assert dmg_electric > dmg_dark
+    assert engine.state().teams[0].active.form_idx == 0  # Toggled back to Full Belly
+
+    # Trigger Hangry again, then switch out -> must reset to Full Belly (0)
+    for _ in range(10):
+        a0 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(0) else Action.WAIT
+        engine.step(a0, Action.WAIT)
+    engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
+    assert engine.state().teams[0].active.form_idx == 1
+    if engine.state().phase == Phase.POST_CHARGED_SWITCH:
+        engine.step(Action.SWITCH_1, Action.WAIT)
+    else:
+        engine.step(Action.SWITCH_1, Action.WAIT)
+    assert engine.state().teams[0].pokemon[0].form_idx == 0
+
+
+def test_aegislash_shield_to_blade_on_charged_and_blade_to_shield_on_shield() -> None:
+    game_data = load_game_data()
+    aegi = _build_species_mon(
+        game_data, "aegislash_shield", "charging_psycho_cut", ("shadow_ball",)
+    )
+    opp = _build_species_mon(game_data, "lickitung", "lick", ("body_slam",))
+
+    config = BattleConfig()
+    config.initial_shields = 1
+    engine = create_engine(game_data, config)
+    engine.reset(
+        to_team_data([aegi], game_data=game_data),
+        to_team_data([opp], game_data=game_data),
+        seed=2,
+    )
+
+    assert engine.state().teams[0].active.form_idx == 0  # Shield
+    hp_opp_start = engine.state().teams[1].active.hp
+
+    # 1 fast move in Shield form: deals 1 damage and gains 6 energy (2 turns)
+    engine.step(Action.FAST_MOVE, Action.WAIT)
+    engine.step(Action.WAIT, Action.WAIT)
+    assert engine.state().teams[1].active.hp == hp_opp_start - 1
+    assert engine.state().teams[0].active.energy == 6
+
+    # Farm to Shadow Ball (55e = 10 charging_psycho_cuts = 60e) while opp farms Body Slam (35e)
+    for _ in range(20):
+        a0 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(0) else Action.WAIT
+        a1 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(1) else Action.WAIT
+        engine.step(a0, a1)
+    assert engine.state().teams[0].active.energy >= 55
+    assert engine.state().teams[1].active.energy >= 35
+
+    # Aegislash throws Shadow Ball -> transforms to Blade (1) BEFORE damage
+    engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
+    assert engine.state().phase == Phase.SHIELD_DECISION
+    engine.step(Action.WAIT, Action.NO_SHIELD)
+    assert engine.state().teams[0].active.form_idx == 1  # Blade
+
+    # Now opponent throws Body Slam and Aegislash shields -> reverts to Shield (0)!
+    engine.step(Action.WAIT, Action.CHARGED_MOVE_0)
+    assert engine.state().phase == Phase.SHIELD_DECISION
+    engine.step(Action.SHIELD, Action.WAIT)
+    assert engine.state().teams[0].active.form_idx == 0  # Shield
+
+
+def test_mimikyu_disguise_blocks_first_unshielded_cm_and_stays_busted() -> None:
+    game_data = load_game_data()
+    mimikyu = _build_species_mon(game_data, "mimikyu", "shadow_claw", ("play_rough",))
+    partner = _build_species_mon(game_data, "azumarill", "bubble", ("ice_beam",))
+    attacker = _build_species_mon(game_data, "swampert", "mud_shot", ("hydro_cannon",))
+
+    config = BattleConfig()
+    config.initial_shields = 0
+    engine = create_engine(game_data, config)
+    engine.reset(
+        to_team_data([mimikyu, partner], game_data=game_data),
+        to_team_data([attacker], game_data=game_data),
+        seed=3,
+    )
+
+    assert engine.state().teams[0].active.form_idx == 0  # Disguised
+
+    # Swampert farms 40e for Hydro Cannon (5 Mud Shots = 45e, 10 turns)
+    for _ in range(10):
+        a1 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(1) else Action.WAIT
+        engine.step(Action.WAIT, a1)
+
+    hp_before_cm1 = engine.state().teams[0].active.hp
+    engine.step(Action.WAIT, Action.CHARGED_MOVE_0)
+    if engine.state().phase == Phase.POST_CHARGED_SWITCH:
+        engine.step(Action.WAIT, Action.WAIT)
+
+    # Disguise blocked Hydro Cannon to 1 damage, busted Mimikyu, and applied -1 Def!
+    assert engine.state().teams[0].active.hp == hp_before_cm1 - 1
+    assert engine.state().teams[0].active.form_idx == 1  # Busted
+    assert engine.state().teams[0].active.def_stage == -1
+
+    # Switching out does NOT restore Disguise (reset_on_switch = False)
+    engine.step(Action.SWITCH_1, Action.WAIT)
+    assert engine.state().teams[0].pokemon[0].form_idx == 1
+
+
+def test_cramorant_gulp_missile_gulping_and_gorging() -> None:
+    game_data = load_game_data()
+    cram = _build_species_mon(game_data, "cramorant", "water_gun", ("surf", "fly"))
+    opp = _build_species_mon(game_data, "registeel", "lock_on", ("focus_blast",))
+
+    config = BattleConfig()
+    config.initial_shields = 0
+    engine = create_engine(game_data, config)
+    engine.reset(
+        to_team_data([cram], game_data=game_data),
+        to_team_data([opp], game_data=game_data),
+        seed=4,
+    )
+
+    assert engine.state().teams[0].active.form_idx == 0  # Base Cramorant
+
+    # Farm Surf (45e = 15 Water Guns) while Registeel farms Focus Blast (75e = 15 Lock-Ons)
+    for _ in range(15):
+        engine.step(Action.FAST_MOVE, Action.FAST_MOVE)
+    assert engine.state().teams[0].active.hp * 2 > engine.state().teams[0].active.max_hp
+
+    # Cramorant throws Surf at > 50% HP -> Gulping form (1)
+    engine.step(Action.CHARGED_MOVE_0, Action.WAIT)
+    assert engine.state().teams[0].active.form_idx == 1  # Gulping (Arrokuda)
+
+    # Registeel throws unshielded Focus Blast -> Gulp Missile (Arrokuda) fires!
+    opp_hp_before = engine.state().teams[1].active.hp
+    opp_max_hp = engine.state().teams[1].active.max_hp
+    time_before = engine.state().time
+    expected_gm_dmg = int(0.15 * opp_max_hp) + 1
+
+    engine.step(Action.WAIT, Action.CHARGED_MOVE_0)
+    # Gulp Missile deals floor(15% max HP) + 1, applies -1 opp Def, +3s animation, reverts to Base
+    assert engine.state().teams[1].active.hp == max(0, opp_hp_before - expected_gm_dmg)
+    assert engine.state().teams[1].active.def_stage == -1
+    assert engine.state().teams[0].active.form_idx == 0  # Reverted to Base
+    assert engine.state().time == pytest.approx(
+        time_before + engine.config().charged_move_time + 3.0
+    )
+
+
+def test_minior_starts_in_meteor_and_transforms_to_core_below_half_hp() -> None:
+    game_data = load_game_data()
+    minior = _build_species_mon(game_data, "minior_core", "rollout", ("power_gem",))
+    opp = _build_species_mon(game_data, "bastiodon", "smack_down", ("stone_edge",))
+
+    config = BattleConfig()
+    config.initial_shields = 0
+    engine = create_engine(game_data, config)
+    engine.reset(
+        to_team_data([minior], game_data=game_data),
+        to_team_data([opp], game_data=game_data),
+        seed=5,
+    )
+
+    # Minior (Core) starts battle in Meteor form (form_idx == 1) via BattleStart trigger
+    assert engine.state().teams[0].active.form_idx == 1
+
+    # Let Bastiodon chip Minior below 50% HP with Smack Down
+    transformed = False
+    for _ in range(40):
+        if engine.is_done:
+            break
+        a1 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(1) else Action.WAIT
+        engine.step(Action.WAIT, a1)
+        st = engine.state().teams[0].active
+        if st.is_alive and st.hp * 2 < st.max_hp:
+            assert st.form_idx == 0  # Core!
+            transformed = True
+            break
+    assert transformed

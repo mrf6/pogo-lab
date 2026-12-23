@@ -33,6 +33,42 @@ struct ChargedMoveData {
     int power = 0;
     int energy_cost = 35;
     MoveBuffData buff{};
+    DamageMethod damage_method = DamageMethod::Standard;
+};
+
+struct FormData {
+    float attack = 100.0f;
+    float defense = 100.0f;
+    std::array<ElementType, 2> types = {ElementType::Normal, ElementType::None};
+    FastMoveData fast_move{};
+    std::array<ChargedMoveData, kMaxChargedMoves> charged_moves{};
+    int num_charged_moves = 0;
+
+    int8_t enter_atk_stage = 0;
+    int8_t enter_def_stage = 0;
+
+    FormChangeTrigger trigger = FormChangeTrigger::None;
+    int8_t target_form = -1;
+    int8_t high_hp_form = -1;
+    int8_t low_hp_form = -1;
+    // Bitmask of charged move slots that trigger BeforeChargedMove/AfterChargedMove
+    // (bit 0 = slot 0, bit 1 = slot 1; 0x03 = any slot; 0x00 = none).
+    std::uint8_t trigger_move_mask = 0x03;
+    float hp_threshold = 0.0f;
+    bool blocks_unshielded_cm = false;
+    bool has_counter_move = false;
+    ChargedMoveData counter_move{};
+    int8_t switch_reset_form = -1;
+    float animation_time = 0.0f;
+
+    [[nodiscard]] constexpr bool has_type(ElementType t) const noexcept {
+        return t != ElementType::None && (types[0] == t || types[1] == t);
+    }
+
+    [[nodiscard]] constexpr bool matches_move(int move_idx) const noexcept {
+        return move_idx >= 0 && move_idx < kMaxChargedMoves &&
+               ((trigger_move_mask & static_cast<std::uint8_t>(1U << move_idx)) != 0U);
+    }
 };
 
 struct PokemonData {
@@ -45,8 +81,67 @@ struct PokemonData {
     std::array<ChargedMoveData, kMaxChargedMoves> charged_moves{};
     int num_charged_moves = 0;
 
+    std::array<FormData, kMaxForms> forms{};
+    int num_forms = 0;
+
     [[nodiscard]] constexpr bool has_type(ElementType t) const noexcept {
         return t != ElementType::None && (types[0] == t || types[1] == t);
+    }
+
+    [[nodiscard]] constexpr const FormData* active_form(int form_idx) const noexcept {
+        if (num_forms <= 0 || form_idx < 0 || form_idx >= num_forms) {
+            return nullptr;
+        }
+        return &forms[static_cast<std::size_t>(form_idx)];
+    }
+
+    [[nodiscard]] constexpr float active_attack(int form_idx) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->attack;
+        }
+        return attack;
+    }
+
+    [[nodiscard]] constexpr float active_defense(int form_idx) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->defense;
+        }
+        return defense;
+    }
+
+    [[nodiscard]] constexpr const std::array<ElementType, 2>& active_types(int form_idx) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->types;
+        }
+        return types;
+    }
+
+    [[nodiscard]] constexpr bool active_has_type(int form_idx, ElementType t) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->has_type(t);
+        }
+        return has_type(t);
+    }
+
+    [[nodiscard]] constexpr const FastMoveData& active_fast_move(int form_idx) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->fast_move;
+        }
+        return fast_move;
+    }
+
+    [[nodiscard]] constexpr const ChargedMoveData& active_charged_move(int form_idx, int move_idx) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->charged_moves[static_cast<std::size_t>(move_idx)];
+        }
+        return charged_moves[static_cast<std::size_t>(move_idx)];
+    }
+
+    [[nodiscard]] constexpr int active_num_charged_moves(int form_idx) const noexcept {
+        if (const auto* f = active_form(form_idx)) {
+            return f->num_charged_moves;
+        }
+        return num_charged_moves;
     }
 };
 
