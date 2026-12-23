@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "pogolab/data.hpp"
@@ -29,6 +30,9 @@ public:
     [[nodiscard]] bool is_action_legal(int player, Action action) const noexcept;
 
     [[nodiscard]] const BattleState& state() const noexcept { return state_; }
+    [[nodiscard]] const std::optional<BattleState>& last_mid_cmp_state() const noexcept {
+        return last_mid_cmp_state_;
+    }
     [[nodiscard]] const BattleConfig& config() const noexcept { return config_; }
     [[nodiscard]] const TypeChartData& type_chart() const noexcept { return type_chart_; }
     [[nodiscard]] bool is_done() const noexcept { return state_.phase == Phase::Finished; }
@@ -44,6 +48,7 @@ private:
     BattleConfig config_;
     std::array<std::array<PokemonData, kMaxTeamSize>, 2> team_data_{};
     BattleState state_{};
+    std::optional<BattleState> last_mid_cmp_state_{};
     SplitMix64 rng_{};
 
     [[nodiscard]] const PokemonData& active_data(int player) const noexcept {

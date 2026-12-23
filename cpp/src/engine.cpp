@@ -63,6 +63,7 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
 
     rng_ = SplitMix64(seed);
     state_ = BattleState{};
+    last_mid_cmp_state_.reset();
     state_.turn = 0;
     state_.time = 0.0f;
     state_.phase = Phase::Turn;
@@ -284,6 +285,8 @@ void BattleEngine::step(Action action0, Action action1) {
     if (!is_action_legal(1, action1)) {
         throw std::invalid_argument("Illegal action for player 1");
     }
+
+    last_mid_cmp_state_.reset();
 
     switch (state_.phase) {
         case Phase::Turn:
@@ -589,6 +592,9 @@ void BattleEngine::resolve_charged_move(bool shielded) {
         state_.cm_move_idx = state_.cmp_queued_move_idx;
         state_.cmp_queued_player = -1;
         state_.cmp_queued_move_idx = -1;
+        if (state_.teams[static_cast<std::size_t>(1 - state_.cm_attacker)].shields == 0) {
+            last_mid_cmp_state_ = state_;
+        }
         begin_charged_move();
         return;
     }

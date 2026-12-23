@@ -192,7 +192,7 @@ class BattleScreen(Screen[None]):
         Binding("escape", "go_home", "Home", priority=True),
     ]
 
-    turn: reactive[int] = reactive(0)
+    frame_index: reactive[int] = reactive(0)
     is_playing: reactive[bool] = reactive(False)
     speed_index: reactive[int] = reactive(2)  # 1.0x
     show_log: reactive[bool] = reactive(False)
@@ -234,7 +234,11 @@ class BattleScreen(Screen[None]):
 
     @property
     def current_snapshot(self) -> BattleSnapshot:
-        return self.replay.snapshots[self.turn]
+        return self.replay.snapshots[self.frame_index]
+
+    @property
+    def turn(self) -> int:
+        return self.current_snapshot.turn
 
     def _next_battle_seed(self) -> int:
         prev_seed = self.replay.seed if hasattr(self, "replay") else None
@@ -372,13 +376,13 @@ class BattleScreen(Screen[None]):
             self._playback_timer = self.set_interval(interval, self._advance_playback)
 
     def _advance_playback(self) -> None:
-        last_turn = len(self.replay.snapshots) - 1
-        if self.turn < last_turn:
-            self.turn += 1
+        last_frame = len(self.replay.snapshots) - 1
+        if self.frame_index < last_frame:
+            self.frame_index += 1
         else:
             self.is_playing = False
 
-    def watch_turn(self) -> None:
+    def watch_frame_index(self) -> None:
         if self.is_mounted:
             self._render_snapshot()
 
@@ -401,19 +405,19 @@ class BattleScreen(Screen[None]):
             self._render_log()
 
     def action_toggle_play(self) -> None:
-        if not self.is_playing and self.turn >= len(self.replay.snapshots) - 1:
-            self.turn = 0
+        if not self.is_playing and self.frame_index >= len(self.replay.snapshots) - 1:
+            self.frame_index = 0
         self.is_playing = not self.is_playing
 
     def action_prev_turn(self) -> None:
         self.is_playing = False
-        if self.turn > 0:
-            self.turn -= 1
+        if self.frame_index > 0:
+            self.frame_index -= 1
 
     def action_next_turn(self) -> None:
         self.is_playing = False
-        if self.turn < len(self.replay.snapshots) - 1:
-            self.turn += 1
+        if self.frame_index < len(self.replay.snapshots) - 1:
+            self.frame_index += 1
 
     def action_speed_up(self) -> None:
         if self.speed_index < len(PLAYBACK_SPEEDS) - 1:
@@ -430,10 +434,10 @@ class BattleScreen(Screen[None]):
         self.is_playing = False
         self.replay = replay
         self._widget_sprite_keys.clear()
-        if self.turn == 0:
+        if self.frame_index == 0:
             self._render_snapshot()
         else:
-            self.turn = 0
+            self.frame_index = 0
 
     def action_restart_battle(self) -> None:
         """Re-simulate the battle with the current teams and bots using a fresh seed."""
@@ -467,7 +471,7 @@ class BattleScreen(Screen[None]):
             phase_text, phase_color = ("CHARGED MOVE", "#F59E0B")
         else:
             phase_text, phase_color = _PHASE_LABELS.get(snap.phase, (str(snap.phase), "#9CA3AF"))
-        total_turns = len(self.replay.snapshots) - 1
+        total_turns = self.replay.total_turns
 
         clock = self.query_one("#battle-clock", Static)
         clock.update(
@@ -593,9 +597,9 @@ class BattleScreen(Screen[None]):
 
     def _render_log(self) -> None:
         lines: list[str] = []
-        for idx in range(self.turn + 1):
+        for idx in range(self.frame_index + 1):
             snap = self.replay.snapshots[idx]
-            is_current = idx == self.turn
+            is_current = idx == self.frame_index
             for entry in snap.log_entries:
                 escaped = escape(entry)
                 if is_current:
