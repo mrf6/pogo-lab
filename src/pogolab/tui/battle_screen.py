@@ -308,6 +308,7 @@ class BattleScreen(Screen[None]):
             yield FastMoveMeter(id=f"p{player}-fast-move", classes="move-box fast-move-box")
             yield Static(id=f"p{player}-cm-0", classes="move-box charged-move-box")
             yield Static(id=f"p{player}-cm-1", classes="move-box charged-move-box")
+            yield Static(id=f"p{player}-cm-2", classes="move-box charged-move-box -mega-cm")
 
     def _compose_pokemon_side(self, player: int) -> ComposeResult:
         with Vertical(id=f"p{player}-side", classes="pokemon-side"):
@@ -515,9 +516,14 @@ class BattleScreen(Screen[None]):
 
         # Active Pokémon header, HP, shields, stat stages
         p_tag = "[bold #38BDF8]P1[/]" if player == 0 else "[bold #F472B6]P2[/]"
+        mod_badge = ""
+        if active_mon.is_shadow:
+            mod_badge = " [bold #A855F7]Shadow[/]"
+        elif active_mon.mega_level > 0:
+            mod_badge = f" [bold #F59E0B]Lv.{active_mon.mega_level}[/]"
         header = self.query_one(f"#p{player}-active-header", Static)
         header.update(
-            f"{p_tag}  [bold]{escape(active_species.name)}[/bold]  "
+            f"{p_tag}  [bold]{escape(active_species.name)}[/bold]{mod_badge}  "
             f"[dim]{active_mon.cp} CP[/dim]  {format_type_badges(active_species.types)}"
         )
 
@@ -543,8 +549,10 @@ class BattleScreen(Screen[None]):
         fast_box.set_state(active_fast_move, snap.fast_move_progress[player])
 
         # Charged move boxes (modulo energy meter)
-        for cm_idx in (0, 1):
+        for cm_idx in (0, 1, 2):
             cm_box = self.query_one(f"#p{player}-cm-{cm_idx}", Static)
+            if cm_idx == 2:
+                cm_box.set_class(cm_idx < len(active_charged_moves), "-visible")
             cm_fired = snap.charged_move_used[player] == cm_idx
             cm_box.set_class(cm_fired, "-active-move")
             if cm_idx < len(active_charged_moves):
