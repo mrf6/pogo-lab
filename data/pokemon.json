@@ -20,7 +20,8 @@
       "energy_ball",
       "outrage",
       "weather_ball_ice",
-      "icy_wind"
+      "icy_wind",
+      "chilling_water"
     ],
     "shadow_eligible": true
   },
@@ -892,7 +893,8 @@
       "cross_poison",
       "rock_blast",
       "water_pulse",
-      "liquidation"
+      "liquidation",
+      "rock_slide"
     ],
     "shadow_eligible": true
   },
@@ -1125,7 +1127,8 @@
       "earthquake",
       "body_slam",
       "mirror_coat",
-      "icy_wind"
+      "icy_wind",
+      "chilling_water"
     ]
   },
   "avalugg_hisuian": {
@@ -1493,7 +1496,8 @@
       "ice_punch",
       "surf",
       "play_rough",
-      "liquidation"
+      "liquidation",
+      "brick_break"
     ]
   },
   "beautifly": {
@@ -2026,11 +2030,14 @@
     },
     "fast_moves": [
       "spark",
-      "bite"
+      "bite",
+      "volt_switch"
     ],
     "charged_moves": [
       "crunch",
-      "thunder"
+      "thunder",
+      "dig",
+      "psychic_fangs"
     ]
   },
   "bombirdier": {
@@ -2732,13 +2739,15 @@
     },
     "fast_moves": [
       "water_gun",
-      "rock_throw"
+      "rock_throw",
+      "low_kick"
     ],
     "charged_moves": [
       "surf",
       "ancient_power",
       "body_slam",
-      "liquidation"
+      "liquidation",
+      "rock_slide"
     ],
     "shadow_eligible": true
   },
@@ -3674,7 +3683,8 @@
       "moonblast",
       "psychic",
       "swift",
-      "draining_kiss"
+      "draining_kiss",
+      "mystical_fire"
     ]
   },
   "clefable_mega": {
@@ -5621,7 +5631,8 @@
       "outrage",
       "dragon_pulse",
       "fly",
-      "swift"
+      "swift",
+      "heat_wave"
     ]
   },
   "drapion": {
@@ -6149,12 +6160,15 @@
     },
     "fast_moves": [
       "acid",
-      "spark"
+      "spark",
+      "volt_switch"
     ],
     "charged_moves": [
       "crunch",
       "thunderbolt",
-      "discharge"
+      "discharge",
+      "aqua_tail",
+      "lunge"
     ]
   },
   "eelektross": {
@@ -6177,7 +6191,9 @@
       "thunderbolt",
       "acid_spray",
       "dragon_claw",
-      "liquidation"
+      "liquidation",
+      "lunge",
+      "psychic_fangs"
     ]
   },
   "eevee": {
@@ -6254,12 +6270,15 @@
     },
     "fast_moves": [
       "low_kick",
-      "thunder_shock"
+      "thunder_shock",
+      "karate_chop"
     ],
     "charged_moves": [
       "thunder",
       "thunder_punch",
-      "thunderbolt"
+      "thunderbolt",
+      "cross_chop",
+      "wild_charge"
     ],
     "shadow_eligible": true
   },
@@ -7030,7 +7049,8 @@
     },
     "fast_moves": [
       "charge_beam",
-      "tackle"
+      "tackle",
+      "thunder_shock"
     ],
     "charged_moves": [
       "discharge",
@@ -7079,7 +7099,8 @@
     "charged_moves": [
       "aerial_ace",
       "brave_bird",
-      "upper_hand"
+      "upper_hand",
+      "triple_axel"
     ]
   },
   "flapple": {
@@ -7857,7 +7878,8 @@
     "charged_moves": [
       "rock_blast",
       "rock_tomb",
-      "ancient_power"
+      "ancient_power",
+      "dynamic_punch"
     ]
   },
   "gastly": {
@@ -8623,7 +8645,9 @@
     "charged_moves": [
       "rock_blast",
       "stone_edge",
-      "wild_charge"
+      "wild_charge",
+      "brick_break",
+      "rock_slide"
     ],
     "shadow_eligible": true
   },
@@ -9070,7 +9094,9 @@
     "charged_moves": [
       "rock_blast",
       "stone_edge",
-      "thunderbolt"
+      "thunderbolt",
+      "earth_power",
+      "rock_slide"
     ],
     "shadow_eligible": true
   },
@@ -9628,7 +9654,8 @@
       "dynamic_punch",
       "heavy_slam",
       "super_power",
-      "upper_hand"
+      "upper_hand",
+      "chilling_water"
     ],
     "shadow_eligible": true
   },
@@ -12272,7 +12299,8 @@
     "charged_moves": [
       "flame_charge",
       "flamethrower",
-      "crunch"
+      "crunch",
+      "swift"
     ]
   },
   "litten": {
@@ -15677,7 +15705,8 @@
       "ancient_power",
       "hydro_pump",
       "rock_blast",
-      "rock_slide"
+      "rock_slide",
+      "scald"
     ],
     "shadow_eligible": true
   },
@@ -15987,7 +16016,8 @@
       "sand_tomb",
       "shadow_ball",
       "earth_power",
-      "scorching_sands"
+      "scorching_sands",
+      "chilling_water"
     ],
     "shadow_eligible": true
   },
@@ -17642,7 +17672,8 @@
       "flame_charge",
       "solar_beam",
       "dark_pulse",
-      "overheat"
+      "overheat",
+      "swift"
     ]
   },
   "quagsire": {
@@ -18229,7 +18260,8 @@
       "blizzard",
       "earthquake",
       "focus_blast",
-      "thunder"
+      "thunder",
+      "ice_beam"
     ],
     "shadow_eligible": true
   },
@@ -18334,7 +18366,8 @@
       "focus_blast",
       "stone_edge",
       "zap_cannon",
-      "earthquake"
+      "earthquake",
+      "meteor_beam"
     ],
     "shadow_eligible": true
   },
@@ -21816,7 +21849,8 @@
       "brave_bird",
       "close_combat",
       "heat_wave",
-      "fly"
+      "fly",
+      "blaze_kick"
     ],
     "shadow_eligible": true
   },
@@ -21935,7 +21969,8 @@
       "psychic",
       "thunder",
       "surf",
-      "aqua_jet"
+      "aqua_jet",
+      "triple_axel"
     ],
     "shadow_eligible": true
   },
@@ -22220,7 +22255,8 @@
     },
     "fast_moves": [
       "counter",
-      "rock_throw"
+      "rock_throw",
+      "low_kick"
     ],
     "charged_moves": [
       "earthquake",
@@ -24199,7 +24235,8 @@
       "stomp",
       "ancient_power",
       "dragon_claw",
-      "rock_tomb"
+      "rock_tomb",
+      "psychic_fangs"
     ],
     "shadow_eligible": true
   },
@@ -25117,7 +25154,8 @@
     },
     "fast_moves": [
       "bite",
-      "water_gun"
+      "water_gun",
+      "waterfall"
     ],
     "charged_moves": [
       "aqua_jet",

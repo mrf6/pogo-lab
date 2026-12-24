@@ -197,7 +197,7 @@
   "bleakwind_storm": {
     "name": "Bleakwind Storm",
     "type": "flying",
-    "power": 60,
+    "power": 70,
     "energy_cost": 45,
     "buff": {
       "user_attack": 0,
@@ -312,7 +312,7 @@
   "brutal_swing": {
     "name": "Brutal Swing",
     "type": "dark",
-    "power": 55,
+    "power": 60,
     "energy_cost": 35,
     "buff": null
   },
@@ -424,7 +424,7 @@
   "cross_chop": {
     "name": "Cross Chop",
     "type": "fighting",
-    "power": 55,
+    "power": 60,
     "energy_cost": 35,
     "buff": null
   },
@@ -494,7 +494,7 @@
     "name": "Dig",
     "type": "ground",
     "power": 70,
-    "energy_cost": 50,
+    "energy_cost": 45,
     "buff": null
   },
   "disarming_voice": {
@@ -987,7 +987,7 @@
   "heat_wave": {
     "name": "Heat Wave",
     "type": "fire",
-    "power": 75,
+    "power": 85,
     "energy_cost": 45,
     "buff": null
   },
@@ -1353,8 +1353,8 @@
   "mud_bomb": {
     "name": "Mud Bomb",
     "type": "ground",
-    "power": 65,
-    "energy_cost": 45,
+    "power": 75,
+    "energy_cost": 50,
     "buff": null
   },
   "muddy_water": {
@@ -1699,7 +1699,7 @@
     "name": "Psystrike",
     "type": "psychic",
     "power": 90,
-    "energy_cost": 45,
+    "energy_cost": 50,
     "buff": null
   },
   "pyro_ball": {
@@ -1759,8 +1759,8 @@
   "rock_slide": {
     "name": "Rock Slide",
     "type": "rock",
-    "power": 75,
-    "energy_cost": 45,
+    "power": 70,
+    "energy_cost": 40,
     "buff": null
   },
   "rock_tomb": {
@@ -1819,7 +1819,7 @@
   "sandsear_storm": {
     "name": "Sandsear Storm",
     "type": "ground",
-    "power": 60,
+    "power": 70,
     "energy_cost": 45,
     "buff": {
       "user_attack": 0,
@@ -2118,8 +2118,8 @@
   "synchronoise": {
     "name": "Synchronoise",
     "type": "psychic",
-    "power": 80,
-    "energy_cost": 50,
+    "power": 65,
+    "energy_cost": 35,
     "buff": null
   },
   "techno_blast_burn": {
@@ -2234,7 +2234,7 @@
     "name": "Triple Axel",
     "type": "ice",
     "power": 60,
-    "energy_cost": 45,
+    "energy_cost": 40,
     "buff": {
       "user_attack": 1,
       "user_defense": 0,
@@ -2368,7 +2368,7 @@
   "wildbolt_storm": {
     "name": "Wildbolt Storm",
     "type": "electric",
-    "power": 60,
+    "power": 70,
     "energy_cost": 45,
     "buff": {
       "user_attack": 0,
