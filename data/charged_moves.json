@@ -2331,6 +2331,14 @@
     "energy_cost": 35,
     "buff": null
   },
+  "weather_ball_ice_plus": {
+    "name": "Weather Ball+ (Ice)",
+    "type": "ice",
+    "power": 50,
+    "energy_cost": 35,
+    "buff": null,
+    "is_mega_move": true
+  },
   "weather_ball_normal": {
     "name": "Weather Ball (Normal)",
     "type": "normal",

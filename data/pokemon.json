@@ -7549,7 +7549,8 @@
       "shadow_ball",
       "triple_axel"
     ],
-    "max_mega_level": 4
+    "max_mega_level": 4,
+    "mega_charged_move": "weather_ball_ice_plus"
   },
   "frosmoth": {
     "name": "Frosmoth",
