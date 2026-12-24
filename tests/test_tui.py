@@ -1017,3 +1017,57 @@ def test_shadow_sprite_renders_purple_haze_and_clears_when_fainted():
         fainted_shadow.tobytes()
         == sprite_to_pil(swampert, shadow=False, fainted=True, scale=2, square_pad=True).tobytes()
     )
+
+
+def test_edit_header_alignment_and_stable_footer_order():
+    from textual.widgets._footer import FooterKey
+
+    game_data = load_game_data()
+
+    async def run() -> None:
+        app = PogoLabApp(game_data=game_data)
+        async with app.run_test(size=(140, 42)) as pilot:
+            await pilot.pause()
+            await pilot.press("2")
+            await pilot.pause()
+
+            edit = app.screen
+            assert isinstance(edit, BattleEditScreen)
+
+            # Header has 3 rows of content + 1 border-bottom row; button fits unclipped
+            # and title/validation/button all span the full 3-row content height centered on y == 1.
+            header = edit.query_one("#edit-header")
+            title = edit.query_one("#edit-title")
+            validation = edit.query_one("#edit-validation")
+            start_btn = edit.query_one("#start-battle-btn")
+            assert header.region.height == 4
+            assert header.content_region.height == 3
+            assert start_btn.region.bottom <= header.content_region.bottom
+            assert title.region.height == 3
+            assert validation.region.height == 3
+            assert start_btn.content_region.y == 1
+
+            # Footer key order stays identical whether Mega Level dropdown is closed or open
+            expected_keys = ["ctrl+r", "ctrl+enter", "escape", "ctrl+c"]
+            initial_keys = [fk.key for fk in edit.query(FooterKey)]
+            assert initial_keys == expected_keys
+
+            edit._apply_species(game_data.species["beedrill_mega"])
+            await pilot.pause()
+
+            mega_select = edit.query_one("#edit-mega-level-select", Select)
+            mega_select.focus()
+            await pilot.pause()
+            assert [fk.key for fk in edit.query(FooterKey)] == expected_keys
+
+            mega_select.expanded = True
+            await pilot.pause()
+            assert [fk.key for fk in edit.query(FooterKey)] == expected_keys
+
+            # Esc closes the open dropdown instead of leaving BattleEditScreen
+            await pilot.press("escape")
+            await pilot.pause()
+            assert app.screen is edit
+            assert mega_select.expanded is False
+
+    asyncio.run(run())

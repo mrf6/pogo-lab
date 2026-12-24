@@ -14,7 +14,7 @@ from textual.containers import Center, Horizontal, Vertical
 from textual.reactive import reactive
 from textual.screen import Screen
 from textual.suggester import Suggester
-from textual.widgets import Button, Footer, Input, OptionList, Select, Static
+from textual.widgets import Button, Input, OptionList, Select, Static
 from textual.widgets.option_list import Option
 from textual_image.widget import Image as TerminalImage
 
@@ -30,6 +30,7 @@ from pogolab.tui.battle_replay import (
     validate_battle_setup,
     validate_slot_config,
 )
+from pogolab.tui.footer import StableFooter
 from pogolab.tui.helpers import search_moves, search_species
 from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
 
@@ -284,7 +285,7 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                         yield Static("", id="edit-mega-move-label")
 
         yield OptionList(id="edit-suggestions")
-        yield Footer()
+        yield StableFooter()
 
     def on_mount(self) -> None:
         self._refresh_all_cards()
@@ -825,7 +826,12 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             self.app.switch_screen(BattleScreen(self.game_data, config=config))
 
     def action_cancel_or_dismiss(self) -> None:
-        """Dismiss open suggestions, or leave the edit screen."""
+        """Dismiss open dropdowns or suggestions, or leave the edit screen."""
+        for select in self.query(Select):
+            if select.expanded:
+                select.expanded = False
+                select.focus()
+                return
         suggestions = self.query_one("#edit-suggestions", OptionList)
         if suggestions.has_class("-visible"):
             active_id = self._active_ac_input_id

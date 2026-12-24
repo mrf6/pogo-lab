@@ -188,7 +188,7 @@ Screen {
 
 /* Battle Sim Screen */
 #battle-header {
-    height: 3;
+    height: 4;
     padding: 0 2;
     background: $surface;
     border-bottom: solid $primary-background;
@@ -374,7 +374,7 @@ Screen {
 
 /* Battle Edit / Setup Screen */
 #edit-header {
-    height: 3;
+    height: 4;
     padding: 0 2;
     background: $surface;
     border-bottom: solid $primary-background;
@@ -383,14 +383,15 @@ Screen {
 
 #edit-title {
     width: auto;
-    height: auto;
+    height: 100%;
+    content-align: left middle;
     margin-right: 2;
 }
 
 #edit-validation {
     width: 1fr;
-    height: auto;
-    text-align: right;
+    height: 100%;
+    content-align: right middle;
     margin-right: 2;
 }
 
@@ -562,11 +563,13 @@ Screen {
     display: block;
 }
 
+.edit-bot-select > SelectCurrent,
 #edit-mega-level-select > SelectCurrent {
     background: $panel;
     padding: 0 1;
 }
 
+.edit-bot-select > SelectOverlay,
 #edit-mega-level-select > SelectOverlay {
     border: round $primary;
     max-height: 6;

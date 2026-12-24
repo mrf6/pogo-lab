@@ -15,7 +15,7 @@ from textual.reactive import reactive
 from textual.screen import Screen
 from textual.timer import Timer
 from textual.widget import Widget
-from textual.widgets import Footer, Static
+from textual.widgets import Static
 from textual_image.widget import Image as TerminalImage
 
 from pogolab.battle import DEFAULT_BOT_KEY, Phase, Winner, get_form_moves
@@ -39,6 +39,7 @@ from pogolab.tui.battle_replay import (
     render_hp_bar,
     setup_config_from_replay,
 )
+from pogolab.tui.footer import StableFooter
 from pogolab.tui.helpers import TYPE_COLORS
 from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
 
@@ -361,7 +362,7 @@ class BattleScreen(Screen[None]):
             with VerticalScroll(id="battle-log-scroll"):
                 yield Static("", id="battle-log-content")
 
-        yield Footer()
+        yield StableFooter()
 
     def on_mount(self) -> None:
         self._render_snapshot()
