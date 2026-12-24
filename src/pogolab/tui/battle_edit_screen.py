@@ -269,20 +269,17 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                     with Horizontal(id="edit-modifiers-row"):
                         yield Static("Shadow", id="edit-shadow-label")
                         yield Static("[ ]", id="edit-shadow-box")
-                        yield Static("Mega Lv:", id="edit-mega-level-label")
+                        yield Static("", id="edit-mega-move-label")
                         yield Select(
                             [
-                                ("Lv. 1", 1),
-                                ("Lv. 2", 2),
-                                ("Lv. 3", 3),
-                                ("Lv. 4", 4),
+                                (f"{mult:.1f}x (Lv. {lv})", lv)
+                                for lv, mult in enumerate(MEGA_DAMAGE_MULTIPLIERS, start=1)
                             ],
                             value=4,
                             allow_blank=False,
                             compact=True,
                             id="edit-mega-level-select",
                         )
-                        yield Static("", id="edit-mega-move-label")
 
         yield OptionList(id="edit-suggestions")
         yield StableFooter()
@@ -315,7 +312,6 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
         species = self.current_species
         shadow_label = self.query_one("#edit-shadow-label", Static)
         shadow_box = self.query_one("#edit-shadow-box", Static)
-        mega_label = self.query_one("#edit-mega-level-label", Static)
         mega_select = self.query_one("#edit-mega-level-select", Select)
         mega_move_label = self.query_one("#edit-mega-move-label", Static)
 
@@ -342,16 +338,13 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             with mega_select.prevent(Select.Changed):
                 mega_select.value = target_lv
             mega_select.disabled = False
-            mega_label.add_class("-visible")
             mega_select.add_class("-visible")
-            mult = MEGA_DAMAGE_MULTIPLIERS[target_lv - 1]
             mega_move_label.update(
-                f"Charged Move 3: {escape(species.mega_charged_move.name)} "
-                f"[dim]({mult:.1f}x Damage Multiplier)[/dim]"
+                f"Charged Move 3: {escape(species.mega_charged_move.name)}  "
+                "[dim]Damage Multiplier:[/dim]"
             )
             mega_move_label.add_class("-visible")
         else:
-            mega_label.remove_class("-visible")
             mega_select.remove_class("-visible")
             mega_select.disabled = True
             mega_move_label.remove_class("-visible")
@@ -452,8 +445,6 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
         badge = ""
         if slot.is_shadow:
             badge = " [bold #A855F7]Shadow[/]"
-        elif species.is_mega and slot.mega_level > 0:
-            badge = f" [bold #F59E0B]Lv.{slot.mega_level}[/]"
 
         return (
             f"{marker}[dim]{label}:[/dim] [bold]{escape(species.name)}[/bold]{badge} "

@@ -543,19 +543,9 @@ Screen {
     display: block;
 }
 
-#edit-mega-level-label {
-    display: none;
-    width: auto;
-    margin-right: 1;
-}
-
-#edit-mega-level-label.-visible {
-    display: block;
-}
-
 #edit-mega-level-select {
     display: none;
-    width: 11;
+    width: 19;
     margin-right: 2;
 }
 
@@ -579,6 +569,7 @@ Screen {
 #edit-mega-move-label {
     display: none;
     width: auto;
+    margin-right: 1;
 }
 
 #edit-mega-move-label.-visible {

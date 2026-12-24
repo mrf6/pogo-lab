@@ -524,8 +524,6 @@ class BattleScreen(Screen[None]):
         mod_badge = ""
         if active_mon.is_shadow:
             mod_badge = " [bold #A855F7]Shadow[/]"
-        elif active_mon.mega_level > 0:
-            mod_badge = f" [bold #F59E0B]Lv.{active_mon.mega_level}[/]"
         header = self.query_one(f"#p{player}-active-header", Static)
         header.update(
             f"{p_tag}  [bold]{escape(active_species.name)}[/bold]{mod_badge}  "

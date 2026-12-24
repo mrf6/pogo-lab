@@ -944,23 +944,22 @@ def test_tui_shadow_mega_level_and_third_charged_move():
             assert mega_select.has_class("-visible")
             assert mega_select.value == 4
             assert mega_move_label.has_class("-visible")
-            assert "Charged Move 3: Fell Stinger+ (1.3x Damage Multiplier)" in str(
+            assert "Charged Move 3: Fell Stinger+  Damage Multiplier:" in str(
                 mega_move_label.render()
             )
             lead_card = str(edit.query_one("#slot-card-0-0", Static).render())
             assert "/ Fell Stinger+" in lead_card
+            assert "Lv." not in lead_card
 
-            # Change Mega Level to 2 and back to 4; multiplier label updates live
+            # Change Mega Level to 2 and back to 4
             mega_select.value = 2
             await pilot.pause()
             assert edit.current_slot_config.mega_level == 2
             assert "fell_stinger_plus" in edit.current_slot_config.charged_move_ids
-            assert "(1.1x Damage Multiplier)" in str(mega_move_label.render())
 
             mega_select.value = 4
             await pilot.pause()
             assert edit.current_slot_config.mega_level == 4
-            assert "(1.3x Damage Multiplier)" in str(mega_move_label.render())
 
             # 3. Start Battle -> BattleScreen renders 3rd charged move box for Beedrill (Mega)
             await pilot.press("ctrl+enter")
