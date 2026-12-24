@@ -37,13 +37,29 @@ constexpr Action switch_slot_to_action(int slot) noexcept {
 }
 
 constexpr int action_to_charged_idx(Action action) noexcept {
-    if (action == Action::ChargedMove0) {
-        return 0;
+    switch (action) {
+        case Action::ChargedMove0:
+            return 0;
+        case Action::ChargedMove1:
+            return 1;
+        case Action::ChargedMove2:
+            return 2;
+        default:
+            return -1;
     }
-    if (action == Action::ChargedMove1) {
-        return 1;
+}
+
+constexpr Action charged_idx_to_action(int idx) noexcept {
+    switch (idx) {
+        case 0:
+            return Action::ChargedMove0;
+        case 1:
+            return Action::ChargedMove1;
+        case 2:
+            return Action::ChargedMove2;
+        default:
+            return Action::Wait;
     }
-    return -1;
 }
 
 }  // namespace
@@ -91,7 +107,7 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
                 throw std::invalid_argument("Fast move turns must be positive");
             }
             if (pd.num_charged_moves < 0 || pd.num_charged_moves > kMaxChargedMoves) {
-                throw std::invalid_argument("num_charged_moves must be between 0 and 2");
+                throw std::invalid_argument("num_charged_moves must be between 0 and 3");
             }
             if (pd.num_forms < 0 || pd.num_forms > kMaxForms) {
                 throw std::invalid_argument("num_forms must be between 0 and 3");
@@ -102,7 +118,7 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
                     throw std::invalid_argument("Form fast move turns must be positive");
                 }
                 if (fd.num_charged_moves < 0 || fd.num_charged_moves > kMaxChargedMoves) {
-                    throw std::invalid_argument("Form num_charged_moves must be between 0 and 2");
+                    throw std::invalid_argument("Form num_charged_moves must be between 0 and 3");
                 }
             }
             td[static_cast<std::size_t>(i)] = pd;
@@ -284,7 +300,7 @@ std::vector<Action> BattleEngine::legal_actions(int player) const {
                 const int num_cm = pd.active_num_charged_moves(form_idx);
                 for (int i = 0; i < num_cm; ++i) {
                     if (ts.active().energy >= pd.active_charged_move(form_idx, i).energy_cost) {
-                        actions.push_back(i == 0 ? Action::ChargedMove0 : Action::ChargedMove1);
+                        actions.push_back(charged_idx_to_action(i));
                     }
                 }
                 for (int i = 0; i < ts.team_size; ++i) {
@@ -818,7 +834,7 @@ BattleState BattleEngine::blind_state(int player) const noexcept {
             ps.atk_stage = 0;
             ps.def_stage = 0;
             ps.form_idx = 0;
-            ps.revealed_charged = {false, false};
+            ps.revealed_charged = {false, false, false};
         }
     }
     if (copy.cm_attacker == opp) {

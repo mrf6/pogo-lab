@@ -39,7 +39,7 @@ struct PokemonState {
     int8_t def_stage = 0;
     int8_t form_idx = 0;
     bool revealed = false;
-    std::array<bool, kMaxChargedMoves> revealed_charged = {false, false};
+    std::array<bool, kMaxChargedMoves> revealed_charged = {false, false, false};
 
     [[nodiscard]] constexpr bool is_alive() const noexcept {
         return hp > 0;

@@ -92,6 +92,9 @@ _CHARGED_MOVE_SWAPS: dict[str, dict[str, str]] = {
     },
 }
 
+# Mega Level 1..4 damage multipliers for Mega Moves (is_mega_move=True).
+MEGA_DAMAGE_MULTIPLIERS: tuple[float, ...] = (1.0, 1.1, 1.2, 1.3)
+
 
 @lru_cache(maxsize=1)
 def _default_game_data() -> GameData:
@@ -188,7 +191,7 @@ def to_buff_data(buff: MoveBuff | None) -> MoveBuffData:
     return data
 
 
-def to_charged_move_data(move: ChargedMove) -> ChargedMoveData:
+def to_charged_move_data(move: ChargedMove, *, mega_level: int = 0) -> ChargedMoveData:
     """Convert a Python ``ChargedMove`` into a C++ ``ChargedMoveData``."""
     data = ChargedMoveData()
     data.type = _TYPE_MAP[move.type]
@@ -196,6 +199,10 @@ def to_charged_move_data(move: ChargedMove) -> ChargedMoveData:
     data.energy_cost = move.energy_cost
     data.buff = to_buff_data(move.buff)
     data.damage_method = _DAMAGE_METHOD_MAP[move.damage_method]
+    if move.is_mega_move and 1 <= mega_level <= len(MEGA_DAMAGE_MULTIPLIERS):
+        data.damage_multiplier = MEGA_DAMAGE_MULTIPLIERS[mega_level - 1]
+    else:
+        data.damage_multiplier = 1.0
     return data
 
 
@@ -229,9 +236,9 @@ def _build_form_data(
     fd.types = [t0, t1]
     fd.fast_move = to_fast_move_data(fast_move)
 
-    cm_list = [ChargedMoveData(), ChargedMoveData()]
+    cm_list = [ChargedMoveData(), ChargedMoveData(), ChargedMoveData()]
     for idx, move in enumerate(charged_moves):
-        cm_list[idx] = to_charged_move_data(move)
+        cm_list[idx] = to_charged_move_data(move, mega_level=pokemon.mega_level)
     fd.charged_moves = cm_list
     fd.num_charged_moves = len(charged_moves)
 
@@ -257,7 +264,7 @@ def _build_form_data(
             else -1
         )
         if not fc.move_ids:
-            fd.trigger_move_mask = 0x03
+            fd.trigger_move_mask = 0x07
         else:
             mask = 0
             for idx, move in enumerate(charged_moves):
@@ -298,9 +305,9 @@ def to_pokemon_data(pokemon: Pokemon, game_data: GameData | None = None) -> Poke
 
     data.fast_move = to_fast_move_data(pokemon.fast_move)
 
-    charged_list = [ChargedMoveData(), ChargedMoveData()]
+    charged_list = [ChargedMoveData(), ChargedMoveData(), ChargedMoveData()]
     for idx, move in enumerate(pokemon.charged_moves):
-        charged_list[idx] = to_charged_move_data(move)
+        charged_list[idx] = to_charged_move_data(move, mega_level=pokemon.mega_level)
     data.charged_moves = charged_list
     data.num_charged_moves = len(pokemon.charged_moves)
 

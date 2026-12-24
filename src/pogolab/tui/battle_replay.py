@@ -209,6 +209,8 @@ def _charged_move_index(action: Action) -> int | None:
         return 0
     if action == Action.CHARGED_MOVE_1:
         return 1
+    if action == Action.CHARGED_MOVE_2:
+        return 2
     return None
 
 

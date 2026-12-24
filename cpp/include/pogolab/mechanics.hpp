@@ -16,7 +16,8 @@ namespace pogolab::battle {
                                    const PokemonState& defender_state,
                                    int move_power,
                                    ElementType move_type,
-                                   const TypeChartData& type_chart) noexcept;
+                                   const TypeChartData& type_chart,
+                                   float extra_multiplier = 1.0f) noexcept;
 
 // Computes charged move damage (supports standard and percent_max_hp moves).
 [[nodiscard]] int calculate_charged_damage(const PokemonData& attacker_data,

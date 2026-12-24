@@ -18,11 +18,12 @@ from pogolab.rank_checker import (
 
 
 def test_cpm_table_covers_all_half_levels():
-    assert len(CP_MULTIPLIERS) == 101
+    assert len(CP_MULTIPLIERS) == 103
     assert 1.0 in CP_MULTIPLIERS
     assert 50.0 in CP_MULTIPLIERS
     assert 50.5 in CP_MULTIPLIERS
     assert 51.0 in CP_MULTIPLIERS
+    assert 52.0 in CP_MULTIPLIERS
     values = list(CP_MULTIPLIERS.values())
     assert values == sorted(values)
 

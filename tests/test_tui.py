@@ -193,7 +193,7 @@ def test_tui_inline_preview_tab_autocomplete_and_lookup():
                 str(suggestions.get_option_at_index(i).prompt)
                 for i in range(suggestions.option_count)
             ]
-            assert option_labels == ["Dragonite"]
+            assert option_labels == ["Dragonite", "Dragonite (Mega)"]
 
             # Dropdown overlays existing UI without resizing or shifting elements
             assert lookup_input.region == lookup_region_before

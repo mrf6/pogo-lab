@@ -136,6 +136,7 @@ class ChargedMove:
     energy_cost: int
     buff: MoveBuff | None = None
     damage_method: DamageMethod = DamageMethod.STANDARD
+    is_mega_move: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,6 +152,14 @@ class Species:
     form_change: FormChange | None = None
     on_enter_stat_stages: tuple[int, int] = (0, 0)
     battle_only_form: bool = False
+    shadow_eligible: bool = False
+    max_mega_level: int = 0
+    mega_charged_move: ChargedMove | None = None
+
+    @property
+    def is_mega(self) -> bool:
+        """Whether this species is a Mega or Primal evolution."""
+        return self.max_mega_level > 0
 
 
 @dataclass(frozen=True, slots=True)
