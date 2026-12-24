@@ -245,7 +245,8 @@ def test_sprites_load_and_render():
 
     azumarill = sprites["azumarill"]
     pil_img = sprite_to_pil(azumarill, scale=2)
-    expected_side = max(azumarill.width, azumarill.height) * 2
+    base_side = max(azumarill.width, azumarill.height)
+    expected_side = (base_side + 2 * max(4, round(base_side * 0.09))) * 2
     assert pil_img.mode == "RGBA"
     assert pil_img.size == (expected_side, expected_side)
 
@@ -911,10 +912,16 @@ def test_tui_shadow_mega_level_and_third_charged_move():
             assert not mega_select.has_class("-visible")
             assert not mega_move_label.has_class("-visible")
 
+            edit_sprite = edit.query_one("#edit-slot-sprite", TerminalImage)
+            normal_size = edit_sprite.image.size if edit_sprite.image is not None else None
+            normal_bytes = edit_sprite.image.tobytes() if edit_sprite.image is not None else None
             await pilot.click("#edit-shadow-box")
             await pilot.pause()
             assert edit.current_slot_config.is_shadow is True
             assert str(shadow_box.render()) == "[✓]"
+            assert edit_sprite.image is not None
+            assert edit_sprite.image.size == normal_size
+            assert edit_sprite.image.tobytes() != normal_bytes
 
             # 2. Standard Level-3 Mega (Venusaur) -> no Shadow, no Mega Level dropdown
             edit.select_slot(0, 0)
@@ -979,3 +986,34 @@ def test_tui_shadow_mega_level_and_third_charged_move():
     )
     assert err is not None
     assert "at most 1 Mega" in err
+
+
+def test_shadow_sprite_renders_purple_haze_and_clears_when_fainted():
+    from pogolab.tui.sprites import load_sprites, sprite_to_pil
+
+    sprites = load_sprites()
+    swampert = sprites["swampert"]
+    normal = sprite_to_pil(swampert, shadow=False, scale=2, square_pad=True)
+    shadow = sprite_to_pil(swampert, shadow=True, scale=2, square_pad=True)
+    fainted_shadow = sprite_to_pil(swampert, shadow=True, fainted=True, scale=2, square_pad=True)
+
+    # Normal, Shadow, and Fainted share identical square dimensions (no size jump)
+    assert shadow.width == shadow.height
+    assert shadow.size == normal.size
+    assert shadow.tobytes() != normal.tobytes()
+    # Corners stay transparent while mid-aura ring has translucent purple (B > R > G)
+    assert shadow.getpixel((0, 0))[3] == 0
+    mid_ring_pixels = [
+        shadow.getpixel((x, y))
+        for x in range(shadow.width)
+        for y in range(shadow.height)
+        if 10 < shadow.getpixel((x, y))[3] < 240
+    ]
+    assert mid_ring_pixels
+    assert any(b > r > g for r, g, b, _ in mid_ring_pixels)
+    # Fainted shadow drops the aura so fainted state remains unmistakable
+    assert fainted_shadow.size == normal.size
+    assert (
+        fainted_shadow.tobytes()
+        == sprite_to_pil(swampert, shadow=False, fainted=True, scale=2, square_pad=True).tobytes()
+    )

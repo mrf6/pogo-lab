@@ -410,11 +410,20 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                 cm1_input.placeholder = "Type charged move 2..."
 
         self._refresh_modifiers()
+        self._refresh_sprite()
 
+    def _refresh_sprite(self) -> None:
+        slot = self.current_slot_config
+        species = self.current_species
         sprite_view = self.query_one("#edit-slot-sprite", TerminalImage)
         sprite_data = self._sprites.get(species.id) if species is not None else None
         if sprite_data is not None:
-            sprite_view.image = sprite_to_pil(sprite_data, scale=2, square_pad=True)
+            sprite_view.image = sprite_to_pil(
+                sprite_data,
+                shadow=slot.is_shadow,
+                scale=2,
+                square_pad=True,
+            )
             sprite_view.add_class("-visible")
         else:
             sprite_view.image = None
@@ -637,6 +646,7 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             mega_level=current.mega_level,
         )
         self._refresh_modifiers()
+        self._refresh_sprite()
         self._refresh_card(self.selected_player, self.selected_slot)
         self._refresh_validation(show_errors=False)
 

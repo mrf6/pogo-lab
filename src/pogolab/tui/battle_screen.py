@@ -208,8 +208,8 @@ class BattleScreen(Screen[None]):
         super().__init__()
         self.game_data = game_data
         self._sprites: dict[str, SpriteData] = load_sprites()
-        self._pil_cache: dict[tuple[str, bool, bool, int], PILImage.Image] = {}
-        self._widget_sprite_keys: dict[str, tuple[str, bool, bool, int] | None] = {}
+        self._pil_cache: dict[tuple[str, bool, bool, bool, int], PILImage.Image] = {}
+        self._widget_sprite_keys: dict[str, tuple[str, bool, bool, bool, int] | None] = {}
         self._playback_timer: Timer | None = None
         self._rng = random.Random(seed)
         if replay is not None:
@@ -260,9 +260,10 @@ class BattleScreen(Screen[None]):
         *,
         flip_x: bool,
         fainted: bool,
+        shadow: bool,
         scale: int,
     ) -> PILImage.Image | None:
-        key = (species_id, flip_x, fainted, scale)
+        key = (species_id, flip_x, fainted, shadow, scale)
         cached = self._pil_cache.get(key)
         if cached is not None:
             return cached
@@ -273,6 +274,7 @@ class BattleScreen(Screen[None]):
             sprite,
             flip_x=flip_x,
             fainted=fainted,
+            shadow=shadow,
             scale=scale,
             square_pad=True,
         )
@@ -286,9 +288,10 @@ class BattleScreen(Screen[None]):
         *,
         flip_x: bool,
         fainted: bool,
+        shadow: bool,
         scale: int,
     ) -> None:
-        key = (species_id, flip_x, fainted, scale) if species_id is not None else None
+        key = (species_id, flip_x, fainted, shadow, scale) if species_id is not None else None
         if self._widget_sprite_keys.get(widget_id) == key:
             return
         self._widget_sprite_keys[widget_id] = key
@@ -300,6 +303,7 @@ class BattleScreen(Screen[None]):
             species_id,
             flip_x=flip_x,
             fainted=fainted,
+            shadow=shadow,
             scale=scale,
         )
 
@@ -541,6 +545,7 @@ class BattleScreen(Screen[None]):
             active_species_id,
             flip_x=flip_x,
             fainted=not active_state.is_alive,
+            shadow=active_mon.is_shadow,
             scale=3,
         )
 
@@ -589,6 +594,7 @@ class BattleScreen(Screen[None]):
                     benched_species_id,
                     flip_x=flip_x,
                     fainted=not benched_state.is_alive,
+                    shadow=team_meta[mon_idx].is_shadow,
                     scale=2,
                 )
                 hp_label.update(render_compact_hp_bar(benched_state.hp, benched_state.max_hp))
@@ -598,6 +604,7 @@ class BattleScreen(Screen[None]):
                     None,
                     flip_x=flip_x,
                     fainted=False,
+                    shadow=False,
                     scale=2,
                 )
                 hp_label.update("")
