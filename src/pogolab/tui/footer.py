@@ -1,21 +1,57 @@
-"""Stable-order Textual Footer widget for the pogolab TUI."""
+"""Stable-order Textual footer widget built strictly on public Textual APIs."""
 
 from __future__ import annotations
 
-from collections import defaultdict
-from itertools import groupby
-
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.widgets import Footer
-from textual.widgets._footer import FooterKey, FooterLabel, KeyGroup
+from textual.containers import Horizontal
+from textual.screen import Screen
+from textual.widgets import Static
 
 
-class StableFooter(Footer):
-    """Footer that preserves Screen -> App binding order regardless of focused widget."""
+class FooterItem(Horizontal):
+    """Single clickable keybinding entry in ``StableFooter``."""
+
+    def __init__(
+        self,
+        key: str,
+        key_display: str,
+        description: str,
+        action: str,
+        *,
+        disabled: bool = False,
+        tooltip: str = "",
+    ) -> None:
+        super().__init__(classes="-disabled" if disabled else "")
+        self.key = key
+        self.key_display = key_display
+        self.description = description
+        self.action = action
+        self._action_disabled = disabled
+        if tooltip:
+            self.tooltip = tooltip
 
     def compose(self) -> ComposeResult:
-        if not self._bindings_ready:
+        yield Static(self.key_display, classes="footer-item-key", markup=False)
+        yield Static(self.description, classes="footer-item-desc", markup=False)
+
+    async def on_click(self) -> None:
+        if not self._action_disabled:
+            await self.app.run_action(self.action)
+
+
+class StableFooter(Horizontal):
+    """Footer that preserves Screen -> App binding order regardless of focused widget."""
+
+    def on_mount(self) -> None:
+        self.screen.bindings_updated_signal.subscribe(self, self._on_bindings_changed)
+
+    def _on_bindings_changed(self, _screen: Screen[object]) -> None:
+        if self.is_mounted:
+            self.call_after_refresh(self.recompose)
+
+    def compose(self) -> ComposeResult:
+        if not self.is_attached:
             return
         active_bindings = self.screen.active_bindings
 
@@ -34,45 +70,17 @@ class StableFooter(Footer):
                 ordered_keys.append(key)
                 seen.add(key)
 
-        bindings = [
-            (binding, enabled, tooltip)
-            for key in ordered_keys
-            for (_, binding, enabled, tooltip) in (active_bindings[key],)
-            if binding.show
-        ]
-        action_to_bindings: defaultdict[str, list[tuple[Binding, bool, str]]] = defaultdict(list)
-        for binding, enabled, tooltip in bindings:
-            action_to_bindings[binding.action].append((binding, enabled, tooltip))
-
-        self.styles.grid_size_columns = len(action_to_bindings)
-
-        for group, multi_bindings_iterable in groupby(
-            action_to_bindings.values(),
-            lambda multi_bindings_: multi_bindings_[0][0].group,
-        ):
-            multi_bindings = list(multi_bindings_iterable)
-            if group is not None and len(multi_bindings) > 1:
-                with KeyGroup(classes="-compact" if group.compact else ""):
-                    for item in multi_bindings:
-                        binding, enabled, tooltip = item[0]
-                        yield FooterKey(
-                            binding.key,
-                            self.app.get_key_display(binding),
-                            "",
-                            binding.action,
-                            disabled=not enabled,
-                            tooltip=tooltip or binding.description,
-                            classes="-grouped",
-                        ).data_bind(compact=Footer.compact)
-                yield FooterLabel(group.description)
-            else:
-                for item in multi_bindings:
-                    binding, enabled, tooltip = item[0]
-                    yield FooterKey(
-                        binding.key,
-                        self.app.get_key_display(binding),
-                        binding.description,
-                        binding.action,
-                        disabled=not enabled,
-                        tooltip=tooltip,
-                    ).data_bind(compact=Footer.compact)
+        seen_actions: set[str] = set()
+        for key in ordered_keys:
+            _, binding, enabled, tooltip = active_bindings[key]
+            if not binding.show or binding.action in seen_actions:
+                continue
+            seen_actions.add(binding.action)
+            yield FooterItem(
+                binding.key,
+                self.app.get_key_display(binding),
+                binding.description,
+                binding.action,
+                disabled=not enabled,
+                tooltip=tooltip or binding.description,
+            )

@@ -534,6 +534,8 @@ def validate_slot_config(game_data: GameData, slot: PokemonSlotConfig) -> str | 
             return f"Invalid charged move for {species.name}"
         if cid != mega_cm_id:
             normal_count += 1
+    if normal_count < 1:
+        return f"{species.name} needs at least 1 charged move"
     if normal_count > 2:
         return f"{species.name} can have at most 2 normal charged moves"
     return None

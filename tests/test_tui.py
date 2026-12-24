@@ -975,6 +975,14 @@ def test_tui_shadow_mega_level_and_third_charged_move():
 
     asyncio.run(run())
 
+    # Super Mega still requires at least 1 normal charged move (mega '+' move alone is invalid)
+    mega_only_plus = PokemonSlotConfig(
+        "beedrill_mega", "poison_jab", ("fell_stinger_plus",), mega_level=4
+    )
+    err = validate_slot_config(game_data, mega_only_plus)
+    assert err is not None
+    assert "at least 1 charged move" in err
+
     # Team validation rejects 2 Megas on the same team
     mega1 = PokemonSlotConfig("beedrill_mega", "poison_jab", ("drill_run",), mega_level=4)
     mega2 = PokemonSlotConfig("venusaur_mega", "vine_whip", ("frenzy_plant",), mega_level=3)
@@ -1019,7 +1027,7 @@ def test_shadow_sprite_renders_purple_haze_and_clears_when_fainted():
 
 
 def test_edit_header_alignment_and_stable_footer_order():
-    from textual.widgets._footer import FooterKey
+    from pogolab.tui.footer import FooterItem
 
     game_data = load_game_data()
 
@@ -1048,7 +1056,7 @@ def test_edit_header_alignment_and_stable_footer_order():
 
             # Footer key order stays identical whether Mega Level dropdown is closed or open
             expected_keys = ["ctrl+r", "ctrl+enter", "escape", "ctrl+c"]
-            initial_keys = [fk.key for fk in edit.query(FooterKey)]
+            initial_keys = [item.key for item in edit.query(FooterItem)]
             assert initial_keys == expected_keys
 
             edit._apply_species(game_data.species["beedrill_mega"])
@@ -1057,11 +1065,11 @@ def test_edit_header_alignment_and_stable_footer_order():
             mega_select = edit.query_one("#edit-mega-level-select", Select)
             mega_select.focus()
             await pilot.pause()
-            assert [fk.key for fk in edit.query(FooterKey)] == expected_keys
+            assert [item.key for item in edit.query(FooterItem)] == expected_keys
 
             mega_select.expanded = True
             await pilot.pause()
-            assert [fk.key for fk in edit.query(FooterKey)] == expected_keys
+            assert [item.key for item in edit.query(FooterItem)] == expected_keys
 
             # Esc closes the open dropdown instead of leaving BattleEditScreen
             await pilot.press("escape")

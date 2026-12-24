@@ -1022,6 +1022,12 @@ def test_shadow_eligibility_and_mega_validation() -> None:
     assert bee_mon.mega_level == 4
     assert len(bee_mon.charged_moves) == 3
 
+    # Lv. 4 Super Mega unlocks Level 52 in Master League (cp_cap=None); Lv. 3 stays at 50.
+    ml_bee_lv4 = Pokemon(mega_bee, cp_cap=None, mega_level=4)
+    ml_bee_lv3 = Pokemon(mega_bee, cp_cap=None, mega_level=3)
+    assert ml_bee_lv4.level == 52.0
+    assert ml_bee_lv3.level == 50.0
+
     # Non-Mega cannot set mega_level or learn a mega '+' move.
     with pytest.raises(ValueError, match="not a Mega"):
         Pokemon(swampert, mega_level=1)

@@ -111,7 +111,7 @@ class Pokemon:
                 raise ValueError(f"{species.name} cannot learn mega charged move {m.name}")
 
         if max_level is None:
-            resolved_max_level = 52.0 if resolved_mega_level == 4 and cp_cap is not None else 50.0
+            resolved_max_level = 52.0 if resolved_mega_level == 4 else 50.0
         else:
             resolved_max_level = max_level
 

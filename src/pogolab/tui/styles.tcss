@@ -597,3 +597,43 @@ Screen {
 #edit-suggestions.-visible {
     display: block;
 }
+
+/* Stable Footer */
+StableFooter {
+    dock: bottom;
+    height: 1;
+    color: $footer-foreground;
+    background: $footer-background;
+    scrollbar-size: 0 0;
+}
+
+FooterItem {
+    width: auto;
+    height: 1;
+    background: $footer-item-background;
+}
+
+FooterItem:hover {
+    background: $block-hover-background;
+}
+
+FooterItem.-disabled {
+    text-style: dim;
+}
+
+FooterItem .footer-item-key {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+    color: $footer-key-foreground;
+    background: $footer-key-background;
+    text-style: bold;
+}
+
+FooterItem .footer-item-desc {
+    width: auto;
+    height: 1;
+    padding: 0 1 0 0;
+    color: $footer-description-foreground;
+    background: $footer-description-background;
+}
