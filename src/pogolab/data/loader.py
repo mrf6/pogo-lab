@@ -85,6 +85,7 @@ def load_charged_moves(path: Path | None = None) -> dict[str, ChargedMove]:
             energy_cost=int(entry["energy_cost"]),
             buff=buff,
             damage_method=DamageMethod(entry.get("damage_method", "standard")),
+            is_mega_move=bool(entry.get("is_mega_move", False)),
         )
     return moves
 
@@ -144,6 +145,15 @@ def load_species(
             else (0, 0)
         )
 
+        raw_mega_cm = entry.get("mega_charged_move")
+        mega_charged_move: ChargedMove | None = None
+        if raw_mega_cm is not None:
+            if raw_mega_cm not in charged_moves:
+                raise KeyError(
+                    f"Unknown mega charged move {raw_mega_cm!r} for species {species_id!r}"
+                )
+            mega_charged_move = charged_moves[raw_mega_cm]
+
         species_map[species_id] = Species(
             id=species_id,
             name=str(entry["name"]),
@@ -158,6 +168,9 @@ def load_species(
             form_change=form_change,
             on_enter_stat_stages=on_enter_stat_stages,
             battle_only_form=bool(entry.get("battle_only_form", False)),
+            shadow_eligible=bool(entry.get("shadow_eligible", False)),
+            max_mega_level=int(entry.get("max_mega_level", 0)),
+            mega_charged_move=mega_charged_move,
         )
 
     for species_id, sp in species_map.items():

@@ -14,11 +14,12 @@ from textual.containers import Center, Horizontal, Vertical
 from textual.reactive import reactive
 from textual.screen import Screen
 from textual.suggester import Suggester
-from textual.widgets import Button, Footer, Input, OptionList, Select, Static
+from textual.widgets import Button, Input, OptionList, Select, Static
 from textual.widgets.option_list import Option
 from textual_image.widget import Image as TerminalImage
 
 from pogolab.battle import BOT_SPECS
+from pogolab.battle.bridge import MEGA_DAMAGE_MULTIPLIERS
 from pogolab.data import ChargedMove, FastMove, GameData, Species
 from pogolab.pokemon import Pokemon
 from pogolab.tui.battle_replay import (
@@ -29,6 +30,7 @@ from pogolab.tui.battle_replay import (
     validate_battle_setup,
     validate_slot_config,
 )
+from pogolab.tui.footer import StableFooter
 from pogolab.tui.helpers import search_moves, search_species
 from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
 
@@ -147,14 +149,43 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             return list(sp.charged_moves)
         return [mv for mv in sp.charged_moves if mv.id != exclude_id]
 
+    def _normal_cm_ids(self, slot: PokemonSlotConfig, species: Species | None) -> tuple[str, str]:
+        """Return the ``(cm0_id, cm1_id)`` normal charged move slots, excluding mega '+' move."""
+        mega_id = (
+            species.mega_charged_move.id
+            if species is not None and species.mega_charged_move is not None
+            else None
+        )
+        normal = [cid for cid in slot.charged_move_ids if cid != mega_id]
+        cm0 = normal[0] if len(normal) > 0 else ""
+        cm1 = normal[1] if len(normal) > 1 else ""
+        return cm0, cm1
+
+    def _compose_cm_tuple(
+        self,
+        cm0: str,
+        cm1: str,
+        *,
+        include_mega: bool,
+        species: Species | None,
+    ) -> tuple[str, ...]:
+        result: list[str] = []
+        if cm0:
+            result.append(cm0)
+        elif cm1:
+            result.append("")
+        if cm1:
+            result.append(cm1)
+        if include_mega and species is not None and species.mega_charged_move is not None:
+            result.append(species.mega_charged_move.id)
+        return tuple(result)
+
     def _legal_cm0_moves(self) -> Sequence[ChargedMove]:
-        slot = self.current_slot_config
-        other_id = slot.charged_move_ids[1] if len(slot.charged_move_ids) > 1 else ""
+        _, other_id = self._normal_cm_ids(self.current_slot_config, self.current_species)
         return self._legal_charged_moves(exclude_id=other_id)
 
     def _legal_cm1_moves(self) -> Sequence[ChargedMove]:
-        slot = self.current_slot_config
-        other_id = slot.charged_move_ids[0] if len(slot.charged_move_ids) > 0 else ""
+        other_id, _ = self._normal_cm_ids(self.current_slot_config, self.current_species)
         return self._legal_charged_moves(exclude_id=other_id)
 
     def _rank1_cp(self, species: Species) -> int:
@@ -235,9 +266,23 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                                 suggester=MoveSuggester(self._legal_cm1_moves),
                                 id="edit-cm1-input",
                             )
+                    with Horizontal(id="edit-modifiers-row"):
+                        yield Static("Shadow", id="edit-shadow-label")
+                        yield Static("[ ]", id="edit-shadow-box")
+                        yield Static("", id="edit-mega-move-label")
+                        yield Select(
+                            [
+                                (f"{mult:.1f}x (Lv. {lv})", lv)
+                                for lv, mult in enumerate(MEGA_DAMAGE_MULTIPLIERS, start=1)
+                            ],
+                            value=4,
+                            allow_blank=False,
+                            compact=True,
+                            id="edit-mega-level-select",
+                        )
 
         yield OptionList(id="edit-suggestions")
-        yield Footer()
+        yield StableFooter()
 
     def on_mount(self) -> None:
         self._refresh_all_cards()
@@ -260,6 +305,49 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
         with widget.prevent(Input.Changed):
             widget.value = text
             widget.cursor_position = len(text)
+
+    def _refresh_modifiers(self) -> None:
+        """Sync the conditional Shadow toggle and Super Mega level selector."""
+        slot = self.current_slot_config
+        species = self.current_species
+        shadow_label = self.query_one("#edit-shadow-label", Static)
+        shadow_box = self.query_one("#edit-shadow-box", Static)
+        mega_select = self.query_one("#edit-mega-level-select", Select)
+        mega_move_label = self.query_one("#edit-mega-move-label", Static)
+
+        if species is not None and species.shadow_eligible:
+            shadow_box.update("[✓]" if slot.is_shadow else "[ ]")
+            shadow_label.add_class("-visible")
+            shadow_box.add_class("-visible")
+        else:
+            shadow_box.update("[ ]")
+            shadow_label.remove_class("-visible")
+            shadow_box.remove_class("-visible")
+
+        show_mega_level = (
+            species is not None
+            and species.max_mega_level >= 4
+            and species.mega_charged_move is not None
+        )
+        if show_mega_level and species is not None and species.mega_charged_move is not None:
+            target_lv = (
+                slot.mega_level
+                if 1 <= slot.mega_level <= species.max_mega_level
+                else species.max_mega_level
+            )
+            with mega_select.prevent(Select.Changed):
+                mega_select.value = target_lv
+            mega_select.disabled = False
+            mega_select.add_class("-visible")
+            mega_move_label.update(
+                f"Charged Move 3: {escape(species.mega_charged_move.name)}  "
+                "[dim]Damage Multiplier:[/dim]"
+            )
+            mega_move_label.add_class("-visible")
+        else:
+            mega_select.remove_class("-visible")
+            mega_select.disabled = True
+            mega_move_label.remove_class("-visible")
 
     def _load_active_slot_into_inputs(self) -> None:
         player = self.selected_player
@@ -295,8 +383,7 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             fast_name = (
                 fast_by_id[slot.fast_move_id].name if slot.fast_move_id in fast_by_id else ""
             )
-            cm0_id = slot.charged_move_ids[0] if len(slot.charged_move_ids) > 0 else ""
-            cm1_id = slot.charged_move_ids[1] if len(slot.charged_move_ids) > 1 else ""
+            cm0_id, cm1_id = self._normal_cm_ids(slot, species)
             cm0_name = cm_by_id[cm0_id].name if cm0_id in cm_by_id else ""
             cm1_name = cm_by_id[cm1_id].name if cm1_id in cm_by_id else ""
 
@@ -316,10 +403,21 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                 cm1_input.disabled = False
                 cm1_input.placeholder = "Type charged move 2..."
 
+        self._refresh_modifiers()
+        self._refresh_sprite()
+
+    def _refresh_sprite(self) -> None:
+        slot = self.current_slot_config
+        species = self.current_species
         sprite_view = self.query_one("#edit-slot-sprite", TerminalImage)
         sprite_data = self._sprites.get(species.id) if species is not None else None
         if sprite_data is not None:
-            sprite_view.image = sprite_to_pil(sprite_data, scale=2, square_pad=True)
+            sprite_view.image = sprite_to_pil(
+                sprite_data,
+                shadow=slot.is_shadow,
+                scale=2,
+                square_pad=True,
+            )
             sprite_view.add_class("-visible")
         else:
             sprite_view.image = None
@@ -338,12 +436,18 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
         cp = self._rank1_cp(species)
         fast_by_id = {mv.id: mv.name for mv in species.fast_moves}
         cm_by_id = {mv.id: mv.name for mv in species.charged_moves}
+        if species.mega_charged_move is not None:
+            cm_by_id[species.mega_charged_move.id] = species.mega_charged_move.name
         fast_str = fast_by_id.get(slot.fast_move_id, "[red]No Fast Move[/]")
         cm_names = [cm_by_id[cid] for cid in slot.charged_move_ids if cid in cm_by_id]
         cm_str = " / ".join(escape(name) for name in cm_names) if cm_names else "[red]No Charged[/]"
 
+        badge = ""
+        if slot.is_shadow:
+            badge = " [bold #A855F7]Shadow[/]"
+
         return (
-            f"{marker}[dim]{label}:[/dim] [bold]{escape(species.name)}[/bold] "
+            f"{marker}[dim]{label}:[/dim] [bold]{escape(species.name)}[/bold]{badge} "
             f"[dim]({cp} CP)[/dim]\n"
             f"   [dim]{fast_str} • {cm_str}[/dim]"
         )
@@ -430,6 +534,8 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             species_id=species.id,
             fast_move_id=fast_id,
             charged_move_ids=charged_ids,
+            is_shadow=False,
+            mega_level=species.max_mega_level,
         )
         self._hide_suggestions()
         self._load_active_slot_into_inputs()
@@ -442,6 +548,8 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             species_id=current.species_id,
             fast_move_id=move.id,
             charged_move_ids=current.charged_move_ids,
+            is_shadow=current.is_shadow,
+            mega_level=current.mega_level,
         )
         self._set_input_value("edit-fast-input", move.name)
         self._hide_suggestions()
@@ -450,18 +558,24 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
 
     def _apply_charged_move(self, cm_slot: int, move: ChargedMove | None) -> None:
         current = self.current_slot_config
-        cm_list = list(current.charged_move_ids)
-        while len(cm_list) < 2:
-            cm_list.append("")
-        cm_list[cm_slot] = move.id if move is not None else ""
-        cleaned = tuple(cid for cid in cm_list if cid)
-        # Keep slot-position semantics when CM1 is set while CM0 is empty
-        if cm_slot == 0 and move is None and cm_list[1]:
-            cleaned = ("", cm_list[1])
+        species = self.current_species
+        cm0, cm1 = self._normal_cm_ids(current, species)
+        if cm_slot == 0:
+            cm0 = move.id if move is not None else ""
+        else:
+            cm1 = move.id if move is not None else ""
+        cleaned = self._compose_cm_tuple(
+            cm0,
+            cm1,
+            include_mega=species is not None and species.mega_charged_move is not None,
+            species=species,
+        )
         self._teams[self.selected_player][self.selected_slot] = PokemonSlotConfig(
             species_id=current.species_id,
             fast_move_id=current.fast_move_id,
             charged_move_ids=cleaned,
+            is_shadow=current.is_shadow,
+            mega_level=current.mega_level,
         )
         input_id = f"edit-cm{cm_slot}-input"
         self._set_input_value(input_id, move.name if move is not None else "")
@@ -488,13 +602,44 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                 self._apply_charged_move(1, mv)
 
     @on(Select.Changed)
-    def _on_bot_changed(self, event: Select.Changed) -> None:
+    def _on_select_changed(self, event: Select.Changed) -> None:
         if event.select.id == "edit-bot-0" and isinstance(event.value, str):
             self._bot_keys[0] = event.value
         elif event.select.id == "edit-bot-1" and isinstance(event.value, str):
             self._bot_keys[1] = event.value
+        elif event.select.id == "edit-mega-level-select" and isinstance(event.value, int):
+            species = self.current_species
+            if species is None or not species.is_mega:
+                return
+            current = self.current_slot_config
+            self._teams[self.selected_player][self.selected_slot] = PokemonSlotConfig(
+                species_id=current.species_id,
+                fast_move_id=current.fast_move_id,
+                charged_move_ids=current.charged_move_ids,
+                is_shadow=current.is_shadow,
+                mega_level=event.value,
+            )
+            self._refresh_modifiers()
+            self._refresh_card(self.selected_player, self.selected_slot)
         else:
             return
+        self._refresh_validation(show_errors=False)
+
+    def _toggle_shadow(self) -> None:
+        species = self.current_species
+        if species is None or not species.shadow_eligible:
+            return
+        current = self.current_slot_config
+        self._teams[self.selected_player][self.selected_slot] = PokemonSlotConfig(
+            species_id=current.species_id,
+            fast_move_id=current.fast_move_id,
+            charged_move_ids=current.charged_move_ids,
+            is_shadow=not current.is_shadow,
+            mega_level=current.mega_level,
+        )
+        self._refresh_modifiers()
+        self._refresh_sprite()
+        self._refresh_card(self.selected_player, self.selected_slot)
         self._refresh_validation(show_errors=False)
 
     @on(Input.Changed, "#edit-species-input")
@@ -531,6 +676,8 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
                     species_id=current.species_id,
                     fast_move_id="",
                     charged_move_ids=current.charged_move_ids,
+                    is_shadow=current.is_shadow,
+                    mega_level=current.mega_level,
                 )
                 self._refresh_card(self.selected_player, self.selected_slot)
                 self._refresh_validation(show_errors=False)
@@ -556,18 +703,26 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             self._apply_charged_move(cm_slot, matches[0])
         else:
             current = self.current_slot_config
-            cm_list = list(current.charged_move_ids)
-            while len(cm_list) < 2:
-                cm_list.append("")
-            if cm_list[cm_slot]:
-                cm_list[cm_slot] = ""
-                cleaned = tuple(cid for cid in cm_list if cid)
-                if cm_slot == 0 and cm_list[1]:
-                    cleaned = ("", cm_list[1])
+            species = self.current_species
+            cm0, cm1 = self._normal_cm_ids(current, species)
+            had_value = cm0 if cm_slot == 0 else cm1
+            if had_value:
+                if cm_slot == 0:
+                    cm0 = ""
+                else:
+                    cm1 = ""
+                cleaned = self._compose_cm_tuple(
+                    cm0,
+                    cm1,
+                    include_mega=species is not None and species.mega_charged_move is not None,
+                    species=species,
+                )
                 self._teams[self.selected_player][self.selected_slot] = PokemonSlotConfig(
                     species_id=current.species_id,
                     fast_move_id=current.fast_move_id,
                     charged_move_ids=cleaned,
+                    is_shadow=current.is_shadow,
+                    mega_level=current.mega_level,
                 )
                 self._refresh_card(self.selected_player, self.selected_slot)
                 self._refresh_validation(show_errors=False)
@@ -597,6 +752,10 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
     def on_click(self, event: events.Click) -> None:
         widget = event.widget
         if widget is None or widget.id is None:
+            return
+        if widget.id == "edit-shadow-box":
+            self._toggle_shadow()
+            event.stop()
             return
         if widget.id.startswith("slot-card-"):
             parts = widget.id.split("-")
@@ -658,7 +817,12 @@ class BattleEditScreen(Screen[BattleSetupConfig | None]):
             self.app.switch_screen(BattleScreen(self.game_data, config=config))
 
     def action_cancel_or_dismiss(self) -> None:
-        """Dismiss open suggestions, or leave the edit screen."""
+        """Dismiss open dropdowns or suggestions, or leave the edit screen."""
+        for select in self.query(Select):
+            if select.expanded:
+                select.expanded = False
+                select.focus()
+                return
         suggestions = self.query_one("#edit-suggestions", OptionList)
         if suggestions.has_class("-visible"):
             active_id = self._active_ac_input_id

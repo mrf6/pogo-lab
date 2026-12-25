@@ -67,11 +67,11 @@ def _make_mon(
     fm.turns = fast_turns
     mon.fast_move = fm
 
-    cm_list = [ChargedMoveData(), ChargedMoveData()]
+    cm_list = [ChargedMoveData(), ChargedMoveData(), ChargedMoveData()]
     if charged:
-        for i, cm in enumerate(charged[:2]):
+        for i, cm in enumerate(charged[:3]):
             cm_list[i] = cm
-        mon.num_charged_moves = len(charged[:2])
+        mon.num_charged_moves = len(charged[:3])
     else:
         mon.num_charged_moves = 0
     mon.charged_moves = cm_list
@@ -954,3 +954,133 @@ def test_minior_starts_in_meteor_and_transforms_to_core_below_half_hp() -> None:
             transformed = True
             break
     assert transformed
+
+
+# ---------------------------------------------------------------------------
+# Shadow Eligibility & Mega Pokémon (3rd Charged Move + Mega Level Scaling)
+# ---------------------------------------------------------------------------
+
+
+def test_shadow_eligibility_and_mega_validation() -> None:
+    game_data = load_game_data()
+
+    # Shadow-eligible base species works; non-eligible & Megas are rejected.
+    swampert = game_data.species["swampert"]
+    assert swampert.shadow_eligible is True
+    shadow_swampert = Pokemon(
+        swampert,
+        fast_move=game_data.fast_moves["mud_shot"],
+        charged_moves=(game_data.charged_moves["hydro_cannon"],),
+        is_shadow=True,
+    )
+    assert shadow_swampert.is_shadow is True
+
+    morpeko = game_data.species["morpeko_full_belly"]
+    assert morpeko.shadow_eligible is False
+    with pytest.raises(ValueError, match="not eligible to be Shadow"):
+        Pokemon(morpeko, is_shadow=True)
+
+    # Standard Mega (max_mega_level == 3, no 3rd charged move, cannot be Shadow).
+    mega_venu = game_data.species["venusaur_mega"]
+    assert mega_venu.is_mega is True
+    assert mega_venu.max_mega_level == 3
+    assert mega_venu.mega_charged_move is None
+    assert mega_venu.shadow_eligible is False
+
+    venu_mon = Pokemon(
+        mega_venu,
+        fast_move=game_data.fast_moves["vine_whip"],
+        charged_moves=(
+            game_data.charged_moves["frenzy_plant"],
+            game_data.charged_moves["sludge_bomb"],
+        ),
+    )
+    assert venu_mon.mega_level == 3
+
+    with pytest.raises(ValueError, match="mega_level"):
+        Pokemon(mega_venu, mega_level=4)
+    with pytest.raises(ValueError, match="not eligible to be Shadow"):
+        Pokemon(mega_venu, is_shadow=True)
+
+    # Super Mega (max_mega_level == 4, has mega_charged_move, allows 3 charged moves).
+    mega_bee = game_data.species["beedrill_mega"]
+    assert mega_bee.is_mega is True
+    assert mega_bee.max_mega_level == 4
+    assert mega_bee.mega_charged_move is not None
+    assert mega_bee.mega_charged_move.id == "fell_stinger_plus"
+    assert mega_bee.mega_charged_move.is_mega_move is True
+
+    bee_mon = Pokemon(
+        mega_bee,
+        fast_move=game_data.fast_moves["poison_jab"],
+        charged_moves=(
+            game_data.charged_moves["drill_run"],
+            game_data.charged_moves["x_scissor"],
+            mega_bee.mega_charged_move,
+        ),
+    )
+    assert bee_mon.mega_level == 4
+    assert len(bee_mon.charged_moves) == 3
+
+    # Lv. 4 Super Mega unlocks Level 52 in Master League (cp_cap=None); Lv. 3 stays at 50.
+    ml_bee_lv4 = Pokemon(mega_bee, cp_cap=None, mega_level=4)
+    ml_bee_lv3 = Pokemon(mega_bee, cp_cap=None, mega_level=3)
+    assert ml_bee_lv4.level == 52.0
+    assert ml_bee_lv3.level == 50.0
+
+    # Non-Mega cannot set mega_level or learn a mega '+' move.
+    with pytest.raises(ValueError, match="not a Mega"):
+        Pokemon(swampert, mega_level=1)
+    with pytest.raises(ValueError, match="cannot learn mega charged move"):
+        Pokemon(swampert, charged_moves=(mega_bee.mega_charged_move,))
+
+
+def test_mega_third_charged_move_and_damage_scaling_in_battle() -> None:
+    game_data = load_game_data()
+    mega_bee = game_data.species["beedrill_mega"]
+    assert mega_bee.mega_charged_move is not None
+    opp_sp = game_data.species["azumarill"]
+
+    def run_mega_cm2(mega_level: int) -> int:
+        bee = Pokemon(
+            mega_bee,
+            cp_cap=1500,
+            rank=1,
+            fast_move=game_data.fast_moves["poison_jab"],
+            charged_moves=(
+                game_data.charged_moves["drill_run"],
+                game_data.charged_moves["x_scissor"],
+                mega_bee.mega_charged_move,
+            ),
+            mega_level=mega_level,
+        )
+        opp = Pokemon(
+            opp_sp,
+            cp_cap=1500,
+            rank=1,
+            fast_move=game_data.fast_moves["bubble"],
+            charged_moves=(game_data.charged_moves["ice_beam"],),
+        )
+        cfg = BattleConfig()
+        cfg.initial_shields = 0
+        engine = create_engine(game_data, cfg)
+        engine.reset(
+            to_team_data([bee], game_data=game_data),
+            to_team_data([opp], game_data=game_data),
+            seed=42,
+        )
+
+        # Farm 35+ energy for Fell Stinger+ (Poison Jab = 7e / 2 turns -> 5 fast moves = 35e)
+        for _ in range(10):
+            a0 = Action.FAST_MOVE if Action.FAST_MOVE in engine.legal_actions(0) else Action.WAIT
+            engine.step(a0, Action.WAIT)
+
+        assert Action.CHARGED_MOVE_2 in engine.legal_actions(0)
+        hp_before = engine.state().teams[1].active.hp
+        engine.step(Action.CHARGED_MOVE_2, Action.WAIT)
+        assert engine.state().teams[0].active.revealed_charged[2] is True
+        return hp_before - engine.state().teams[1].active.hp
+
+    dmg_lvl1 = run_mega_cm2(mega_level=1)
+    dmg_lvl4 = run_mega_cm2(mega_level=4)
+    assert dmg_lvl4 > dmg_lvl1

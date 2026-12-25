@@ -188,7 +188,7 @@ Screen {
 
 /* Battle Sim Screen */
 #battle-header {
-    height: 3;
+    height: 4;
     padding: 0 2;
     background: $surface;
     border-bottom: solid $primary-background;
@@ -374,7 +374,7 @@ Screen {
 
 /* Battle Edit / Setup Screen */
 #edit-header {
-    height: 3;
+    height: 4;
     padding: 0 2;
     background: $surface;
     border-bottom: solid $primary-background;
@@ -383,14 +383,15 @@ Screen {
 
 #edit-title {
     width: auto;
-    height: auto;
+    height: 100%;
+    content-align: left middle;
     margin-right: 2;
 }
 
 #edit-validation {
     width: 1fr;
-    height: auto;
-    text-align: right;
+    height: 100%;
+    content-align: right middle;
     margin-right: 2;
 }
 
@@ -462,9 +463,9 @@ Screen {
 #edit-slot-panel {
     width: 100%;
     height: 1fr;
-    min-height: 11;
-    margin: 1 2 0 2;
-    padding: 1 2;
+    min-height: 14;
+    margin: 0 2 0 2;
+    padding: 0 2;
     background: $surface;
     border: round $primary-background;
 }
@@ -515,6 +516,74 @@ Screen {
     margin-right: 2;
 }
 
+#edit-modifiers-row {
+    width: 100%;
+    height: 1;
+    margin-top: 0;
+    align-vertical: middle;
+}
+
+#edit-shadow-label {
+    display: none;
+    width: auto;
+    margin-right: 1;
+}
+
+#edit-shadow-label.-visible {
+    display: block;
+}
+
+#edit-shadow-box {
+    display: none;
+    width: auto;
+    margin-right: 2;
+}
+
+#edit-shadow-box.-visible {
+    display: block;
+}
+
+#edit-mega-level-select {
+    display: none;
+    width: 19;
+    margin-right: 2;
+}
+
+#edit-mega-level-select.-visible {
+    display: block;
+}
+
+.edit-bot-select > SelectCurrent,
+#edit-mega-level-select > SelectCurrent {
+    background: $panel;
+    padding: 0 1;
+}
+
+.edit-bot-select > SelectOverlay,
+#edit-mega-level-select > SelectOverlay {
+    border: round $primary;
+    max-height: 6;
+    padding: 0;
+}
+
+#edit-mega-move-label {
+    display: none;
+    width: auto;
+    margin-right: 1;
+}
+
+#edit-mega-move-label.-visible {
+    display: block;
+}
+
+.charged-move-box.-mega-cm {
+    display: none;
+}
+
+.charged-move-box.-mega-cm.-visible {
+    display: block;
+}
+
 #edit-suggestions {
     display: none;
     position: absolute;
@@ -527,4 +596,44 @@ Screen {
 
 #edit-suggestions.-visible {
     display: block;
+}
+
+/* Stable Footer */
+StableFooter {
+    dock: bottom;
+    height: 1;
+    color: $footer-foreground;
+    background: $footer-background;
+    scrollbar-size: 0 0;
+}
+
+FooterItem {
+    width: auto;
+    height: 1;
+    background: $footer-item-background;
+}
+
+FooterItem:hover {
+    background: $block-hover-background;
+}
+
+FooterItem.-disabled {
+    text-style: dim;
+}
+
+FooterItem .footer-item-key {
+    width: auto;
+    height: 1;
+    padding: 0 1;
+    color: $footer-key-foreground;
+    background: $footer-key-background;
+    text-style: bold;
+}
+
+FooterItem .footer-item-desc {
+    width: auto;
+    height: 1;
+    padding: 0 1 0 0;
+    color: $footer-description-foreground;
+    background: $footer-description-background;
 }

@@ -15,7 +15,7 @@ from textual.reactive import reactive
 from textual.screen import Screen
 from textual.timer import Timer
 from textual.widget import Widget
-from textual.widgets import Footer, Static
+from textual.widgets import Static
 from textual_image.widget import Image as TerminalImage
 
 from pogolab.battle import DEFAULT_BOT_KEY, Phase, Winner, get_form_moves
@@ -39,6 +39,7 @@ from pogolab.tui.battle_replay import (
     render_hp_bar,
     setup_config_from_replay,
 )
+from pogolab.tui.footer import StableFooter
 from pogolab.tui.helpers import TYPE_COLORS
 from pogolab.tui.sprites import SpriteData, load_sprites, sprite_to_pil
 
@@ -208,8 +209,8 @@ class BattleScreen(Screen[None]):
         super().__init__()
         self.game_data = game_data
         self._sprites: dict[str, SpriteData] = load_sprites()
-        self._pil_cache: dict[tuple[str, bool, bool, int], PILImage.Image] = {}
-        self._widget_sprite_keys: dict[str, tuple[str, bool, bool, int] | None] = {}
+        self._pil_cache: dict[tuple[str, bool, bool, bool, int], PILImage.Image] = {}
+        self._widget_sprite_keys: dict[str, tuple[str, bool, bool, bool, int] | None] = {}
         self._playback_timer: Timer | None = None
         self._rng = random.Random(seed)
         if replay is not None:
@@ -260,9 +261,10 @@ class BattleScreen(Screen[None]):
         *,
         flip_x: bool,
         fainted: bool,
+        shadow: bool,
         scale: int,
     ) -> PILImage.Image | None:
-        key = (species_id, flip_x, fainted, scale)
+        key = (species_id, flip_x, fainted, shadow, scale)
         cached = self._pil_cache.get(key)
         if cached is not None:
             return cached
@@ -273,6 +275,7 @@ class BattleScreen(Screen[None]):
             sprite,
             flip_x=flip_x,
             fainted=fainted,
+            shadow=shadow,
             scale=scale,
             square_pad=True,
         )
@@ -286,9 +289,10 @@ class BattleScreen(Screen[None]):
         *,
         flip_x: bool,
         fainted: bool,
+        shadow: bool,
         scale: int,
     ) -> None:
-        key = (species_id, flip_x, fainted, scale) if species_id is not None else None
+        key = (species_id, flip_x, fainted, shadow, scale) if species_id is not None else None
         if self._widget_sprite_keys.get(widget_id) == key:
             return
         self._widget_sprite_keys[widget_id] = key
@@ -300,6 +304,7 @@ class BattleScreen(Screen[None]):
             species_id,
             flip_x=flip_x,
             fainted=fainted,
+            shadow=shadow,
             scale=scale,
         )
 
@@ -308,6 +313,7 @@ class BattleScreen(Screen[None]):
             yield FastMoveMeter(id=f"p{player}-fast-move", classes="move-box fast-move-box")
             yield Static(id=f"p{player}-cm-0", classes="move-box charged-move-box")
             yield Static(id=f"p{player}-cm-1", classes="move-box charged-move-box")
+            yield Static(id=f"p{player}-cm-2", classes="move-box charged-move-box -mega-cm")
 
     def _compose_pokemon_side(self, player: int) -> ComposeResult:
         with Vertical(id=f"p{player}-side", classes="pokemon-side"):
@@ -356,7 +362,7 @@ class BattleScreen(Screen[None]):
             with VerticalScroll(id="battle-log-scroll"):
                 yield Static("", id="battle-log-content")
 
-        yield Footer()
+        yield StableFooter()
 
     def on_mount(self) -> None:
         self._render_snapshot()
@@ -515,9 +521,12 @@ class BattleScreen(Screen[None]):
 
         # Active Pokémon header, HP, shields, stat stages
         p_tag = "[bold #38BDF8]P1[/]" if player == 0 else "[bold #F472B6]P2[/]"
+        mod_badge = ""
+        if active_mon.is_shadow:
+            mod_badge = " [bold #A855F7]Shadow[/]"
         header = self.query_one(f"#p{player}-active-header", Static)
         header.update(
-            f"{p_tag}  [bold]{escape(active_species.name)}[/bold]  "
+            f"{p_tag}  [bold]{escape(active_species.name)}[/bold]{mod_badge}  "
             f"[dim]{active_mon.cp} CP[/dim]  {format_type_badges(active_species.types)}"
         )
 
@@ -535,6 +544,7 @@ class BattleScreen(Screen[None]):
             active_species_id,
             flip_x=flip_x,
             fainted=not active_state.is_alive,
+            shadow=active_mon.is_shadow,
             scale=3,
         )
 
@@ -543,8 +553,10 @@ class BattleScreen(Screen[None]):
         fast_box.set_state(active_fast_move, snap.fast_move_progress[player])
 
         # Charged move boxes (modulo energy meter)
-        for cm_idx in (0, 1):
+        for cm_idx in (0, 1, 2):
             cm_box = self.query_one(f"#p{player}-cm-{cm_idx}", Static)
+            if cm_idx == 2:
+                cm_box.set_class(cm_idx < len(active_charged_moves), "-visible")
             cm_fired = snap.charged_move_used[player] == cm_idx
             cm_box.set_class(cm_fired, "-active-move")
             if cm_idx < len(active_charged_moves):
@@ -581,6 +593,7 @@ class BattleScreen(Screen[None]):
                     benched_species_id,
                     flip_x=flip_x,
                     fainted=not benched_state.is_alive,
+                    shadow=team_meta[mon_idx].is_shadow,
                     scale=2,
                 )
                 hp_label.update(render_compact_hp_bar(benched_state.hp, benched_state.max_hp))
@@ -590,6 +603,7 @@ class BattleScreen(Screen[None]):
                     None,
                     flip_x=flip_x,
                     fainted=False,
+                    shadow=False,
                     scale=2,
                 )
                 hp_label.update("")

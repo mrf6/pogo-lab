@@ -193,7 +193,7 @@ def test_tui_inline_preview_tab_autocomplete_and_lookup():
                 str(suggestions.get_option_at_index(i).prompt)
                 for i in range(suggestions.option_count)
             ]
-            assert option_labels == ["Dragonite"]
+            assert option_labels == ["Dragonite", "Dragonite (Mega)"]
 
             # Dropdown overlays existing UI without resizing or shifting elements
             assert lookup_input.region == lookup_region_before
@@ -245,7 +245,8 @@ def test_sprites_load_and_render():
 
     azumarill = sprites["azumarill"]
     pil_img = sprite_to_pil(azumarill, scale=2)
-    expected_side = max(azumarill.width, azumarill.height) * 2
+    base_side = max(azumarill.width, azumarill.height)
+    expected_side = (base_side + 2 * max(4, round(base_side * 0.09))) * 2
     assert pil_img.mode == "RGBA"
     assert pil_img.size == (expected_side, expected_side)
 
@@ -874,3 +875,206 @@ def test_battle_only_forms_excluded_from_search_and_slot_validation():
     )
     assert err is not None
     assert "battle-only form" in err
+
+
+def test_tui_shadow_mega_level_and_third_charged_move():
+    game_data = load_game_data()
+
+    async def run() -> None:
+        app = PogoLabApp(game_data=game_data)
+        async with app.run_test(size=(140, 42)) as pilot:
+            await pilot.pause()
+            await pilot.press("2")
+            await pilot.pause()
+
+            edit = app.screen
+            assert isinstance(edit, BattleEditScreen)
+
+            # Randomize all 6 slots first so teams are valid
+            await pilot.press("ctrl+r")
+            await pilot.pause()
+
+            shadow_label = edit.query_one("#edit-shadow-label", Static)
+            shadow_box = edit.query_one("#edit-shadow-box", Static)
+            mega_select = edit.query_one("#edit-mega-level-select", Select)
+            mega_move_label = edit.query_one("#edit-mega-move-label", Static)
+            species_input = edit.query_one("#edit-species-input", Input)
+
+            # 1. Select Shadow-eligible Swampert on P1 Slot 2
+            edit.select_slot(0, 1)
+            await pilot.pause()
+            species_input.value = "Swampert"
+            await pilot.pause()
+            assert edit.current_slot_config.species_id == "swampert"
+            assert shadow_label.has_class("-visible")
+            assert shadow_box.has_class("-visible")
+            assert str(shadow_box.render()) == "[ ]"
+            assert not mega_select.has_class("-visible")
+            assert not mega_move_label.has_class("-visible")
+
+            edit_sprite = edit.query_one("#edit-slot-sprite", TerminalImage)
+            normal_size = edit_sprite.image.size if edit_sprite.image is not None else None
+            normal_bytes = edit_sprite.image.tobytes() if edit_sprite.image is not None else None
+            await pilot.click("#edit-shadow-box")
+            await pilot.pause()
+            assert edit.current_slot_config.is_shadow is True
+            assert str(shadow_box.render()) == "[✓]"
+            assert edit_sprite.image is not None
+            assert edit_sprite.image.size == normal_size
+            assert edit_sprite.image.tobytes() != normal_bytes
+
+            # 2. Standard Level-3 Mega (Venusaur) -> no Shadow, no Mega Level dropdown
+            edit.select_slot(0, 0)
+            await pilot.pause()
+            species_input.value = "Venusaur (Mega)"
+            await pilot.pause()
+            assert edit.current_slot_config.species_id == "venusaur_mega"
+            assert not shadow_box.has_class("-visible")
+            assert not mega_select.has_class("-visible")
+            assert not mega_move_label.has_class("-visible")
+
+            # 3. Super Mega Beedrill (Mega) on P1 Lead -> Mega Level selector + fixed 3rd move
+            species_input.value = "Beedrill (Mega)"
+            await pilot.pause()
+            assert edit.current_slot_config.species_id == "beedrill_mega"
+            assert edit.current_slot_config.mega_level == 4
+            assert "fell_stinger_plus" in edit.current_slot_config.charged_move_ids
+            assert len(edit.current_slot_config.charged_move_ids) == 3
+            assert not shadow_box.has_class("-visible")
+            assert mega_select.has_class("-visible")
+            assert mega_select.value == 4
+            assert mega_move_label.has_class("-visible")
+            assert "Charged Move 3: Fell Stinger+  Damage Multiplier:" in str(
+                mega_move_label.render()
+            )
+            lead_card = str(edit.query_one("#slot-card-0-0", Static).render())
+            assert "/ Fell Stinger+" in lead_card
+            assert "Lv." not in lead_card
+
+            # Change Mega Level to 2 and back to 4
+            mega_select.value = 2
+            await pilot.pause()
+            assert edit.current_slot_config.mega_level == 2
+            assert "fell_stinger_plus" in edit.current_slot_config.charged_move_ids
+
+            mega_select.value = 4
+            await pilot.pause()
+            assert edit.current_slot_config.mega_level == 4
+
+            # 3. Start Battle -> BattleScreen renders 3rd charged move box for Beedrill (Mega)
+            await pilot.press("ctrl+enter")
+            await pilot.pause()
+            battle = app.screen
+            assert isinstance(battle, BattleScreen)
+            assert battle.replay.teams[0][0].mega_level == 4
+            assert len(battle.replay.teams[0][0].charged_moves) == 3
+            assert battle.replay.teams[0][1].is_shadow is True
+            cm2_box = battle.query_one("#p0-cm-2", Static)
+            assert cm2_box.has_class("-visible")
+            assert "Fell Stinger+" in str(cm2_box.render())
+
+    asyncio.run(run())
+
+    # Super Mega still requires at least 1 normal charged move (mega '+' move alone is invalid)
+    mega_only_plus = PokemonSlotConfig(
+        "beedrill_mega", "poison_jab", ("fell_stinger_plus",), mega_level=4
+    )
+    err = validate_slot_config(game_data, mega_only_plus)
+    assert err is not None
+    assert "at least 1 charged move" in err
+
+    # Team validation rejects 2 Megas on the same team
+    mega1 = PokemonSlotConfig("beedrill_mega", "poison_jab", ("drill_run",), mega_level=4)
+    mega2 = PokemonSlotConfig("venusaur_mega", "vine_whip", ("frenzy_plant",), mega_level=3)
+    normal = PokemonSlotConfig("azumarill", "bubble", ("ice_beam",))
+    err = validate_battle_setup(
+        game_data,
+        BattleSetupConfig(teams=((mega1, mega2, normal), (normal, normal, normal))),
+    )
+    assert err is not None
+    assert "at most 1 Mega" in err
+
+
+def test_shadow_sprite_renders_purple_haze_and_clears_when_fainted():
+    from pogolab.tui.sprites import load_sprites, sprite_to_pil
+
+    sprites = load_sprites()
+    swampert = sprites["swampert"]
+    normal = sprite_to_pil(swampert, shadow=False, scale=2, square_pad=True)
+    shadow = sprite_to_pil(swampert, shadow=True, scale=2, square_pad=True)
+    fainted_shadow = sprite_to_pil(swampert, shadow=True, fainted=True, scale=2, square_pad=True)
+
+    # Normal, Shadow, and Fainted share identical square dimensions (no size jump)
+    assert shadow.width == shadow.height
+    assert shadow.size == normal.size
+    assert shadow.tobytes() != normal.tobytes()
+    # Corners stay transparent while mid-aura ring has translucent purple (B > R > G)
+    assert shadow.getpixel((0, 0))[3] == 0
+    mid_ring_pixels = [
+        shadow.getpixel((x, y))
+        for x in range(shadow.width)
+        for y in range(shadow.height)
+        if 10 < shadow.getpixel((x, y))[3] < 240
+    ]
+    assert mid_ring_pixels
+    assert any(b > r > g for r, g, b, _ in mid_ring_pixels)
+    # Fainted shadow drops the aura so fainted state remains unmistakable
+    assert fainted_shadow.size == normal.size
+    assert (
+        fainted_shadow.tobytes()
+        == sprite_to_pil(swampert, shadow=False, fainted=True, scale=2, square_pad=True).tobytes()
+    )
+
+
+def test_edit_header_alignment_and_stable_footer_order():
+    from pogolab.tui.footer import FooterItem
+
+    game_data = load_game_data()
+
+    async def run() -> None:
+        app = PogoLabApp(game_data=game_data)
+        async with app.run_test(size=(140, 42)) as pilot:
+            await pilot.pause()
+            await pilot.press("2")
+            await pilot.pause()
+
+            edit = app.screen
+            assert isinstance(edit, BattleEditScreen)
+
+            # Header has 3 rows of content + 1 border-bottom row; button fits unclipped
+            # and title/validation/button all span the full 3-row content height centered on y == 1.
+            header = edit.query_one("#edit-header")
+            title = edit.query_one("#edit-title")
+            validation = edit.query_one("#edit-validation")
+            start_btn = edit.query_one("#start-battle-btn")
+            assert header.region.height == 4
+            assert header.content_region.height == 3
+            assert start_btn.region.bottom <= header.content_region.bottom
+            assert title.region.height == 3
+            assert validation.region.height == 3
+            assert start_btn.content_region.y == 1
+
+            # Footer key order stays identical whether Mega Level dropdown is closed or open
+            expected_keys = ["ctrl+r", "ctrl+enter", "escape", "ctrl+c"]
+            initial_keys = [item.key for item in edit.query(FooterItem)]
+            assert initial_keys == expected_keys
+
+            edit._apply_species(game_data.species["beedrill_mega"])
+            await pilot.pause()
+
+            mega_select = edit.query_one("#edit-mega-level-select", Select)
+            mega_select.focus()
+            await pilot.pause()
+            assert [item.key for item in edit.query(FooterItem)] == expected_keys
+
+            mega_select.expanded = True
+            await pilot.pause()
+            assert [item.key for item in edit.query(FooterItem)] == expected_keys
+
+            # Esc closes the open dropdown instead of leaving BattleEditScreen
+            await pilot.press("escape")
+            await pilot.pause()
+            assert app.screen is edit
+            assert mega_select.expanded is False
+
+    asyncio.run(run())

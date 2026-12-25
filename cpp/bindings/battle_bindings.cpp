@@ -48,6 +48,7 @@ NB_MODULE(_core, m) {
         .value("FAST_MOVE", Action::FastMove)
         .value("CHARGED_MOVE_0", Action::ChargedMove0)
         .value("CHARGED_MOVE_1", Action::ChargedMove1)
+        .value("CHARGED_MOVE_2", Action::ChargedMove2)
         .value("SWITCH_0", Action::Switch0)
         .value("SWITCH_1", Action::Switch1)
         .value("SWITCH_2", Action::Switch2)
@@ -105,7 +106,8 @@ NB_MODULE(_core, m) {
         .def_rw("power", &ChargedMoveData::power)
         .def_rw("energy_cost", &ChargedMoveData::energy_cost)
         .def_rw("buff", &ChargedMoveData::buff)
-        .def_rw("damage_method", &ChargedMoveData::damage_method);
+        .def_rw("damage_method", &ChargedMoveData::damage_method)
+        .def_rw("damage_multiplier", &ChargedMoveData::damage_multiplier);
 
     nb::class_<FormData>(m, "FormData")
         .def(nb::init<>())
@@ -225,5 +227,6 @@ NB_MODULE(_core, m) {
           nb::arg("defender_state"),
           nb::arg("move_power"),
           nb::arg("move_type"),
-          nb::arg("type_chart"));
+          nb::arg("type_chart"),
+          nb::arg("extra_multiplier") = 1.0f);
 }

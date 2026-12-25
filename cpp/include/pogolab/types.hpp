@@ -6,7 +6,7 @@ namespace pogolab::battle {
 
 inline constexpr int kNumTypes = 18;
 inline constexpr int kMaxTeamSize = 3;
-inline constexpr int kMaxChargedMoves = 2;
+inline constexpr int kMaxChargedMoves = 3;
 inline constexpr int kMaxForms = 3;
 inline constexpr int kMinStatStage = -4;
 inline constexpr int kMaxStatStage = 4;
@@ -56,6 +56,7 @@ enum class Action : std::uint8_t {
     Switch2 = 6,
     Shield = 7,
     NoShield = 8,
+    ChargedMove2 = 9,
 };
 
 enum class DamageMethod : std::uint8_t {

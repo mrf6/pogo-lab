@@ -19,7 +19,8 @@ int calculate_damage(const PokemonData& attacker_data,
                      const PokemonState& defender_state,
                      int move_power,
                      ElementType move_type,
-                     const TypeChartData& type_chart) noexcept {
+                     const TypeChartData& type_chart,
+                     float extra_multiplier) noexcept {
     const float atk_shadow = attacker_data.is_shadow ? kShadowAttackMultiplier : 1.0f;
     const float def_shadow = defender_data.is_shadow ? kShadowDefenseMultiplier : 1.0f;
 
@@ -37,7 +38,7 @@ int calculate_damage(const PokemonData& attacker_data,
         type_chart.effectiveness(move_type, defender_data.active_types(defender_state.form_idx));
 
     const float raw = 0.5f * static_cast<float>(move_power) * (eff_atk / eff_def) * stab *
-                      type_eff * kPvpBonusMultiplier;
+                      type_eff * extra_multiplier * kPvpBonusMultiplier;
     return static_cast<int>(std::floor(raw)) + 1;
 }
 
@@ -53,7 +54,7 @@ int calculate_charged_damage(const PokemonData& attacker_data,
         return static_cast<int>(std::floor(raw)) + 1;
     }
     return calculate_damage(attacker_data, attacker_state, defender_data, defender_state,
-                            move.power, move.type, type_chart);
+                            move.power, move.type, type_chart, move.damage_multiplier);
 }
 
 int resolve_cmp(const PokemonData& p0,

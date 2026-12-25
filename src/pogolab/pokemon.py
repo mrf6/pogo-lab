@@ -62,6 +62,7 @@ class Pokemon:
     fast_move: FastMove | None
     charged_moves: tuple[ChargedMove, ...]
     is_shadow: bool
+    mega_level: int
     cp_cap: int | None
 
     def __init__(
@@ -69,24 +70,55 @@ class Pokemon:
         species: Species,
         *,
         cp_cap: int | None = 1500,
-        max_level: float = 50.0,
+        max_level: float | None = None,
         rank: int | None = None,
         ivs: IVs | None = None,
         fast_move: FastMove | None = None,
         charged_moves: tuple[ChargedMove, ...] = (),
         is_shadow: bool = False,
+        mega_level: int | None = None,
     ) -> None:
         if species.battle_only_form:
             raise ValueError(
                 f"{species.name} is a battle-only form; configure its base form instead"
             )
-        if len(charged_moves) > 2:
-            raise ValueError(f"Pokemon can have at most 2 charged moves, got {len(charged_moves)}")
+        if is_shadow and not species.shadow_eligible:
+            raise ValueError(f"{species.name} is not eligible to be Shadow")
+
+        if species.is_mega:
+            resolved_mega_level = species.max_mega_level if mega_level is None else mega_level
+            if not 1 <= resolved_mega_level <= species.max_mega_level:
+                raise ValueError(
+                    f"{species.name} mega_level must be between 1 and {species.max_mega_level}, "
+                    f"got {resolved_mega_level}"
+                )
+        else:
+            resolved_mega_level = 0 if mega_level is None else mega_level
+            if resolved_mega_level != 0:
+                raise ValueError(f"{species.name} is not a Mega Pokémon; mega_level must be 0")
+
+        max_charged = 3 if species.mega_charged_move is not None else 2
+        if len(charged_moves) > max_charged:
+            raise ValueError(
+                f"{species.name} can have at most {max_charged} charged moves, "
+                f"got {len(charged_moves)}"
+            )
+        mega_moves = [m for m in charged_moves if m.is_mega_move]
+        if len(mega_moves) > 1:
+            raise ValueError(f"{species.name} can have at most 1 mega charged move")
+        for m in mega_moves:
+            if species.mega_charged_move is None or m.id != species.mega_charged_move.id:
+                raise ValueError(f"{species.name} cannot learn mega charged move {m.name}")
+
+        if max_level is None:
+            resolved_max_level = 52.0 if resolved_mega_level == 4 else 50.0
+        else:
+            resolved_max_level = max_level
 
         resolved_level, resolved_ivs = _resolve_spread(
             species,
             cp_cap=cp_cap,
-            max_level=max_level,
+            max_level=resolved_max_level,
             rank=rank,
             ivs=ivs,
         )
@@ -96,6 +128,7 @@ class Pokemon:
         object.__setattr__(self, "fast_move", fast_move)
         object.__setattr__(self, "charged_moves", charged_moves)
         object.__setattr__(self, "is_shadow", is_shadow)
+        object.__setattr__(self, "mega_level", resolved_mega_level)
         object.__setattr__(self, "cp_cap", cp_cap)
 
     @property

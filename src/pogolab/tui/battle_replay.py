@@ -119,11 +119,13 @@ class BattleSnapshot:
 
 @dataclass(frozen=True, slots=True)
 class PokemonSlotConfig:
-    """User-configurable Pokémon slot (species + moveset)."""
+    """User-configurable Pokémon slot (species + moveset + Shadow/Mega options)."""
 
     species_id: str = ""
     fast_move_id: str = ""
     charged_move_ids: tuple[str, ...] = ()
+    is_shadow: bool = False
+    mega_level: int = 0
 
     @property
     def is_empty(self) -> bool:
@@ -209,6 +211,8 @@ def _charged_move_index(action: Action) -> int | None:
         return 0
     if action == Action.CHARGED_MOVE_1:
         return 1
+    if action == Action.CHARGED_MOVE_2:
+        return 2
     return None
 
 
@@ -441,10 +445,12 @@ def random_moveset_for_species(
             generator.sample(species.charged_moves, num_charged),
             key=lambda mv: (mv.energy_cost, mv.name),
         )
-        charged_ids = tuple(mv.id for mv in chosen)
+        charged_list = [mv.id for mv in chosen]
     else:
-        charged_ids = ()
-    return fast_id, charged_ids
+        charged_list = []
+    if species.mega_charged_move is not None:
+        charged_list.append(species.mega_charged_move.id)
+    return fast_id, tuple(charged_list)
 
 
 def slot_from_pokemon(pokemon: Pokemon) -> PokemonSlotConfig:
@@ -453,6 +459,8 @@ def slot_from_pokemon(pokemon: Pokemon) -> PokemonSlotConfig:
         species_id=pokemon.species.id,
         fast_move_id=pokemon.fast_move.id if pokemon.fast_move is not None else "",
         charged_move_ids=tuple(mv.id for mv in pokemon.charged_moves),
+        is_shadow=pokemon.is_shadow,
+        mega_level=pokemon.mega_level,
     )
 
 
@@ -496,22 +504,40 @@ def validate_slot_config(game_data: GameData, slot: PokemonSlotConfig) -> str | 
         return f"Unknown Pokémon: {slot.species_id}"
     if species.battle_only_form:
         return f"{species.name} is a battle-only form and cannot be selected"
+    if slot.is_shadow and not species.shadow_eligible:
+        return f"{species.name} is not eligible to be Shadow"
+    if species.is_mega:
+        if not 1 <= slot.mega_level <= species.max_mega_level:
+            return f"{species.name} mega level must be 1-{species.max_mega_level}"
+    elif slot.mega_level != 0:
+        return f"{species.name} is not a Mega Pokémon"
 
     legal_fast = {mv.id for mv in species.fast_moves}
     if not slot.fast_move_id or slot.fast_move_id not in legal_fast:
         return f"{species.name} needs a valid fast move"
 
-    legal_charged = {mv.id for mv in species.charged_moves}
+    legal_normal = {mv.id for mv in species.charged_moves}
+    mega_cm_id = species.mega_charged_move.id if species.mega_charged_move is not None else None
+    legal_charged = legal_normal | ({mega_cm_id} if mega_cm_id is not None else set())
+    max_charged = 3 if mega_cm_id is not None else 2
+
     non_empty_cm = [cid for cid in slot.charged_move_ids if cid]
     if not non_empty_cm:
         return f"{species.name} needs at least 1 charged move"
-    if len(non_empty_cm) > 2:
-        return f"{species.name} can have at most 2 charged moves"
+    if len(non_empty_cm) > max_charged:
+        return f"{species.name} can have at most {max_charged} charged moves"
     if len(set(non_empty_cm)) != len(non_empty_cm):
         return f"{species.name} cannot have duplicate charged moves"
+    normal_count = 0
     for cid in non_empty_cm:
         if cid not in legal_charged:
             return f"Invalid charged move for {species.name}"
+        if cid != mega_cm_id:
+            normal_count += 1
+    if normal_count < 1:
+        return f"{species.name} needs at least 1 charged move"
+    if normal_count > 2:
+        return f"{species.name} can have at most 2 normal charged moves"
     return None
 
 
@@ -529,6 +555,8 @@ def build_pokemon_from_slot(
     species = game_data.species[slot.species_id]
     fast_by_id = {mv.id: mv for mv in species.fast_moves}
     charged_by_id = {mv.id: mv for mv in species.charged_moves}
+    if species.mega_charged_move is not None:
+        charged_by_id[species.mega_charged_move.id] = species.mega_charged_move
     fast_move = fast_by_id[slot.fast_move_id]
     charged_moves = tuple(charged_by_id[cid] for cid in slot.charged_move_ids if cid)
     return Pokemon(
@@ -536,6 +564,8 @@ def build_pokemon_from_slot(
         cp_cap=cp_cap,
         fast_move=fast_move,
         charged_moves=charged_moves,
+        is_shadow=slot.is_shadow,
+        mega_level=slot.mega_level if species.is_mega else None,
     )
 
 
@@ -550,11 +580,17 @@ def validate_battle_setup(game_data: GameData, config: BattleSetupConfig) -> str
         team = config.teams[player]
         if len(team) != 3:
             return f"{p_label} must have 3 Pokémon"
+        mega_count = 0
         for slot_idx, slot in enumerate(team):
             slot_label = "Lead" if slot_idx == 0 else f"Slot {slot_idx + 1}"
             err = validate_slot_config(game_data, slot)
             if err is not None:
                 return f"{p_label} {slot_label}: {err}"
+            sp = game_data.species[slot.species_id]
+            if sp.is_mega:
+                mega_count += 1
+        if mega_count > 1:
+            return f"{p_label} can have at most 1 Mega Pokémon"
     return None
 
 

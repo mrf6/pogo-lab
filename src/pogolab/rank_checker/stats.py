@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from pogolab.data.classes import BaseStats, IVs
 
-# Official Pokémon GO CP Multipliers for levels 1.0 through 51.0 (0.5 increments)
+# Official Pokémon GO CP Multipliers for levels 1.0 through 52.0 (0.5 increments)
 _CPM_VALUES: tuple[float, ...] = (
     0.0939999967813491,
     0.135137430784308,
@@ -110,13 +110,15 @@ _CPM_VALUES: tuple[float, ...] = (
     0.840300023555755,
     0.842803729034748,
     0.845300018787384,
+    0.847803702398935,
+    0.850300014019012,
 )
 
 LEVELS: tuple[float, ...] = tuple(1.0 + 0.5 * i for i in range(len(_CPM_VALUES)))
 CP_MULTIPLIERS: dict[float, float] = dict(zip(LEVELS, _CPM_VALUES, strict=True))
 
 MIN_LEVEL: float = 1.0
-MAX_LEVEL: float = 51.0
+MAX_LEVEL: float = 52.0
 
 
 def validate_level(level: float, *, max_level: float = MAX_LEVEL) -> None:

@@ -67,12 +67,17 @@ class GreedyBot:
         )
 
         best_cm: Action | None = None
-        best_power = -1
-        for cm_idx, action in ((0, Action.CHARGED_MOVE_0), (1, Action.CHARGED_MOVE_1)):
+        best_power = -1.0
+        for cm_idx, action in (
+            (0, Action.CHARGED_MOVE_0),
+            (1, Action.CHARGED_MOVE_1),
+            (2, Action.CHARGED_MOVE_2),
+        ):
             if action in actions:
-                power = charged_moves[cm_idx].power
-                if power > best_power:
-                    best_power = power
+                cm = charged_moves[cm_idx]
+                eff_power = cm.power * cm.damage_multiplier
+                if eff_power > best_power:
+                    best_power = eff_power
                     best_cm = action
         if best_cm is not None:
             return best_cm

@@ -20,8 +20,36 @@
       "energy_ball",
       "outrage",
       "weather_ball_ice",
-      "icy_wind"
-    ]
+      "icy_wind",
+      "chilling_water"
+    ],
+    "shadow_eligible": true
+  },
+  "abomasnow_mega": {
+    "name": "Abomasnow (Mega)",
+    "types": [
+      "grass",
+      "ice"
+    ],
+    "base_stats": {
+      "attack": 240,
+      "defense": 191,
+      "hp": 207
+    },
+    "fast_moves": [
+      "leafage",
+      "powder_snow",
+      "razor_leaf"
+    ],
+    "charged_moves": [
+      "blizzard",
+      "chilling_water",
+      "energy_ball",
+      "icy_wind",
+      "outrage",
+      "weather_ball_ice"
+    ],
+    "max_mega_level": 3
   },
   "abra": {
     "name": "Abra",
@@ -41,7 +69,8 @@
       "psyshock",
       "shadow_ball",
       "signal_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "absol": {
     "name": "Absol",
@@ -63,7 +92,31 @@
       "thunder",
       "payback",
       "brutal_swing"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "absol_mega": {
+    "name": "Absol (Mega)",
+    "types": [
+      "dark"
+    ],
+    "base_stats": {
+      "attack": 314,
+      "defense": 130,
+      "hp": 163
+    },
+    "fast_moves": [
+      "psycho_cut",
+      "snarl"
+    ],
+    "charged_moves": [
+      "brutal_swing",
+      "dark_pulse",
+      "megahorn",
+      "payback",
+      "thunder"
+    ],
+    "max_mega_level": 3
   },
   "accelgor": {
     "name": "Accelgor",
@@ -86,7 +139,8 @@
       "signal_beam",
       "focus_blast",
       "energy_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "aegislash_blade": {
     "name": "Aegislash (Blade)",
@@ -165,7 +219,35 @@
       "rock_slide",
       "earth_power",
       "brutal_swing"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "aerodactyl_mega": {
+    "name": "Aerodactyl (Mega)",
+    "types": [
+      "rock",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 292,
+      "defense": 210,
+      "hp": 190
+    },
+    "fast_moves": [
+      "bite",
+      "dragon_breath",
+      "rock_throw",
+      "steel_wing"
+    ],
+    "charged_moves": [
+      "ancient_power",
+      "brutal_swing",
+      "earth_power",
+      "hyper_beam",
+      "iron_head",
+      "rock_slide"
+    ],
+    "max_mega_level": 3
   },
   "aggron": {
     "name": "Aggron",
@@ -191,7 +273,34 @@
       "rock_tomb",
       "meteor_beam",
       "brick_break"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "aggron_mega": {
+    "name": "Aggron (Mega)",
+    "types": [
+      "steel"
+    ],
+    "base_stats": {
+      "attack": 247,
+      "defense": 331,
+      "hp": 172
+    },
+    "fast_moves": [
+      "dragon_tail",
+      "iron_tail",
+      "metal_sound",
+      "smack_down"
+    ],
+    "charged_moves": [
+      "brick_break",
+      "heavy_slam",
+      "meteor_beam",
+      "rock_tomb",
+      "stone_edge",
+      "thunder"
+    ],
+    "max_mega_level": 3
   },
   "aipom": {
     "name": "Aipom",
@@ -211,7 +320,8 @@
       "aerial_ace",
       "low_sweep",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "alakazam": {
     "name": "Alakazam",
@@ -235,7 +345,33 @@
       "future_sight",
       "psychic",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "alakazam_mega": {
+    "name": "Alakazam (Mega)",
+    "types": [
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 367,
+      "defense": 207,
+      "hp": 146
+    },
+    "fast_moves": [
+      "confusion",
+      "counter",
+      "psycho_cut"
+    ],
+    "charged_moves": [
+      "dazzling_gleam",
+      "fire_punch",
+      "focus_blast",
+      "future_sight",
+      "psychic",
+      "shadow_ball"
+    ],
+    "max_mega_level": 3
   },
   "alomomola": {
     "name": "Alomomola",
@@ -293,7 +429,32 @@
       "sky_attack",
       "moonblast",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "altaria_mega": {
+    "name": "Altaria (Mega)",
+    "types": [
+      "dragon",
+      "fairy"
+    ],
+    "base_stats": {
+      "attack": 222,
+      "defense": 218,
+      "hp": 181
+    },
+    "fast_moves": [
+      "dragon_breath",
+      "peck"
+    ],
+    "charged_moves": [
+      "dazzling_gleam",
+      "dragon_pulse",
+      "flamethrower",
+      "moonblast",
+      "sky_attack"
+    ],
+    "max_mega_level": 3
   },
   "amaura": {
     "name": "Amaura",
@@ -315,7 +476,8 @@
       "ancient_power",
       "aurora_beam",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ambipom": {
     "name": "Ambipom",
@@ -335,7 +497,8 @@
       "aerial_ace",
       "hyper_beam",
       "low_sweep"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "amoonguss": {
     "name": "Amoonguss",
@@ -356,7 +519,8 @@
       "foul_play",
       "sludge_bomb",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ampharos": {
     "name": "Ampharos",
@@ -381,7 +545,35 @@
       "thunder_punch",
       "brutal_swing",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "ampharos_mega": {
+    "name": "Ampharos (Mega)",
+    "types": [
+      "electric",
+      "dragon"
+    ],
+    "base_stats": {
+      "attack": 294,
+      "defense": 203,
+      "hp": 207
+    },
+    "fast_moves": [
+      "charge_beam",
+      "volt_switch"
+    ],
+    "charged_moves": [
+      "brutal_swing",
+      "dragon_pulse",
+      "focus_blast",
+      "power_gem",
+      "thunder",
+      "thunder_punch",
+      "trailblaze",
+      "zap_cannon"
+    ],
+    "max_mega_level": 3
   },
   "annihilape": {
     "name": "Annihilape",
@@ -405,7 +597,8 @@
       "ice_punch",
       "shadow_ball",
       "rage_fist"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "anorith": {
     "name": "Anorith",
@@ -426,7 +619,8 @@
       "ancient_power",
       "aqua_jet",
       "cross_poison"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "appletun": {
     "name": "Appletun",
@@ -488,7 +682,8 @@
       "bubble_beam",
       "mirror_coat",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "arbok": {
     "name": "Arbok",
@@ -513,7 +708,8 @@
       "acid_spray",
       "brutal_swing",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "arboliva": {
     "name": "Arboliva",
@@ -562,7 +758,8 @@
       "wild_charge",
       "psychic_fangs",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "arcanine_hisuian": {
     "name": "Arcanine (Hisuian)",
@@ -606,7 +803,8 @@
       "dragon_claw",
       "ancient_power",
       "crunch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "archeops": {
     "name": "Archeops",
@@ -627,7 +825,8 @@
       "dragon_claw",
       "ancient_power",
       "crunch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "arctibax": {
     "name": "Arctibax",
@@ -694,8 +893,10 @@
       "cross_poison",
       "rock_blast",
       "water_pulse",
-      "liquidation"
-    ]
+      "liquidation",
+      "rock_slide"
+    ],
+    "shadow_eligible": true
   },
   "armarouge": {
     "name": "Armarouge",
@@ -762,7 +963,8 @@
       "body_slam",
       "iron_head",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "arrokuda": {
     "name": "Arrokuda",
@@ -808,7 +1010,8 @@
       "icy_wind",
       "ancient_power",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "articuno_galarian": {
     "name": "Articuno (Galarian)",
@@ -854,6 +1057,30 @@
       "body_slam"
     ]
   },
+  "audino_mega": {
+    "name": "Audino (Mega)",
+    "types": [
+      "normal",
+      "fairy"
+    ],
+    "base_stats": {
+      "attack": 147,
+      "defense": 239,
+      "hp": 230
+    },
+    "fast_moves": [
+      "charge_beam",
+      "pound",
+      "zen_headbutt"
+    ],
+    "charged_moves": [
+      "body_slam",
+      "dazzling_gleam",
+      "disarming_voice",
+      "hyper_beam"
+    ],
+    "max_mega_level": 3
+  },
   "aurorus": {
     "name": "Aurorus",
     "types": [
@@ -877,7 +1104,8 @@
       "thunderbolt",
       "hyper_beam",
       "meteor_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "avalugg": {
     "name": "Avalugg",
@@ -899,7 +1127,8 @@
       "earthquake",
       "body_slam",
       "mirror_coat",
-      "icy_wind"
+      "icy_wind",
+      "chilling_water"
     ]
   },
   "avalugg_hisuian": {
@@ -943,7 +1172,8 @@
       "dragon_claw",
       "aqua_tail",
       "dragon_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "azelf": {
     "name": "Azelf",
@@ -1025,7 +1255,8 @@
       "crunch",
       "flamethrower",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "baltoy": {
     "name": "Baltoy",
@@ -1046,7 +1277,8 @@
       "dig",
       "gyro_ball",
       "psybeam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "banette": {
     "name": "Banette",
@@ -1066,7 +1298,29 @@
       "dazzling_gleam",
       "shadow_ball",
       "thunder"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "banette_mega": {
+    "name": "Banette (Mega)",
+    "types": [
+      "ghost"
+    ],
+    "base_stats": {
+      "attack": 312,
+      "defense": 160,
+      "hp": 162
+    },
+    "fast_moves": [
+      "hex",
+      "shadow_claw"
+    ],
+    "charged_moves": [
+      "dazzling_gleam",
+      "shadow_ball",
+      "thunder"
+    ],
+    "max_mega_level": 3
   },
   "barbaracle": {
     "name": "Barbaracle",
@@ -1112,7 +1366,8 @@
       "ice_beam",
       "mud_bomb",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "barraskewda": {
     "name": "Barraskewda",
@@ -1174,7 +1429,8 @@
       "flamethrower",
       "flash_cannon",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "baxcalibur": {
     "name": "Baxcalibur",
@@ -1219,7 +1475,8 @@
       "ancient_power",
       "energy_ball",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "beartic": {
     "name": "Beartic",
@@ -1239,7 +1496,8 @@
       "ice_punch",
       "surf",
       "play_rough",
-      "liquidation"
+      "liquidation",
+      "brick_break"
     ]
   },
   "beautifly": {
@@ -1286,7 +1544,35 @@
       "x_scissor",
       "fell_stinger",
       "drill_run"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "beedrill_mega": {
+    "name": "Beedrill (Mega)",
+    "types": [
+      "bug",
+      "poison"
+    ],
+    "base_stats": {
+      "attack": 303,
+      "defense": 148,
+      "hp": 163
+    },
+    "fast_moves": [
+      "bug_bite",
+      "infestation",
+      "poison_jab",
+      "poison_sting"
+    ],
+    "charged_moves": [
+      "aerial_ace",
+      "drill_run",
+      "fell_stinger",
+      "sludge_bomb",
+      "x_scissor"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "fell_stinger_plus"
   },
   "beheeyem": {
     "name": "Beheeyem",
@@ -1324,7 +1610,8 @@
     ],
     "charged_moves": [
       "iron_head"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "bellibolt": {
     "name": "Bellibolt",
@@ -1367,7 +1654,8 @@
       "dazzling_gleam",
       "leaf_blade",
       "petal_blizzard"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "bellsprout": {
     "name": "Bellsprout",
@@ -1388,7 +1676,8 @@
       "power_whip",
       "sludge_bomb",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "bergmite": {
     "name": "Bergmite",
@@ -1431,7 +1720,8 @@
       "payback",
       "stomp",
       "drain_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "bibarel": {
     "name": "Bibarel",
@@ -1453,7 +1743,8 @@
       "hyper_beam",
       "hyper_fang",
       "surf"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "bidoof": {
     "name": "Bidoof",
@@ -1477,7 +1768,8 @@
       "thunderbolt",
       "shadow_ball",
       "super_power"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "binacle": {
     "name": "Binacle",
@@ -1565,7 +1857,32 @@
       "hydro_pump",
       "ice_beam",
       "skull_bash"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "blastoise_mega": {
+    "name": "Blastoise (Mega)",
+    "types": [
+      "water"
+    ],
+    "base_stats": {
+      "attack": 264,
+      "defense": 237,
+      "hp": 188
+    },
+    "fast_moves": [
+      "bite",
+      "rollout",
+      "water_gun"
+    ],
+    "charged_moves": [
+      "flash_cannon",
+      "hydro_cannon",
+      "hydro_pump",
+      "ice_beam",
+      "skull_bash"
+    ],
+    "max_mega_level": 3
   },
   "blaziken": {
     "name": "Blaziken",
@@ -1591,7 +1908,35 @@
       "blast_burn",
       "blaze_kick",
       "aura_sphere"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "blaziken_mega": {
+    "name": "Blaziken (Mega)",
+    "types": [
+      "fire",
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 329,
+      "defense": 168,
+      "hp": 190
+    },
+    "fast_moves": [
+      "counter",
+      "ember",
+      "fire_spin"
+    ],
+    "charged_moves": [
+      "aura_sphere",
+      "blast_burn",
+      "blaze_kick",
+      "brave_bird",
+      "focus_blast",
+      "overheat",
+      "stone_edge"
+    ],
+    "max_mega_level": 3
   },
   "blipbug": {
     "name": "Blipbug",
@@ -1649,7 +1994,8 @@
       "flame_charge",
       "discharge",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "boldore": {
     "name": "Boldore",
@@ -1669,7 +2015,8 @@
       "rock_slide",
       "bulldoze",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "boltund": {
     "name": "Boltund",
@@ -1683,11 +2030,14 @@
     },
     "fast_moves": [
       "spark",
-      "bite"
+      "bite",
+      "volt_switch"
     ],
     "charged_moves": [
       "crunch",
-      "thunder"
+      "thunder",
+      "dig",
+      "psychic_fangs"
     ]
   },
   "bombirdier": {
@@ -1792,7 +2142,8 @@
       "psyshock",
       "flamethrower",
       "flame_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "brambleghast": {
     "name": "Brambleghast",
@@ -2070,7 +2421,8 @@
       "power_whip",
       "seed_bomb",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "buneary": {
     "name": "Buneary",
@@ -2109,7 +2461,8 @@
       "dig",
       "bulldoze",
       "earthquake"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "burmy_plant": {
     "name": "Burmy (Plant)",
@@ -2185,7 +2538,8 @@
       "bug_buzz",
       "psychic",
       "signal_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "buzzwole": {
     "name": "Buzzwole",
@@ -2230,7 +2584,8 @@
       "seed_bomb",
       "payback",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cacturne": {
     "name": "Cacturne",
@@ -2254,7 +2609,8 @@
       "grass_knot",
       "payback",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "camerupt": {
     "name": "Camerupt",
@@ -2279,7 +2635,34 @@
       "earth_power",
       "scorching_sands",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "camerupt_mega": {
+    "name": "Camerupt (Mega)",
+    "types": [
+      "fire",
+      "ground"
+    ],
+    "base_stats": {
+      "attack": 253,
+      "defense": 183,
+      "hp": 172
+    },
+    "fast_moves": [
+      "ember",
+      "incinerate",
+      "rock_smash"
+    ],
+    "charged_moves": [
+      "earth_power",
+      "earthquake",
+      "overheat",
+      "rock_tomb",
+      "scorching_sands",
+      "solar_beam"
+    ],
+    "max_mega_level": 3
   },
   "carbink": {
     "name": "Carbink",
@@ -2356,14 +2739,17 @@
     },
     "fast_moves": [
       "water_gun",
-      "rock_throw"
+      "rock_throw",
+      "low_kick"
     ],
     "charged_moves": [
       "surf",
       "ancient_power",
       "body_slam",
-      "liquidation"
-    ]
+      "liquidation",
+      "rock_slide"
+    ],
+    "shadow_eligible": true
   },
   "carvanha": {
     "name": "Carvanha",
@@ -2384,7 +2770,8 @@
       "aqua_jet",
       "crunch",
       "poison_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cascoon": {
     "name": "Cascoon",
@@ -2501,7 +2888,8 @@
     ],
     "charged_moves": [
       "struggle"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "celebi": {
     "name": "Celebi",
@@ -2661,7 +3049,35 @@
       "overheat",
       "flame_charge",
       "poltergeist"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "chandelure_mega": {
+    "name": "Chandelure (Mega)",
+    "types": [
+      "ghost",
+      "fire"
+    ],
+    "base_stats": {
+      "attack": 335,
+      "defense": 227,
+      "hp": 155
+    },
+    "fast_moves": [
+      "astonish",
+      "fire_spin",
+      "hex",
+      "incinerate"
+    ],
+    "charged_moves": [
+      "energy_ball",
+      "flame_charge",
+      "overheat",
+      "poltergeist",
+      "shadow_ball"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "ominous_wind_plus"
   },
   "chansey": {
     "name": "Chansey",
@@ -2729,7 +3145,64 @@
       "flamethrower",
       "overheat",
       "air_cutter"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "charizard_mega_x": {
+    "name": "Charizard (Mega X)",
+    "types": [
+      "fire",
+      "dragon"
+    ],
+    "base_stats": {
+      "attack": 273,
+      "defense": 213,
+      "hp": 186
+    },
+    "fast_moves": [
+      "air_slash",
+      "dragon_breath",
+      "ember",
+      "fire_spin",
+      "wing_attack"
+    ],
+    "charged_moves": [
+      "air_cutter",
+      "blast_burn",
+      "dragon_claw",
+      "fire_blast",
+      "flamethrower",
+      "overheat"
+    ],
+    "max_mega_level": 3
+  },
+  "charizard_mega_y": {
+    "name": "Charizard (Mega Y)",
+    "types": [
+      "fire",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 319,
+      "defense": 212,
+      "hp": 186
+    },
+    "fast_moves": [
+      "air_slash",
+      "dragon_breath",
+      "ember",
+      "fire_spin",
+      "wing_attack"
+    ],
+    "charged_moves": [
+      "air_cutter",
+      "blast_burn",
+      "dragon_claw",
+      "fire_blast",
+      "flamethrower",
+      "overheat"
+    ],
+    "max_mega_level": 3
   },
   "charjabug": {
     "name": "Charjabug",
@@ -2751,7 +3224,8 @@
       "x_scissor",
       "discharge",
       "crunch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "charmander": {
     "name": "Charmander",
@@ -2771,7 +3245,8 @@
       "flame_burst",
       "flame_charge",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "charmeleon": {
     "name": "Charmeleon",
@@ -2792,7 +3267,8 @@
       "fire_punch",
       "flame_burst",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "chatot": {
     "name": "Chatot",
@@ -2899,7 +3375,35 @@
       "solar_beam",
       "frenzy_plant",
       "thunder_punch"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "chesnaught_mega": {
+    "name": "Chesnaught (Mega)",
+    "types": [
+      "grass",
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 242,
+      "defense": 282,
+      "hp": 204
+    },
+    "fast_moves": [
+      "low_kick",
+      "smack_down",
+      "vine_whip"
+    ],
+    "charged_moves": [
+      "energy_ball",
+      "frenzy_plant",
+      "gyro_ball",
+      "solar_beam",
+      "super_power",
+      "thunder_punch"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "seed_bomb_plus"
   },
   "chespin": {
     "name": "Chespin",
@@ -2919,7 +3423,8 @@
       "gyro_ball",
       "seed_bomb",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "chikorita": {
     "name": "Chikorita",
@@ -2940,7 +3445,8 @@
       "body_slam",
       "energy_ball",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "chimchar": {
     "name": "Chimchar",
@@ -2960,7 +3466,8 @@
       "flame_charge",
       "flame_wheel",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "chimecho": {
     "name": "Chimecho",
@@ -3150,7 +3657,8 @@
       "shadow_ball",
       "rock_tomb",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "clefable": {
     "name": "Clefable",
@@ -3175,8 +3683,39 @@
       "moonblast",
       "psychic",
       "swift",
-      "draining_kiss"
+      "draining_kiss",
+      "mystical_fire"
     ]
+  },
+  "clefable_mega": {
+    "name": "Clefable (Mega)",
+    "types": [
+      "fairy",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 253,
+      "defense": 205,
+      "hp": 216
+    },
+    "fast_moves": [
+      "charge_beam",
+      "charm",
+      "fairy_wind",
+      "pound",
+      "zen_headbutt"
+    ],
+    "charged_moves": [
+      "dazzling_gleam",
+      "draining_kiss",
+      "meteor_mash",
+      "moonblast",
+      "mystical_fire",
+      "psychic",
+      "swift"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "moonblast_plus"
   },
   "clefairy": {
     "name": "Clefairy",
@@ -3288,7 +3827,8 @@
       "icy_wind",
       "liquidation",
       "razor_shell"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "coalossal": {
     "name": "Coalossal",
@@ -3354,7 +3894,8 @@
       "dark_pulse",
       "psychic",
       "energy_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "combee": {
     "name": "Combee",
@@ -3393,7 +3934,8 @@
       "flame_charge",
       "flamethrower",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "comfey": {
     "name": "Comfey",
@@ -3450,7 +3992,8 @@
       "focus_blast",
       "stone_edge",
       "brutal_swing"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "corphish": {
     "name": "Corphish",
@@ -3472,7 +4015,8 @@
       "vice_grip",
       "razor_shell",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "corsola": {
     "name": "Corsola",
@@ -3536,7 +4080,8 @@
       "payback",
       "iron_head",
       "air_cutter"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "corvisquire": {
     "name": "Corvisquire",
@@ -3556,7 +4101,8 @@
     "charged_moves": [
       "sky_attack",
       "payback"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cottonee": {
     "name": "Cottonee",
@@ -3645,7 +4191,8 @@
       "stone_edge",
       "rock_slide",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cramorant": {
     "name": "Cramorant",
@@ -3758,7 +4305,8 @@
       "ancient_power",
       "bulldoze",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "crawdaunt": {
     "name": "Crawdaunt",
@@ -3782,7 +4330,8 @@
       "crabhammer",
       "razor_shell",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cresselia": {
     "name": "Cresselia",
@@ -3803,7 +4352,8 @@
       "future_sight",
       "moonblast",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "croagunk": {
     "name": "Croagunk",
@@ -3825,7 +4375,8 @@
       "brick_break",
       "low_sweep",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "crobat": {
     "name": "Crobat",
@@ -3849,7 +4400,8 @@
       "sludge_bomb",
       "cross_poison",
       "poison_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "crocalor": {
     "name": "Crocalor",
@@ -3889,7 +4441,8 @@
       "crunch",
       "ice_punch",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "crustle": {
     "name": "Crustle",
@@ -3911,7 +4464,8 @@
       "x_scissor",
       "rock_slide",
       "rock_wrecker"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cryogonal": {
     "name": "Cryogonal",
@@ -3973,7 +4527,8 @@
       "bone_club",
       "bulldoze",
       "dig"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "cursola": {
     "name": "Cursola",
@@ -4033,7 +4588,8 @@
       "flame_charge",
       "flamethrower",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dachsbun": {
     "name": "Dachsbun",
@@ -4077,7 +4633,8 @@
       "shadow_ball",
       "sludge_bomb",
       "foul_play"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "darmanitan_galarian_standard": {
     "name": "Darmanitan (Galarian)",
@@ -4120,7 +4677,8 @@
       "focus_blast",
       "psychic",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dartrix": {
     "name": "Dartrix",
@@ -4162,7 +4720,8 @@
     "charged_moves": [
       "fire_punch",
       "flame_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "darumaka_galarian": {
     "name": "Darumaka (Galarian)",
@@ -4293,7 +4852,8 @@
       "dragon_pulse",
       "crunch",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "delcatty": {
     "name": "Delcatty",
@@ -4337,7 +4897,8 @@
       "icy_wind",
       "fly",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "delphox": {
     "name": "Delphox",
@@ -4363,7 +4924,36 @@
       "blast_burn",
       "mystical_fire",
       "psyshock"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "delphox_mega": {
+    "name": "Delphox (Mega)",
+    "types": [
+      "fire",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 331,
+      "defense": 235,
+      "hp": 181
+    },
+    "fast_moves": [
+      "fire_spin",
+      "scratch",
+      "zen_headbutt"
+    ],
+    "charged_moves": [
+      "blast_burn",
+      "fire_blast",
+      "flame_charge",
+      "flamethrower",
+      "mystical_fire",
+      "psychic",
+      "psyshock"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "mystical_fire_plus"
   },
   "deoxys_attack": {
     "name": "Deoxys (Attack)",
@@ -4470,7 +5060,8 @@
       "water_pulse",
       "drill_run",
       "liquidation"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dewott": {
     "name": "Dewott",
@@ -4490,7 +5081,8 @@
       "aqua_tail",
       "water_pulse",
       "x_scissor"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dewpider": {
     "name": "Dewpider",
@@ -4511,7 +5103,8 @@
       "water_pulse",
       "bubble_beam",
       "mirror_coat"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dhelmise": {
     "name": "Dhelmise",
@@ -4556,7 +5149,8 @@
       "draco_meteor",
       "iron_head",
       "thunder"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dialga_origin": {
     "name": "Dialga (Origin)",
@@ -4601,6 +5195,28 @@
       "power_gem"
     ]
   },
+  "diancie_mega": {
+    "name": "Diancie (Mega)",
+    "types": [
+      "rock",
+      "fairy"
+    ],
+    "base_stats": {
+      "attack": 342,
+      "defense": 235,
+      "hp": 137
+    },
+    "fast_moves": [
+      "rock_throw",
+      "tackle"
+    ],
+    "charged_moves": [
+      "moonblast",
+      "power_gem",
+      "rock_slide"
+    ],
+    "max_mega_level": 3
+  },
   "diggersby": {
     "name": "Diggersby",
     "types": [
@@ -4622,7 +5238,8 @@
       "earthquake",
       "fire_punch",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "diglett": {
     "name": "Diglett",
@@ -4643,7 +5260,8 @@
       "dig",
       "mud_bomb",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "diglett_alolan": {
     "name": "Diglett (Alolan)",
@@ -4665,7 +5283,8 @@
       "dig",
       "mud_bomb",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dipplin": {
     "name": "Dipplin",
@@ -4801,7 +5420,8 @@
       "play_rough",
       "body_slam",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dottler": {
     "name": "Dottler",
@@ -4911,7 +5531,8 @@
       "dragon_pulse",
       "wrap",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dragonite": {
     "name": "Dragonite",
@@ -4938,7 +5559,37 @@
       "outrage",
       "super_power",
       "thunder_punch"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "dragonite_mega": {
+    "name": "Dragonite (Mega)",
+    "types": [
+      "dragon",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 299,
+      "defense": 255,
+      "hp": 209
+    },
+    "fast_moves": [
+      "dragon_breath",
+      "dragon_tail",
+      "steel_wing"
+    ],
+    "charged_moves": [
+      "draco_meteor",
+      "dragon_claw",
+      "dragon_pulse",
+      "hurricane",
+      "hyper_beam",
+      "outrage",
+      "super_power",
+      "thunder_punch"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "outrage_plus"
   },
   "drakloak": {
     "name": "Drakloak",
@@ -4980,7 +5631,8 @@
       "outrage",
       "dragon_pulse",
       "fly",
-      "swift"
+      "swift",
+      "heat_wave"
     ]
   },
   "drapion": {
@@ -5005,7 +5657,8 @@
       "crunch",
       "sludge_bomb",
       "fell_stinger"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dratini": {
     "name": "Dratini",
@@ -5025,7 +5678,8 @@
       "aqua_tail",
       "twister",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dreepy": {
     "name": "Dreepy",
@@ -5066,7 +5720,8 @@
       "ominous_wind",
       "shadow_ball",
       "mystical_fire"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "drifloon": {
     "name": "Drifloon",
@@ -5087,7 +5742,8 @@
       "icy_wind",
       "ominous_wind",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "drilbur": {
     "name": "Drilbur",
@@ -5107,7 +5763,8 @@
       "rock_tomb",
       "dig",
       "drill_run"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "drizzile": {
     "name": "Drizzile",
@@ -5146,7 +5803,8 @@
       "psybeam",
       "psychic",
       "psyshock"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "druddigon": {
     "name": "Druddigon",
@@ -5209,7 +5867,8 @@
       "aerial_ace",
       "bubble_beam",
       "brave_bird"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dudunsparce": {
     "name": "Dudunsparce",
@@ -5253,7 +5912,8 @@
       "earthquake",
       "mud_bomb",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dugtrio_alolan": {
     "name": "Dugtrio (Alolan)",
@@ -5275,7 +5935,8 @@
       "earthquake",
       "iron_head",
       "mud_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dunsparce": {
     "name": "Dunsparce",
@@ -5331,7 +5992,8 @@
       "psyshock",
       "night_shade",
       "thunder"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "duraludon": {
     "name": "Duraludon",
@@ -5394,7 +6056,8 @@
       "ice_punch",
       "shadow_punch",
       "poltergeist"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dusknoir": {
     "name": "Dusknoir",
@@ -5418,7 +6081,8 @@
       "poltergeist",
       "shadow_punch",
       "dynamic_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "duskull": {
     "name": "Duskull",
@@ -5438,7 +6102,8 @@
       "night_shade",
       "ominous_wind",
       "shadow_sneak"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "dustox": {
     "name": "Dustox",
@@ -5480,7 +6145,8 @@
       "rock_blast",
       "x_scissor",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "eelektrik": {
     "name": "Eelektrik",
@@ -5494,12 +6160,15 @@
     },
     "fast_moves": [
       "acid",
-      "spark"
+      "spark",
+      "volt_switch"
     ],
     "charged_moves": [
       "crunch",
       "thunderbolt",
-      "discharge"
+      "discharge",
+      "aqua_tail",
+      "lunge"
     ]
   },
   "eelektross": {
@@ -5522,7 +6191,9 @@
       "thunderbolt",
       "acid_spray",
       "dragon_claw",
-      "liquidation"
+      "liquidation",
+      "lunge",
+      "psychic_fangs"
     ]
   },
   "eevee": {
@@ -5565,7 +6236,8 @@
       "poison_fang",
       "sludge_bomb",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "eldegoss": {
     "name": "Eldegoss",
@@ -5598,13 +6270,17 @@
     },
     "fast_moves": [
       "low_kick",
-      "thunder_shock"
+      "thunder_shock",
+      "karate_chop"
     ],
     "charged_moves": [
       "thunder",
       "thunder_punch",
-      "thunderbolt"
-    ]
+      "thunderbolt",
+      "cross_chop",
+      "wild_charge"
+    ],
+    "shadow_eligible": true
   },
   "electivire": {
     "name": "Electivire",
@@ -5626,7 +6302,8 @@
       "wild_charge",
       "ice_punch",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "electrike": {
     "name": "Electrike",
@@ -5646,7 +6323,8 @@
       "discharge",
       "swift",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "electrode": {
     "name": "Electrode",
@@ -5668,7 +6346,8 @@
       "hyper_beam",
       "thunderbolt",
       "foul_play"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "electrode_hisuian": {
     "name": "Electrode (Hisuian)",
@@ -5753,7 +6432,8 @@
       "focus_blast",
       "flame_charge",
       "blast_burn"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "emolga": {
     "name": "Emolga",
@@ -5800,7 +6480,8 @@
       "hydro_pump",
       "hydro_cannon",
       "drill_peck"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "enamorus_incarnate": {
     "name": "Enamorus (Incarnate)",
@@ -5868,7 +6549,8 @@
       "overheat",
       "flame_charge",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "escavalier": {
     "name": "Escavalier",
@@ -5891,7 +6573,8 @@
       "drill_run",
       "aerial_ace",
       "razor_shell"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "espathra": {
     "name": "Espathra",
@@ -6001,7 +6684,8 @@
       "drill_run",
       "iron_head",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "exeggcute": {
     "name": "Exeggcute",
@@ -6022,7 +6706,8 @@
       "ancient_power",
       "psychic",
       "seed_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "exeggutor": {
     "name": "Exeggutor",
@@ -6045,7 +6730,8 @@
       "psychic",
       "seed_bomb",
       "solar_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "exeggutor_alolan": {
     "name": "Exeggutor (Alolan)",
@@ -6067,7 +6753,8 @@
       "seed_bomb",
       "solar_beam",
       "draco_meteor"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "exploud": {
     "name": "Exploud",
@@ -6088,7 +6775,8 @@
       "disarming_voice",
       "fire_blast",
       "boomburst"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "falinks": {
     "name": "Falinks",
@@ -6109,6 +6797,28 @@
       "brick_break",
       "megahorn"
     ]
+  },
+  "falinks_mega": {
+    "name": "Falinks (Mega)",
+    "types": [
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 267,
+      "defense": 229,
+      "hp": 163
+    },
+    "fast_moves": [
+      "counter",
+      "rock_smash"
+    ],
+    "charged_moves": [
+      "brick_break",
+      "megahorn",
+      "super_power"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "brick_break_plus"
   },
   "farfetchd": {
     "name": "Farfetch'd",
@@ -6192,7 +6902,8 @@
     ],
     "charged_moves": [
       "mirror_coat"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "fennekin": {
     "name": "Fennekin",
@@ -6212,7 +6923,8 @@
       "psyshock",
       "flamethrower",
       "flame_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "feraligatr": {
     "name": "Feraligatr",
@@ -6236,7 +6948,8 @@
       "hydro_cannon",
       "hydro_pump",
       "ice_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ferroseed": {
     "name": "Ferroseed",
@@ -6257,7 +6970,8 @@
       "gyro_ball",
       "flash_cannon",
       "iron_head"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ferrothorn": {
     "name": "Ferrothorn",
@@ -6280,7 +6994,8 @@
       "acid_spray",
       "thunder",
       "mirror_shot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "fidough": {
     "name": "Fidough",
@@ -6334,14 +7049,16 @@
     },
     "fast_moves": [
       "charge_beam",
-      "tackle"
+      "tackle",
+      "thunder_shock"
     ],
     "charged_moves": [
       "discharge",
       "power_gem",
       "thunderbolt",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "flabebe": {
     "name": "Flabebe",
@@ -6382,7 +7099,8 @@
     "charged_moves": [
       "aerial_ace",
       "brave_bird",
-      "upper_hand"
+      "upper_hand",
+      "triple_axel"
     ]
   },
   "flapple": {
@@ -6451,7 +7169,8 @@
       "heat_wave",
       "flame_charge",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "fletchling": {
     "name": "Fletchling",
@@ -6473,7 +7192,8 @@
       "heat_wave",
       "swift",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "flittle": {
     "name": "Flittle",
@@ -6606,7 +7326,8 @@
       "scorching_sands",
       "sand_tomb",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "fomantis": {
     "name": "Fomantis",
@@ -6628,7 +7349,8 @@
       "energy_ball",
       "grass_knot",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "foongus": {
     "name": "Foongus",
@@ -6649,7 +7371,8 @@
       "energy_ball",
       "body_slam",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "forretress": {
     "name": "Forretress",
@@ -6673,7 +7396,8 @@
       "rock_tomb",
       "sand_tomb",
       "mirror_shot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "fraxure": {
     "name": "Fraxure",
@@ -6693,7 +7417,8 @@
       "dragon_claw",
       "aqua_tail",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "frigibax": {
     "name": "Frigibax",
@@ -6756,7 +7481,8 @@
       "water_pulse",
       "aerial_ace",
       "surf"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "frogadier": {
     "name": "Frogadier",
@@ -6776,7 +7502,8 @@
       "water_pulse",
       "aerial_ace",
       "surf"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "froslass": {
     "name": "Froslass",
@@ -6798,7 +7525,32 @@
       "crunch",
       "shadow_ball",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "froslass_mega": {
+    "name": "Froslass (Mega)",
+    "types": [
+      "ice",
+      "ghost"
+    ],
+    "base_stats": {
+      "attack": 289,
+      "defense": 194,
+      "hp": 172
+    },
+    "fast_moves": [
+      "hex",
+      "powder_snow"
+    ],
+    "charged_moves": [
+      "avalanche",
+      "crunch",
+      "shadow_ball",
+      "triple_axel"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "weather_ball_ice_plus"
   },
   "frosmoth": {
     "name": "Frosmoth",
@@ -6905,7 +7657,8 @@
       "dig",
       "flamethrower",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gallade": {
     "name": "Gallade",
@@ -6930,7 +7683,34 @@
       "psychic",
       "synchronoise",
       "sacred_sword"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "gallade_mega": {
+    "name": "Gallade (Mega)",
+    "types": [
+      "psychic",
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 326,
+      "defense": 230,
+      "hp": 169
+    },
+    "fast_moves": [
+      "charm",
+      "confusion",
+      "low_kick",
+      "psycho_cut"
+    ],
+    "charged_moves": [
+      "close_combat",
+      "leaf_blade",
+      "psychic",
+      "sacred_sword",
+      "synchronoise"
+    ],
+    "max_mega_level": 3
   },
   "galvantula": {
     "name": "Galvantula",
@@ -6953,7 +7733,8 @@
       "discharge",
       "energy_ball",
       "lunge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "garbodor": {
     "name": "Garbodor",
@@ -6974,7 +7755,8 @@
       "seed_bomb",
       "gunk_shot",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "garchomp": {
     "name": "Garchomp",
@@ -6999,7 +7781,34 @@
       "earth_power",
       "breaking_swipe",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "garchomp_mega": {
+    "name": "Garchomp (Mega)",
+    "types": [
+      "dragon",
+      "ground"
+    ],
+    "base_stats": {
+      "attack": 339,
+      "defense": 222,
+      "hp": 239
+    },
+    "fast_moves": [
+      "dragon_tail",
+      "mud_shot"
+    ],
+    "charged_moves": [
+      "breaking_swipe",
+      "earth_power",
+      "earthquake",
+      "fire_blast",
+      "outrage",
+      "sand_tomb",
+      "twister"
+    ],
+    "max_mega_level": 3
   },
   "gardevoir": {
     "name": "Gardevoir",
@@ -7024,7 +7833,34 @@
       "shadow_ball",
       "synchronoise",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "gardevoir_mega": {
+    "name": "Gardevoir (Mega)",
+    "types": [
+      "psychic",
+      "fairy"
+    ],
+    "base_stats": {
+      "attack": 326,
+      "defense": 229,
+      "hp": 169
+    },
+    "fast_moves": [
+      "charge_beam",
+      "charm",
+      "confusion",
+      "magical_leaf"
+    ],
+    "charged_moves": [
+      "dazzling_gleam",
+      "psychic",
+      "shadow_ball",
+      "synchronoise",
+      "triple_axel"
+    ],
+    "max_mega_level": 3
   },
   "garganacl": {
     "name": "Garganacl",
@@ -7043,7 +7879,8 @@
     "charged_moves": [
       "rock_blast",
       "rock_tomb",
-      "ancient_power"
+      "ancient_power",
+      "dynamic_punch"
     ]
   },
   "gastly": {
@@ -7067,7 +7904,8 @@
       "night_shade",
       "ominous_wind",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gastrodon": {
     "name": "Gastrodon",
@@ -7242,7 +8080,37 @@
       "sludge_wave",
       "shadow_punch",
       "drain_punch"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "gengar_mega": {
+    "name": "Gengar (Mega)",
+    "types": [
+      "ghost",
+      "poison"
+    ],
+    "base_stats": {
+      "attack": 349,
+      "defense": 199,
+      "hp": 155
+    },
+    "fast_moves": [
+      "hex",
+      "lick",
+      "shadow_claw",
+      "sucker_punch"
+    ],
+    "charged_moves": [
+      "dark_pulse",
+      "drain_punch",
+      "focus_blast",
+      "psychic",
+      "shadow_ball",
+      "shadow_punch",
+      "sludge_bomb",
+      "sludge_wave"
+    ],
+    "max_mega_level": 3
   },
   "geodude": {
     "name": "Geodude",
@@ -7263,7 +8131,8 @@
       "dig",
       "rock_slide",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "geodude_alolan": {
     "name": "Geodude (Alolan)",
@@ -7284,7 +8153,8 @@
       "rock_slide",
       "rock_tomb",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gholdengo": {
     "name": "Gholdengo",
@@ -7327,7 +8197,8 @@
       "body_slam",
       "dig",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gigalith": {
     "name": "Gigalith",
@@ -7350,7 +8221,8 @@
       "super_power",
       "heavy_slam",
       "meteor_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gimmighoul": {
     "name": "Gimmighoul",
@@ -7391,7 +8263,8 @@
       "thunderbolt",
       "psychic_fangs",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "giratina_altered": {
     "name": "Giratina (Altered)",
@@ -7413,7 +8286,8 @@
       "dragon_claw",
       "shadow_sneak",
       "shadow_force"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "giratina_origin": {
     "name": "Giratina (Origin)",
@@ -7479,7 +8353,32 @@
       "avalanche",
       "gyro_ball",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "glalie_mega": {
+    "name": "Glalie (Mega)",
+    "types": [
+      "ice"
+    ],
+    "base_stats": {
+      "attack": 252,
+      "defense": 168,
+      "hp": 190
+    },
+    "fast_moves": [
+      "frost_breath",
+      "ice_shard",
+      "powder_snow",
+      "rollout"
+    ],
+    "charged_moves": [
+      "avalanche",
+      "gyro_ball",
+      "shadow_ball"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "ice_beam_plus"
   },
   "glameow": {
     "name": "Glameow",
@@ -7499,7 +8398,8 @@
       "aerial_ace",
       "play_rough",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gligar": {
     "name": "Gligar",
@@ -7520,7 +8420,8 @@
       "aerial_ace",
       "dig",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "glimmet": {
     "name": "Glimmet",
@@ -7587,7 +8488,8 @@
       "night_slash",
       "sand_tomb",
       "acrobatics"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gloom": {
     "name": "Gloom",
@@ -7608,7 +8510,8 @@
       "moonblast",
       "petal_blizzard",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gogoat": {
     "name": "Gogoat",
@@ -7652,7 +8555,8 @@
       "ominous_wind",
       "poison_fang",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "goldeen": {
     "name": "Goldeen",
@@ -7696,7 +8600,8 @@
       "synchronoise",
       "cross_chop",
       "liquidation"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "golem": {
     "name": "Golem",
@@ -7719,7 +8624,8 @@
       "earthquake",
       "rock_blast",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "golem_alolan": {
     "name": "Golem (Alolan)",
@@ -7740,8 +8646,11 @@
     "charged_moves": [
       "rock_blast",
       "stone_edge",
-      "wild_charge"
-    ]
+      "wild_charge",
+      "brick_break",
+      "rock_slide"
+    ],
+    "shadow_eligible": true
   },
   "golett": {
     "name": "Golett",
@@ -7762,7 +8671,8 @@
       "shadow_punch",
       "brick_break",
       "night_shade"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "golisopod": {
     "name": "Golisopod",
@@ -7787,7 +8697,8 @@
       "aerial_ace",
       "liquidation",
       "razor_shell"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "golurk": {
     "name": "Golurk",
@@ -7809,7 +8720,8 @@
       "dynamic_punch",
       "earth_power",
       "poltergeist"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "goodra": {
     "name": "Goodra",
@@ -7934,7 +8846,8 @@
       "psybeam",
       "psyshock",
       "psychic"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gothitelle": {
     "name": "Gothitelle",
@@ -7954,7 +8867,8 @@
       "rock_slide",
       "future_sight",
       "psychic"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gothorita": {
     "name": "Gothorita",
@@ -7974,7 +8888,8 @@
       "psybeam",
       "future_sight",
       "psychic"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gourgeist_average": {
     "name": "Gourgeist (Average)",
@@ -8114,7 +9029,8 @@
       "close_combat",
       "crunch",
       "play_rough"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "grapploct": {
     "name": "Grapploct",
@@ -8158,7 +9074,8 @@
       "rock_blast",
       "rock_slide",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "graveler_alolan": {
     "name": "Graveler (Alolan)",
@@ -8178,8 +9095,11 @@
     "charged_moves": [
       "rock_blast",
       "stone_edge",
-      "thunderbolt"
-    ]
+      "thunderbolt",
+      "earth_power",
+      "rock_slide"
+    ],
+    "shadow_eligible": true
   },
   "greavard": {
     "name": "Greavard",
@@ -8246,7 +9166,35 @@
       "hydro_pump",
       "hydro_cannon",
       "brutal_swing"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "greninja_mega": {
+    "name": "Greninja (Mega)",
+    "types": [
+      "water",
+      "dark"
+    ],
+    "base_stats": {
+      "attack": 299,
+      "defense": 180,
+      "hp": 176
+    },
+    "fast_moves": [
+      "bubble",
+      "feint_attack",
+      "water_shuriken"
+    ],
+    "charged_moves": [
+      "aerial_ace",
+      "brutal_swing",
+      "hydro_cannon",
+      "hydro_pump",
+      "night_slash",
+      "surf"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "surf_plus"
   },
   "grimer": {
     "name": "Grimer",
@@ -8267,7 +9215,8 @@
       "mud_bomb",
       "sludge",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "grimer_alolan": {
     "name": "Grimer (Alolan)",
@@ -8288,7 +9237,8 @@
       "crunch",
       "gunk_shot",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "grimmsnarl": {
     "name": "Grimmsnarl",
@@ -8351,7 +9301,8 @@
       "body_slam",
       "energy_ball",
       "solar_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "groudon": {
     "name": "Groudon",
@@ -8373,7 +9324,32 @@
       "solar_beam",
       "fire_punch",
       "precipice_blades"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "groudon_primal": {
+    "name": "Groudon (Primal)",
+    "types": [
+      "fire",
+      "ground"
+    ],
+    "base_stats": {
+      "attack": 353,
+      "defense": 268,
+      "hp": 218
+    },
+    "fast_moves": [
+      "dragon_tail",
+      "mud_shot"
+    ],
+    "charged_moves": [
+      "earthquake",
+      "fire_blast",
+      "fire_punch",
+      "precipice_blades",
+      "solar_beam"
+    ],
+    "max_mega_level": 3
   },
   "grovyle": {
     "name": "Grovyle",
@@ -8393,7 +9369,8 @@
       "aerial_ace",
       "grass_knot",
       "leaf_blade"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "growlithe": {
     "name": "Growlithe",
@@ -8413,7 +9390,8 @@
       "body_slam",
       "flame_wheel",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "growlithe_hisuian": {
     "name": "Growlithe (Hisuian)",
@@ -8454,7 +9432,8 @@
       "x_scissor",
       "vice_grip",
       "crunch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "grumpig": {
     "name": "Grumpig",
@@ -8476,7 +9455,8 @@
       "psychic",
       "shadow_ball",
       "dynamic_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "gulpin": {
     "name": "Gulpin",
@@ -8536,7 +9516,8 @@
       "low_sweep",
       "brick_break",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "guzzlord": {
     "name": "Guzzlord",
@@ -8584,7 +9565,35 @@
       "outrage",
       "twister",
       "aqua_tail"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "gyarados_mega": {
+    "name": "Gyarados (Mega)",
+    "types": [
+      "water",
+      "dark"
+    ],
+    "base_stats": {
+      "attack": 292,
+      "defense": 247,
+      "hp": 216
+    },
+    "fast_moves": [
+      "bite",
+      "dragon_breath",
+      "dragon_tail",
+      "waterfall"
+    ],
+    "charged_moves": [
+      "aqua_tail",
+      "crunch",
+      "dragon_pulse",
+      "hydro_pump",
+      "outrage",
+      "twister"
+    ],
+    "max_mega_level": 3
   },
   "hakamo_o": {
     "name": "Hakamo-o",
@@ -8646,8 +9655,10 @@
       "dynamic_punch",
       "heavy_slam",
       "super_power",
-      "upper_hand"
-    ]
+      "upper_hand",
+      "chilling_water"
+    ],
+    "shadow_eligible": true
   },
   "hatenna": {
     "name": "Hatenna",
@@ -8734,7 +9745,8 @@
       "shadow_punch",
       "sludge_bomb",
       "ice_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hawlucha": {
     "name": "Hawlucha",
@@ -8778,7 +9790,8 @@
       "night_slash",
       "earthquake",
       "breaking_swipe"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "heatmor": {
     "name": "Heatmor",
@@ -8822,7 +9835,8 @@
       "flamethrower",
       "earth_power",
       "magma_storm"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "heliolisk": {
     "name": "Heliolisk",
@@ -8846,7 +9860,8 @@
       "thunderbolt",
       "grass_knot",
       "breaking_swipe"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "helioptile": {
     "name": "Helioptile",
@@ -8867,7 +9882,8 @@
       "parabolic_charge",
       "bulldoze",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "heracross": {
     "name": "Heracross",
@@ -8893,6 +9909,32 @@
       "upper_hand",
       "rock_tomb"
     ]
+  },
+  "heracross_mega": {
+    "name": "Heracross (Mega)",
+    "types": [
+      "bug",
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 334,
+      "defense": 223,
+      "hp": 190
+    },
+    "fast_moves": [
+      "counter",
+      "fury_cutter",
+      "struggle_bug"
+    ],
+    "charged_moves": [
+      "close_combat",
+      "earthquake",
+      "megahorn",
+      "rock_blast",
+      "rock_tomb",
+      "upper_hand"
+    ],
+    "max_mega_level": 3
   },
   "herdier": {
     "name": "Herdier",
@@ -8934,7 +9976,8 @@
       "body_slam",
       "dig",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hippowdon": {
     "name": "Hippowdon",
@@ -8960,7 +10003,8 @@
       "earth_power",
       "weather_ball_rock",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hitmonchan": {
     "name": "Hitmonchan",
@@ -8984,7 +10028,8 @@
       "ice_punch",
       "thunder_punch",
       "power_up_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hitmonlee": {
     "name": "Hitmonlee",
@@ -9008,7 +10053,8 @@
       "stomp",
       "stone_edge",
       "blaze_kick"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hitmontop": {
     "name": "Hitmontop",
@@ -9029,7 +10075,8 @@
       "gyro_ball",
       "stone_edge",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ho_oh": {
     "name": "Ho-Oh",
@@ -9069,7 +10116,8 @@
       "solar_beam",
       "earthquake",
       "sacred_fire"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "honchkrow": {
     "name": "Honchkrow",
@@ -9091,7 +10139,8 @@
       "dark_pulse",
       "psychic",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "honedge": {
     "name": "Honedge",
@@ -9174,7 +10223,8 @@
       "aerial_ace",
       "night_shade",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hoppip": {
     "name": "Hoppip",
@@ -9195,7 +10245,8 @@
       "dazzling_gleam",
       "grass_knot",
       "seed_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "horsea": {
     "name": "Horsea",
@@ -9215,7 +10266,8 @@
       "bubble_beam",
       "dragon_pulse",
       "flash_cannon"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "houndoom": {
     "name": "Houndoom",
@@ -9239,7 +10291,34 @@
       "flamethrower",
       "foul_play",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "houndoom_mega": {
+    "name": "Houndoom (Mega)",
+    "types": [
+      "dark",
+      "fire"
+    ],
+    "base_stats": {
+      "attack": 289,
+      "defense": 194,
+      "hp": 181
+    },
+    "fast_moves": [
+      "fire_fang",
+      "incinerate",
+      "snarl"
+    ],
+    "charged_moves": [
+      "crunch",
+      "fire_blast",
+      "flamethrower",
+      "foul_play",
+      "trailblaze"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "dark_pulse_plus"
   },
   "houndour": {
     "name": "Houndour",
@@ -9260,7 +10339,8 @@
       "crunch",
       "dark_pulse",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "houndstone": {
     "name": "Houndstone",
@@ -9346,7 +10426,8 @@
       "flash_cannon",
       "brutal_swing",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "hypno": {
     "name": "Hypno",
@@ -9371,7 +10452,8 @@
       "fire_punch",
       "ice_punch",
       "thunder_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "igglybuff": {
     "name": "Igglybuff",
@@ -9526,7 +10608,8 @@
       "flamethrower",
       "solar_beam",
       "blast_burn"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "inkay": {
     "name": "Inkay",
@@ -9547,7 +10630,8 @@
     "charged_moves": [
       "psybeam",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "inteleon": {
     "name": "Inteleon",
@@ -9590,7 +10674,8 @@
       "power_whip",
       "sludge_bomb",
       "solar_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "jangmo_o": {
     "name": "Jangmo-o",
@@ -9721,7 +10806,8 @@
       "cross_poison",
       "bug_buzz",
       "discharge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "jumpluff": {
     "name": "Jumpluff",
@@ -9745,7 +10831,8 @@
       "aerial_ace",
       "solar_beam",
       "acrobatics"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "jynx": {
     "name": "Jynx",
@@ -9790,7 +10877,8 @@
       "ancient_power",
       "aqua_jet",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kabutops": {
     "name": "Kabutops",
@@ -9814,7 +10902,8 @@
       "stone_edge",
       "water_pulse",
       "aqua_jet"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kadabra": {
     "name": "Kadabra",
@@ -9834,7 +10923,8 @@
       "dazzling_gleam",
       "psybeam",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kakuna": {
     "name": "Kakuna",
@@ -9853,7 +10943,8 @@
     ],
     "charged_moves": [
       "struggle"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kangaskhan": {
     "name": "Kangaskhan",
@@ -9878,6 +10969,30 @@
       "power_up_punch"
     ]
   },
+  "kangaskhan_mega": {
+    "name": "Kangaskhan (Mega)",
+    "types": [
+      "normal"
+    ],
+    "base_stats": {
+      "attack": 246,
+      "defense": 210,
+      "hp": 233
+    },
+    "fast_moves": [
+      "low_kick",
+      "mud_slap"
+    ],
+    "charged_moves": [
+      "brick_break",
+      "crunch",
+      "earthquake",
+      "outrage",
+      "power_up_punch",
+      "stomp"
+    ],
+    "max_mega_level": 3
+  },
   "karrablast": {
     "name": "Karrablast",
     "types": [
@@ -9897,7 +11012,8 @@
       "x_scissor",
       "drill_run",
       "aerial_ace"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kartana": {
     "name": "Kartana",
@@ -10064,7 +11180,8 @@
       "octazooka",
       "swift",
       "surf"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kingler": {
     "name": "Kingler",
@@ -10087,7 +11204,8 @@
       "x_scissor",
       "crabhammer",
       "razor_shell"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kirlia": {
     "name": "Kirlia",
@@ -10111,7 +11229,8 @@
       "shadow_sneak",
       "draining_kiss",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "klang": {
     "name": "Klang",
@@ -10261,7 +11380,8 @@
       "dark_pulse",
       "sludge",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "komala": {
     "name": "Komala",
@@ -10328,7 +11448,8 @@
       "vice_grip",
       "water_pulse",
       "razor_shell"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "kricketot": {
     "name": "Kricketot",
@@ -10452,7 +11573,31 @@
       "surf",
       "origin_pulse",
       "avalanche"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "kyogre_primal": {
+    "name": "Kyogre (Primal)",
+    "types": [
+      "water"
+    ],
+    "base_stats": {
+      "attack": 353,
+      "defense": 268,
+      "hp": 218
+    },
+    "fast_moves": [
+      "waterfall"
+    ],
+    "charged_moves": [
+      "avalanche",
+      "blizzard",
+      "hydro_pump",
+      "origin_pulse",
+      "surf",
+      "thunder"
+    ],
+    "max_mega_level": 3
   },
   "kyurem": {
     "name": "Kyurem",
@@ -10546,7 +11691,8 @@
       "heavy_slam",
       "rock_slide",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lampent": {
     "name": "Lampent",
@@ -10567,7 +11713,8 @@
       "energy_ball",
       "flame_burst",
       "heat_wave"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "landorus_incarnate": {
     "name": "Landorus (Incarnate)",
@@ -10589,7 +11736,8 @@
       "outrage",
       "rock_slide",
       "focus_blast"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "landorus_therian": {
     "name": "Landorus (Therian)",
@@ -10662,7 +11810,8 @@
       "surf",
       "skull_bash",
       "sparkling_aria"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "larvesta": {
     "name": "Larvesta",
@@ -10704,7 +11853,8 @@
       "ancient_power",
       "crunch",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "latias": {
     "name": "Latias",
@@ -10728,7 +11878,33 @@
       "thunder",
       "mist_ball",
       "aura_sphere"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "latias_mega": {
+    "name": "Latias (Mega)",
+    "types": [
+      "dragon",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 289,
+      "defense": 297,
+      "hp": 190
+    },
+    "fast_moves": [
+      "charm",
+      "dragon_breath",
+      "zen_headbutt"
+    ],
+    "charged_moves": [
+      "aura_sphere",
+      "mist_ball",
+      "outrage",
+      "psychic",
+      "thunder"
+    ],
+    "max_mega_level": 3
   },
   "latios": {
     "name": "Latios",
@@ -10751,7 +11927,32 @@
       "solar_beam",
       "luster_purge",
       "aura_sphere"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "latios_mega": {
+    "name": "Latios (Mega)",
+    "types": [
+      "dragon",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 335,
+      "defense": 241,
+      "hp": 190
+    },
+    "fast_moves": [
+      "dragon_breath",
+      "zen_headbutt"
+    ],
+    "charged_moves": [
+      "aura_sphere",
+      "dragon_claw",
+      "luster_purge",
+      "psychic",
+      "solar_beam"
+    ],
+    "max_mega_level": 3
   },
   "leafeon": {
     "name": "Leafeon",
@@ -10841,7 +12042,8 @@
       "silver_wind",
       "dynamic_punch",
       "acrobatics"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ledyba": {
     "name": "Ledyba",
@@ -10862,7 +12064,8 @@
       "aerial_ace",
       "silver_wind",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lickilicky": {
     "name": "Lickilicky",
@@ -10928,7 +12131,8 @@
       "play_rough",
       "dark_pulse",
       "payback"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lileep": {
     "name": "Lileep",
@@ -10950,7 +12154,8 @@
       "ancient_power",
       "grass_knot",
       "mirror_coat"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lilligant": {
     "name": "Lilligant",
@@ -11072,7 +12277,8 @@
       "dig",
       "body_slam",
       "gunk_shot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "litleo": {
     "name": "Litleo",
@@ -11094,7 +12300,8 @@
     "charged_moves": [
       "flame_charge",
       "flamethrower",
-      "crunch"
+      "crunch",
+      "swift"
     ]
   },
   "litten": {
@@ -11137,7 +12344,8 @@
       "flame_burst",
       "heat_wave",
       "mystical_fire"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lokix": {
     "name": "Lokix",
@@ -11208,6 +12416,32 @@
       "shadow_ball"
     ]
   },
+  "lopunny_mega": {
+    "name": "Lopunny (Mega)",
+    "types": [
+      "normal",
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 282,
+      "defense": 214,
+      "hp": 163
+    },
+    "fast_moves": [
+      "double_kick",
+      "low_kick",
+      "pound"
+    ],
+    "charged_moves": [
+      "fire_punch",
+      "focus_blast",
+      "hyper_beam",
+      "shadow_ball",
+      "thunder_punch",
+      "triple_axel"
+    ],
+    "max_mega_level": 3
+  },
   "lotad": {
     "name": "Lotad",
     "types": [
@@ -11247,7 +12481,8 @@
       "disarming_voice",
       "flamethrower",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lucario": {
     "name": "Lucario",
@@ -11275,6 +12510,34 @@
       "thunder_punch",
       "meteor_mash"
     ]
+  },
+  "lucario_mega": {
+    "name": "Lucario (Mega)",
+    "types": [
+      "fighting",
+      "steel"
+    ],
+    "base_stats": {
+      "attack": 310,
+      "defense": 175,
+      "hp": 172
+    },
+    "fast_moves": [
+      "bullet_punch",
+      "counter",
+      "force_palm"
+    ],
+    "charged_moves": [
+      "aura_sphere",
+      "blaze_kick",
+      "close_combat",
+      "flash_cannon",
+      "meteor_mash",
+      "power_up_punch",
+      "shadow_ball",
+      "thunder_punch"
+    ],
+    "max_mega_level": 3
   },
   "ludicolo": {
     "name": "Ludicolo",
@@ -11325,7 +12588,8 @@
       "aeroblast",
       "fly",
       "earth_power"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lumineon": {
     "name": "Lumineon",
@@ -11416,7 +12680,8 @@
       "super_power",
       "x_scissor",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "luvdisc": {
     "name": "Luvdisc",
@@ -11456,7 +12721,8 @@
       "crunch",
       "thunderbolt",
       "wild_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "luxray": {
     "name": "Luxray",
@@ -11493,7 +12759,8 @@
       "hyper_beam",
       "wild_charge",
       "psychic_fangs"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "lycanroc_dusk": {
     "name": "Lycanroc (Dusk)",
@@ -11603,7 +12870,8 @@
       "stone_edge",
       "submission",
       "payback"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "machoke": {
     "name": "Machoke",
@@ -11624,7 +12892,8 @@
       "cross_chop",
       "dynamic_punch",
       "submission"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "machop": {
     "name": "Machop",
@@ -11645,7 +12914,8 @@
       "brick_break",
       "cross_chop",
       "low_sweep"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "magby": {
     "name": "Magby",
@@ -11706,7 +12976,8 @@
     ],
     "charged_moves": [
       "struggle"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "magmar": {
     "name": "Magmar",
@@ -11727,7 +12998,8 @@
       "fire_punch",
       "flamethrower",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "magmortar": {
     "name": "Magmortar",
@@ -11750,7 +13022,8 @@
       "psychic",
       "thunderbolt",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "magnemite": {
     "name": "Magnemite",
@@ -11773,7 +13046,8 @@
       "discharge",
       "magnet_bomb",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "magneton": {
     "name": "Magneton",
@@ -11798,7 +13072,8 @@
       "flash_cannon",
       "magnet_bomb",
       "zap_cannon"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "magnezone": {
     "name": "Magnezone",
@@ -11823,7 +13098,8 @@
       "zap_cannon",
       "mirror_shot",
       "magnet_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "makuhita": {
     "name": "Makuhita",
@@ -11844,7 +13120,8 @@
       "heavy_slam",
       "low_sweep",
       "upper_hand"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "malamar": {
     "name": "Malamar",
@@ -11867,7 +13144,33 @@
       "foul_play",
       "super_power",
       "hyper_beam"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "malamar_mega": {
+    "name": "Malamar (Mega)",
+    "types": [
+      "dark",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 208,
+      "defense": 222,
+      "hp": 200
+    },
+    "fast_moves": [
+      "peck",
+      "psycho_cut",
+      "psywave"
+    ],
+    "charged_moves": [
+      "foul_play",
+      "hyper_beam",
+      "psybeam",
+      "super_power"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "psybeam_plus"
   },
   "mamoswine": {
     "name": "Mamoswine",
@@ -11891,7 +13194,8 @@
       "ancient_power",
       "high_horsepower",
       "icicle_spear"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "mandibuzz": {
     "name": "Mandibuzz",
@@ -11936,7 +13240,33 @@
       "wild_charge",
       "overheat",
       "psychic_fangs"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "manectric_mega": {
+    "name": "Manectric (Mega)",
+    "types": [
+      "electric"
+    ],
+    "base_stats": {
+      "attack": 286,
+      "defense": 179,
+      "hp": 172
+    },
+    "fast_moves": [
+      "charge_beam",
+      "snarl",
+      "thunder_fang"
+    ],
+    "charged_moves": [
+      "flame_burst",
+      "overheat",
+      "psychic_fangs",
+      "thunder",
+      "wild_charge"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "discharge_plus"
   },
   "mankey": {
     "name": "Mankey",
@@ -11956,7 +13286,8 @@
       "brick_break",
       "cross_chop",
       "low_sweep"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "mantine": {
     "name": "Mantine",
@@ -12063,7 +13394,8 @@
       "discharge",
       "thunderbolt",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "marill": {
     "name": "Marill",
@@ -12105,7 +13437,8 @@
       "dig",
       "earthquake",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "marowak_alolan": {
     "name": "Marowak (Alolan)",
@@ -12129,7 +13462,8 @@
       "shadow_ball",
       "flame_wheel",
       "shadow_bone"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "marshadow": {
     "name": "Marshadow",
@@ -12175,7 +13509,8 @@
       "mud_bomb",
       "sludge",
       "surf"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "maschiff": {
     "name": "Maschiff",
@@ -12264,7 +13599,34 @@
       "play_rough",
       "vice_grip",
       "power_up_punch"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "mawile_mega": {
+    "name": "Mawile (Mega)",
+    "types": [
+      "steel",
+      "fairy"
+    ],
+    "base_stats": {
+      "attack": 188,
+      "defense": 217,
+      "hp": 137
+    },
+    "fast_moves": [
+      "astonish",
+      "bite",
+      "fairy_wind",
+      "fire_fang",
+      "ice_fang"
+    ],
+    "charged_moves": [
+      "iron_head",
+      "play_rough",
+      "power_up_punch",
+      "vice_grip"
+    ],
+    "max_mega_level": 3
   },
   "medicham": {
     "name": "Medicham",
@@ -12287,6 +13649,29 @@
       "psychic",
       "power_up_punch"
     ]
+  },
+  "medicham_mega": {
+    "name": "Medicham (Mega)",
+    "types": [
+      "fighting",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 205,
+      "defense": 179,
+      "hp": 155
+    },
+    "fast_moves": [
+      "counter",
+      "psycho_cut"
+    ],
+    "charged_moves": [
+      "dynamic_punch",
+      "ice_punch",
+      "power_up_punch",
+      "psychic"
+    ],
+    "max_mega_level": 3
   },
   "meditite": {
     "name": "Meditite",
@@ -12329,7 +13714,8 @@
       "frenzy_plant",
       "petal_blizzard",
       "solar_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "melmetal": {
     "name": "Melmetal",
@@ -12478,7 +13864,8 @@
       "dark_pulse",
       "foul_play",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "meowth_alolan": {
     "name": "Meowth (Alolan)",
@@ -12565,7 +13952,33 @@
       "flash_cannon",
       "meteor_mash",
       "psychic"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "metagross_mega": {
+    "name": "Metagross (Mega)",
+    "types": [
+      "steel",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 300,
+      "defense": 289,
+      "hp": 190
+    },
+    "fast_moves": [
+      "bullet_punch",
+      "fury_cutter",
+      "shadow_claw",
+      "zen_headbutt"
+    ],
+    "charged_moves": [
+      "earthquake",
+      "flash_cannon",
+      "meteor_mash",
+      "psychic"
+    ],
+    "max_mega_level": 3
   },
   "metang": {
     "name": "Metang",
@@ -12587,7 +14000,8 @@
       "gyro_ball",
       "psychic",
       "psyshock"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "metapod": {
     "name": "Metapod",
@@ -12605,7 +14019,8 @@
     ],
     "charged_moves": [
       "struggle"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "mew": {
     "name": "Mew",
@@ -12685,7 +14100,8 @@
       "shadow_ball",
       "thunderbolt",
       "psystrike"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "mewtwo_armored": {
     "name": "Mewtwo (Armored)",
@@ -12708,6 +14124,63 @@
       "future_sight",
       "psystrike"
     ]
+  },
+  "mewtwo_mega_x": {
+    "name": "Mewtwo (Mega X)",
+    "types": [
+      "psychic",
+      "fighting"
+    ],
+    "base_stats": {
+      "attack": 399,
+      "defense": 215,
+      "hp": 228
+    },
+    "fast_moves": [
+      "confusion",
+      "counter",
+      "psycho_cut"
+    ],
+    "charged_moves": [
+      "flamethrower",
+      "focus_blast",
+      "hyper_beam",
+      "ice_beam",
+      "psychic",
+      "psystrike",
+      "shadow_ball",
+      "thunderbolt"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "dynamic_punch_plus"
+  },
+  "mewtwo_mega_y": {
+    "name": "Mewtwo (Mega Y)",
+    "types": [
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 413,
+      "defense": 223,
+      "hp": 228
+    },
+    "fast_moves": [
+      "confusion",
+      "counter",
+      "psycho_cut"
+    ],
+    "charged_moves": [
+      "flamethrower",
+      "focus_blast",
+      "hyper_beam",
+      "ice_beam",
+      "psychic",
+      "psystrike",
+      "shadow_ball",
+      "thunderbolt"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "future_sight_plus"
   },
   "mienfoo": {
     "name": "Mienfoo",
@@ -12776,7 +14249,8 @@
       "crunch",
       "play_rough",
       "poison_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "milotic": {
     "name": "Milotic",
@@ -12798,7 +14272,8 @@
       "surf",
       "wrap",
       "aqua_tail"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "miltank": {
     "name": "Miltank",
@@ -13010,7 +14485,8 @@
       "dark_pulse",
       "ominous_wind",
       "shadow_sneak"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "mismagius": {
     "name": "Mismagius",
@@ -13033,7 +14509,8 @@
       "dazzling_gleam",
       "shadow_ball",
       "mystical_fire"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "moltres": {
     "name": "Moltres",
@@ -13057,7 +14534,8 @@
       "sky_attack",
       "ancient_power",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "moltres_galarian": {
     "name": "Moltres (Galarian)",
@@ -13100,7 +14578,8 @@
       "flame_wheel",
       "flamethrower",
       "low_sweep"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "morelull": {
     "name": "Morelull",
@@ -13327,7 +14806,8 @@
       "dig",
       "sludge",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "mudsdale": {
     "name": "Mudsdale",
@@ -13372,7 +14852,8 @@
       "sludge_wave",
       "thunder_punch",
       "acid_spray"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "muk_alolan": {
     "name": "Muk (Alolan)",
@@ -13397,7 +14878,8 @@
       "acid_spray",
       "brutal_swing",
       "ice_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "munchlax": {
     "name": "Munchlax",
@@ -13458,7 +14940,8 @@
       "dark_pulse",
       "drill_peck",
       "foul_play"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "musharna": {
     "name": "Musharna",
@@ -13562,7 +15045,8 @@
       "drill_peck",
       "night_shade",
       "psyshock"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "necrozma": {
     "name": "Necrozma",
@@ -13679,7 +15163,8 @@
       "earth_power",
       "sand_tomb",
       "avalanche"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nidoqueen": {
     "name": "Nidoqueen",
@@ -13704,7 +15189,8 @@
       "stone_edge",
       "earth_power",
       "poison_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nidoran_female": {
     "name": "Nidoran Female",
@@ -13724,7 +15210,8 @@
       "body_slam",
       "poison_fang",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nidoran_male": {
     "name": "Nidoran Male",
@@ -13744,7 +15231,8 @@
       "body_slam",
       "horn_attack",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nidorina": {
     "name": "Nidorina",
@@ -13765,7 +15253,8 @@
       "poison_fang",
       "sludge_bomb",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nidorino": {
     "name": "Nidorino",
@@ -13786,7 +15275,8 @@
       "horn_attack",
       "sludge_bomb",
       "ice_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nihilego": {
     "name": "Nihilego",
@@ -13857,7 +15347,8 @@
       "weather_ball_fire",
       "scorching_sands",
       "energy_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ninetales_alolan": {
     "name": "Ninetales (Alolan)",
@@ -13882,7 +15373,8 @@
       "psyshock",
       "weather_ball_ice",
       "chilling_water"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ninjask": {
     "name": "Ninjask",
@@ -13925,7 +15417,8 @@
       "psychic",
       "sky_attack",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "noibat": {
     "name": "Noibat",
@@ -13946,7 +15439,8 @@
       "dragon_pulse",
       "air_cutter",
       "heat_wave"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "noivern": {
     "name": "Noivern",
@@ -13969,7 +15463,8 @@
       "heat_wave",
       "psychic",
       "boomburst"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nosepass": {
     "name": "Nosepass",
@@ -13989,7 +15484,8 @@
       "rock_blast",
       "rock_slide",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "numel": {
     "name": "Numel",
@@ -14010,7 +15506,8 @@
       "bulldoze",
       "heat_wave",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nuzleaf": {
     "name": "Nuzleaf",
@@ -14031,7 +15528,8 @@
       "foul_play",
       "grass_knot",
       "leaf_blade"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "nymble": {
     "name": "Nymble",
@@ -14074,7 +15572,8 @@
       "hyper_beam",
       "gunk_shot",
       "obstruct"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "octillery": {
     "name": "Octillery",
@@ -14118,7 +15617,8 @@
       "moonblast",
       "seed_bomb",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "oinkologne": {
     "name": "Oinkologne",
@@ -14183,7 +15683,8 @@
       "bubble_beam",
       "rock_blast",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "omastar": {
     "name": "Omastar",
@@ -14205,8 +15706,10 @@
       "ancient_power",
       "hydro_pump",
       "rock_blast",
-      "rock_slide"
-    ]
+      "rock_slide",
+      "scald"
+    ],
+    "shadow_eligible": true
   },
   "onix": {
     "name": "Onix",
@@ -14230,7 +15733,8 @@
       "sand_tomb",
       "stone_edge",
       "breaking_swipe"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "oranguru": {
     "name": "Oranguru",
@@ -14400,7 +15904,8 @@
       "aqua_tail",
       "water_pulse",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "overqwil": {
     "name": "Overqwil",
@@ -14466,7 +15971,8 @@
       "fire_blast",
       "hydro_pump",
       "aqua_tail"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "palkia_origin": {
     "name": "Palkia (Origin)",
@@ -14511,8 +16017,10 @@
       "sand_tomb",
       "shadow_ball",
       "earth_power",
-      "scorching_sands"
-    ]
+      "scorching_sands",
+      "chilling_water"
+    ],
+    "shadow_eligible": true
   },
   "palpitoad": {
     "name": "Palpitoad",
@@ -14553,7 +16061,8 @@
       "low_sweep",
       "crunch",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pangoro": {
     "name": "Pangoro",
@@ -14577,7 +16086,8 @@
       "night_slash",
       "iron_head",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "panpour": {
     "name": "Panpour",
@@ -14723,7 +16233,8 @@
       "dig",
       "hyper_fang",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pawmi": {
     "name": "Pawmi",
@@ -14881,7 +16392,8 @@
       "play_rough",
       "power_gem",
       "payback"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "persian_alolan": {
     "name": "Persian (Alolan)",
@@ -14958,7 +16470,8 @@
       "bulldoze",
       "rock_slide",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "phantump": {
     "name": "Phantump",
@@ -14979,7 +16492,8 @@
       "seed_bomb",
       "shadow_ball",
       "foul_play"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pheromosa": {
     "name": "Pheromosa",
@@ -15048,7 +16562,36 @@
       "feather_dance",
       "heat_wave",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "pidgeot_mega": {
+    "name": "Pidgeot (Mega)",
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 280,
+      "defense": 175,
+      "hp": 195
+    },
+    "fast_moves": [
+      "air_slash",
+      "gust",
+      "steel_wing",
+      "wing_attack"
+    ],
+    "charged_moves": [
+      "aerial_ace",
+      "air_cutter",
+      "brave_bird",
+      "feather_dance",
+      "heat_wave",
+      "hurricane",
+      "twister"
+    ],
+    "max_mega_level": 3
   },
   "pidgeotto": {
     "name": "Pidgeotto",
@@ -15069,7 +16612,8 @@
       "aerial_ace",
       "air_cutter",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pidgey": {
     "name": "Pidgey",
@@ -15090,7 +16634,8 @@
       "aerial_ace",
       "air_cutter",
       "twister"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pidove": {
     "name": "Pidove",
@@ -15111,7 +16656,8 @@
       "heat_wave",
       "aerial_ace",
       "air_cutter"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pignite": {
     "name": "Pignite",
@@ -15132,7 +16678,8 @@
       "flame_charge",
       "flamethrower",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pikachu": {
     "name": "Pikachu",
@@ -15344,7 +16891,8 @@
       "drill_peck",
       "aerial_ace",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "piloswine": {
     "name": "Piloswine",
@@ -15367,7 +16915,8 @@
       "stone_edge",
       "high_horsepower",
       "icicle_spear"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pineco": {
     "name": "Pineco",
@@ -15387,7 +16936,8 @@
       "gyro_ball",
       "rock_tomb",
       "sand_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pinsir": {
     "name": "Pinsir",
@@ -15410,7 +16960,33 @@
       "vice_grip",
       "x_scissor",
       "super_power"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "pinsir_mega": {
+    "name": "Pinsir (Mega)",
+    "types": [
+      "bug",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 305,
+      "defense": 231,
+      "hp": 163
+    },
+    "fast_moves": [
+      "bug_bite",
+      "fury_cutter",
+      "rock_smash"
+    ],
+    "charged_moves": [
+      "close_combat",
+      "submission",
+      "super_power",
+      "vice_grip",
+      "x_scissor"
+    ],
+    "max_mega_level": 3
   },
   "piplup": {
     "name": "Piplup",
@@ -15430,7 +17006,8 @@
       "bubble_beam",
       "drill_peck",
       "icy_wind"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "plusle": {
     "name": "Plusle",
@@ -15495,7 +17072,8 @@
       "weather_ball_water",
       "ice_beam",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "poliwag": {
     "name": "Poliwag",
@@ -15515,7 +17093,8 @@
       "body_slam",
       "bubble_beam",
       "mud_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "poliwhirl": {
     "name": "Poliwhirl",
@@ -15536,7 +17115,8 @@
       "mud_bomb",
       "scald",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "poliwrath": {
     "name": "Poliwrath",
@@ -15563,7 +17143,8 @@
       "power_up_punch",
       "scald",
       "icy_wind"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "poltchageist": {
     "name": "Poltchageist",
@@ -15626,7 +17207,8 @@
       "flame_charge",
       "flame_wheel",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ponyta_galarian": {
     "name": "Ponyta (Galarian)",
@@ -15666,7 +17248,8 @@
       "crunch",
       "dig",
       "poison_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "popplio": {
     "name": "Popplio",
@@ -15727,7 +17310,8 @@
       "signal_beam",
       "solar_beam",
       "zap_cannon"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "porygon2": {
     "name": "Porygon2",
@@ -15764,7 +17348,8 @@
       "solar_beam",
       "zap_cannon",
       "tri_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "porygon_z": {
     "name": "Porygon-Z",
@@ -15802,7 +17387,8 @@
       "solar_beam",
       "zap_cannon",
       "tri_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "primarina": {
     "name": "Primarina",
@@ -15850,7 +17436,8 @@
       "night_slash",
       "ice_punch",
       "rage_fist"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "prinplup": {
     "name": "Prinplup",
@@ -15870,7 +17457,8 @@
       "bubble_beam",
       "hydro_pump",
       "icy_wind"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "probopass": {
     "name": "Probopass",
@@ -15892,7 +17480,8 @@
       "rock_slide",
       "thunderbolt",
       "zap_cannon"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "psyduck": {
     "name": "Psyduck",
@@ -15912,7 +17501,8 @@
       "aqua_tail",
       "cross_chop",
       "psybeam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pumpkaboo_average": {
     "name": "Pumpkaboo (Average)",
@@ -16017,7 +17607,8 @@
       "ancient_power",
       "crunch",
       "dig"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "purrloin": {
     "name": "Purrloin",
@@ -16037,7 +17628,8 @@
       "night_slash",
       "play_rough",
       "dark_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "purugly": {
     "name": "Purugly",
@@ -16057,7 +17649,8 @@
       "aerial_ace",
       "play_rough",
       "thunder"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "pyroar": {
     "name": "Pyroar",
@@ -16080,7 +17673,8 @@
       "flame_charge",
       "solar_beam",
       "dark_pulse",
-      "overheat"
+      "overheat",
+      "swift"
     ]
   },
   "quagsire": {
@@ -16106,7 +17700,8 @@
       "mud_bomb",
       "aqua_tail",
       "drain_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "quaquaval": {
     "name": "Quaquaval",
@@ -16191,7 +17786,8 @@
       "dig",
       "flame_charge",
       "flamethrower"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "quilladin": {
     "name": "Quilladin",
@@ -16211,7 +17807,8 @@
       "gyro_ball",
       "energy_ball",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "qwilfish": {
     "name": "Qwilfish",
@@ -16236,7 +17833,8 @@
       "fell_stinger",
       "scald",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "qwilfish_hisuian": {
     "name": "Qwilfish (Hisuian)",
@@ -16334,6 +17932,64 @@
       "volt_tackle"
     ]
   },
+  "raichu_mega_x": {
+    "name": "Raichu (Mega X)",
+    "types": [
+      "electric"
+    ],
+    "base_stats": {
+      "attack": 277,
+      "defense": 203,
+      "hp": 155
+    },
+    "fast_moves": [
+      "charm",
+      "spark",
+      "thunder_shock",
+      "volt_switch"
+    ],
+    "charged_moves": [
+      "brick_break",
+      "skull_bash",
+      "surf",
+      "thunder",
+      "thunder_punch",
+      "trailblaze",
+      "volt_tackle",
+      "wild_charge"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "volt_tackle_plus"
+  },
+  "raichu_mega_y": {
+    "name": "Raichu (Mega Y)",
+    "types": [
+      "electric"
+    ],
+    "base_stats": {
+      "attack": 339,
+      "defense": 157,
+      "hp": 155
+    },
+    "fast_moves": [
+      "charm",
+      "spark",
+      "thunder_shock",
+      "volt_switch"
+    ],
+    "charged_moves": [
+      "brick_break",
+      "skull_bash",
+      "surf",
+      "thunder",
+      "thunder_punch",
+      "trailblaze",
+      "volt_tackle",
+      "wild_charge"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "zap_cannon_plus"
+  },
   "raikou": {
     "name": "Raikou",
     "types": [
@@ -16354,7 +18010,8 @@
       "thunderbolt",
       "wild_charge",
       "aura_sphere"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ralts": {
     "name": "Ralts",
@@ -16375,7 +18032,8 @@
       "disarming_voice",
       "psyshock",
       "shadow_sneak"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rampardos": {
     "name": "Rampardos",
@@ -16395,7 +18053,8 @@
       "flamethrower",
       "outrage",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rapidash": {
     "name": "Rapidash",
@@ -16420,7 +18079,8 @@
       "flame_charge",
       "scorching_sands",
       "wild_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rapidash_galarian": {
     "name": "Rapidash (Galarian)",
@@ -16465,7 +18125,8 @@
       "dig",
       "hyper_beam",
       "hyper_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "raticate_alolan": {
     "name": "Raticate (Alolan)",
@@ -16486,7 +18147,8 @@
       "crunch",
       "hyper_beam",
       "hyper_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rattata": {
     "name": "Rattata",
@@ -16506,7 +18168,8 @@
       "body_slam",
       "dig",
       "hyper_fang"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rattata_alolan": {
     "name": "Rattata (Alolan)",
@@ -16527,7 +18190,8 @@
       "crunch",
       "hyper_fang",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rayquaza": {
     "name": "Rayquaza",
@@ -16553,6 +18217,31 @@
       "dragon_ascent"
     ]
   },
+  "rayquaza_mega": {
+    "name": "Rayquaza (Mega)",
+    "types": [
+      "dragon",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 377,
+      "defense": 210,
+      "hp": 227
+    },
+    "fast_moves": [
+      "air_slash",
+      "dragon_tail"
+    ],
+    "charged_moves": [
+      "aerial_ace",
+      "ancient_power",
+      "breaking_swipe",
+      "dragon_ascent",
+      "hurricane",
+      "outrage"
+    ],
+    "max_mega_level": 3
+  },
   "regice": {
     "name": "Regice",
     "types": [
@@ -16572,8 +18261,10 @@
       "blizzard",
       "earthquake",
       "focus_blast",
-      "thunder"
-    ]
+      "thunder",
+      "ice_beam"
+    ],
+    "shadow_eligible": true
   },
   "regidrago": {
     "name": "Regidrago",
@@ -16654,7 +18345,8 @@
       "focus_blast",
       "thunder",
       "crush_grip"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "regirock": {
     "name": "Regirock",
@@ -16675,8 +18367,10 @@
       "focus_blast",
       "stone_edge",
       "zap_cannon",
-      "earthquake"
-    ]
+      "earthquake",
+      "meteor_beam"
+    ],
+    "shadow_eligible": true
   },
   "registeel": {
     "name": "Registeel",
@@ -16698,7 +18392,8 @@
       "focus_blast",
       "hyper_beam",
       "zap_cannon"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "relicanth": {
     "name": "Relicanth",
@@ -16762,7 +18457,8 @@
       "draco_meteor",
       "stone_edge",
       "fusion_flare"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "reuniclus": {
     "name": "Reuniclus",
@@ -16799,7 +18495,8 @@
       "shadow_ball",
       "thunder",
       "psyshock"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "revavroom": {
     "name": "Revavroom",
@@ -16845,7 +18542,8 @@
       "stone_edge",
       "surf",
       "breaking_swipe"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rhyhorn": {
     "name": "Rhyhorn",
@@ -16866,7 +18564,8 @@
       "bulldoze",
       "horn_attack",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rhyperior": {
     "name": "Rhyperior",
@@ -16892,7 +18591,8 @@
       "rock_wrecker",
       "breaking_swipe",
       "drill_run"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ribombee": {
     "name": "Ribombee",
@@ -16999,7 +18699,8 @@
       "bulldoze",
       "rock_blast",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "rolycoly": {
     "name": "Rolycoly",
@@ -17038,7 +18739,8 @@
     "charged_moves": [
       "sky_attack",
       "payback"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "roselia": {
     "name": "Roselia",
@@ -17303,7 +19005,33 @@
       "shadow_sneak",
       "dazzling_gleam",
       "drain_punch"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "sableye_mega": {
+    "name": "Sableye (Mega)",
+    "types": [
+      "dark",
+      "ghost"
+    ],
+    "base_stats": {
+      "attack": 151,
+      "defense": 216,
+      "hp": 137
+    },
+    "fast_moves": [
+      "feint_attack",
+      "shadow_claw"
+    ],
+    "charged_moves": [
+      "dazzling_gleam",
+      "drain_punch",
+      "foul_play",
+      "power_gem",
+      "shadow_sneak"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "night_shade_plus"
   },
   "salamence": {
     "name": "Salamence",
@@ -17329,7 +19057,35 @@
       "fly",
       "brutal_swing",
       "crunch"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "salamence_mega": {
+    "name": "Salamence (Mega)",
+    "types": [
+      "dragon",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 310,
+      "defense": 251,
+      "hp": 216
+    },
+    "fast_moves": [
+      "bite",
+      "dragon_tail",
+      "fire_fang"
+    ],
+    "charged_moves": [
+      "brutal_swing",
+      "crunch",
+      "draco_meteor",
+      "fire_blast",
+      "fly",
+      "hydro_pump",
+      "outrage"
+    ],
+    "max_mega_level": 3
   },
   "salandit": {
     "name": "Salandit",
@@ -17395,7 +19151,8 @@
       "razor_shell",
       "hydro_cannon",
       "liquidation"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "samurott_hisuian": {
     "name": "Samurott (Hisuian)",
@@ -17483,7 +19240,8 @@
       "rock_slide",
       "rock_tomb",
       "sand_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sandshrew_alolan": {
     "name": "Sandshrew (Alolan)",
@@ -17504,7 +19262,8 @@
       "blizzard",
       "gyro_ball",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sandslash": {
     "name": "Sandslash",
@@ -17527,7 +19286,8 @@
       "rock_tomb",
       "night_slash",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sandslash_alolan": {
     "name": "Sandslash (Alolan)",
@@ -17552,7 +19312,8 @@
       "ice_punch",
       "drill_run",
       "aerial_ace"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sandygast": {
     "name": "Sandygast",
@@ -17575,7 +19336,8 @@
       "shadow_ball",
       "earth_power",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sawk": {
     "name": "Sawk",
@@ -17596,7 +19358,8 @@
       "low_sweep",
       "body_slam",
       "brick_break"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sawsbuck": {
     "name": "Sawsbuck",
@@ -17660,7 +19423,33 @@
       "frenzy_plant",
       "dragon_claw",
       "breaking_swipe"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "sceptile_mega": {
+    "name": "Sceptile (Mega)",
+    "types": [
+      "grass",
+      "dragon"
+    ],
+    "base_stats": {
+      "attack": 320,
+      "defense": 186,
+      "hp": 172
+    },
+    "fast_moves": [
+      "bullet_seed",
+      "fury_cutter"
+    ],
+    "charged_moves": [
+      "aerial_ace",
+      "breaking_swipe",
+      "dragon_claw",
+      "earthquake",
+      "frenzy_plant",
+      "leaf_blade"
+    ],
+    "max_mega_level": 3
   },
   "scizor": {
     "name": "Scizor",
@@ -17682,7 +19471,31 @@
       "night_slash",
       "x_scissor",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "scizor_mega": {
+    "name": "Scizor (Mega)",
+    "types": [
+      "bug",
+      "steel"
+    ],
+    "base_stats": {
+      "attack": 279,
+      "defense": 250,
+      "hp": 172
+    },
+    "fast_moves": [
+      "bullet_punch",
+      "fury_cutter"
+    ],
+    "charged_moves": [
+      "iron_head",
+      "night_slash",
+      "trailblaze",
+      "x_scissor"
+    ],
+    "max_mega_level": 3
   },
   "scolipede": {
     "name": "Scolipede",
@@ -17706,7 +19519,8 @@
       "gyro_ball",
       "x_scissor",
       "aqua_tail"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "scorbunny": {
     "name": "Scorbunny",
@@ -17795,7 +19609,8 @@
       "night_slash",
       "x_scissor",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "seadra": {
     "name": "Seadra",
@@ -17816,7 +19631,8 @@
       "blizzard",
       "dragon_pulse",
       "hydro_pump"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "seaking": {
     "name": "Seaking",
@@ -17861,7 +19677,8 @@
       "body_slam",
       "water_pulse",
       "surf"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "seedot": {
     "name": "Seedot",
@@ -17881,7 +19698,8 @@
       "energy_ball",
       "foul_play",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "seel": {
     "name": "Seel",
@@ -17903,7 +19721,8 @@
       "aqua_tail",
       "aurora_beam",
       "icy_wind"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "seismitoad": {
     "name": "Seismitoad",
@@ -17966,7 +19785,8 @@
       "leaf_tornado",
       "aerial_ace",
       "frenzy_plant"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "servine": {
     "name": "Servine",
@@ -17986,7 +19806,8 @@
       "grass_knot",
       "leaf_tornado",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "seviper": {
     "name": "Seviper",
@@ -18048,7 +19869,30 @@
       "crunch",
       "hydro_pump",
       "poison_fang"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "sharpedo_mega": {
+    "name": "Sharpedo (Mega)",
+    "types": [
+      "water",
+      "dark"
+    ],
+    "base_stats": {
+      "attack": 289,
+      "defense": 144,
+      "hp": 172
+    },
+    "fast_moves": [
+      "bite",
+      "waterfall"
+    ],
+    "charged_moves": [
+      "crunch",
+      "hydro_pump",
+      "poison_fang"
+    ],
+    "max_mega_level": 3
   },
   "shaymin_land": {
     "name": "Shaymin (Land)",
@@ -18144,7 +19988,8 @@
       "flamethrower",
       "twister",
       "crunch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shellder": {
     "name": "Shellder",
@@ -18165,7 +20010,8 @@
       "icy_wind",
       "water_pulse",
       "razor_shell"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shellos": {
     "name": "Shellos",
@@ -18220,7 +20066,8 @@
       "bug_buzz",
       "body_slam",
       "signal_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shieldon": {
     "name": "Shieldon",
@@ -18241,7 +20088,8 @@
       "ancient_power",
       "heavy_slam",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shiftry": {
     "name": "Shiftry",
@@ -18265,7 +20113,8 @@
       "hurricane",
       "leaf_blade",
       "leaf_tornado"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shiinotic": {
     "name": "Shiinotic",
@@ -18285,7 +20134,8 @@
       "moonblast",
       "seed_bomb",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shinx": {
     "name": "Shinx",
@@ -18305,7 +20155,8 @@
       "discharge",
       "swift",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shroodle": {
     "name": "Shroodle",
@@ -18367,7 +20218,8 @@
       "gyro_ball",
       "rock_blast",
       "stone_edge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "shuppet": {
     "name": "Shuppet",
@@ -18387,7 +20239,8 @@
       "night_shade",
       "ominous_wind",
       "shadow_sneak"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sigilyph": {
     "name": "Sigilyph",
@@ -18613,7 +20466,32 @@
       "flash_cannon",
       "sky_attack",
       "drill_run"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "skarmory_mega": {
+    "name": "Skarmory (Mega)",
+    "types": [
+      "steel",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 273,
+      "defense": 228,
+      "hp": 163
+    },
+    "fast_moves": [
+      "air_slash",
+      "steel_wing"
+    ],
+    "charged_moves": [
+      "brave_bird",
+      "drill_run",
+      "flash_cannon",
+      "sky_attack"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "drill_peck_plus"
   },
   "skeledirge": {
     "name": "Skeledirge",
@@ -18678,7 +20556,8 @@
       "dazzling_gleam",
       "energy_ball",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "skitty": {
     "name": "Skitty",
@@ -18719,7 +20598,8 @@
       "aqua_tail",
       "cross_poison",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "skrelp": {
     "name": "Skrelp",
@@ -18763,7 +20643,8 @@
       "flamethrower",
       "sludge_bomb",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "skwovet": {
     "name": "Skwovet",
@@ -18804,7 +20685,8 @@
       "hyper_beam",
       "play_rough",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "slakoth": {
     "name": "Slakoth",
@@ -18823,7 +20705,8 @@
       "body_slam",
       "brick_break",
       "night_slash"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sliggoo": {
     "name": "Sliggoo",
@@ -18892,7 +20775,8 @@
       "surf",
       "scald",
       "drain_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "slowbro_galarian": {
     "name": "Slowbro (Galarian)",
@@ -18919,6 +20803,32 @@
       "drain_punch"
     ]
   },
+  "slowbro_mega": {
+    "name": "Slowbro (Mega)",
+    "types": [
+      "water",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 224,
+      "defense": 259,
+      "hp": 216
+    },
+    "fast_moves": [
+      "confusion",
+      "water_gun"
+    ],
+    "charged_moves": [
+      "drain_punch",
+      "ice_beam",
+      "psychic",
+      "scald",
+      "surf",
+      "water_pulse"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "chilling_water_plus"
+  },
   "slowking": {
     "name": "Slowking",
     "types": [
@@ -18940,7 +20850,8 @@
       "psychic",
       "surf",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "slowking_galarian": {
     "name": "Slowking (Galarian)",
@@ -18986,7 +20897,8 @@
       "psychic",
       "psyshock",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "slowpoke_galarian": {
     "name": "Slowpoke (Galarian)",
@@ -19363,7 +21275,8 @@
       "foul_play",
       "ice_punch",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sneasel_hisuian": {
     "name": "Sneasel (Hisuian)",
@@ -19384,7 +21297,8 @@
       "aerial_ace",
       "close_combat",
       "x_scissor"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sneasler": {
     "name": "Sneasler",
@@ -19406,7 +21320,8 @@
       "aerial_ace",
       "close_combat",
       "x_scissor"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "snivy": {
     "name": "Snivy",
@@ -19426,7 +21341,8 @@
       "energy_ball",
       "seed_bomb",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "snom": {
     "name": "Snom",
@@ -19472,7 +21388,8 @@
       "outrage",
       "skull_bash",
       "super_power"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "snorunt": {
     "name": "Snorunt",
@@ -19492,7 +21409,8 @@
       "avalanche",
       "icy_wind",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "snover": {
     "name": "Snover",
@@ -19514,7 +21432,8 @@
       "energy_ball",
       "ice_beam",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "snubbull": {
     "name": "Snubbull",
@@ -19534,7 +21453,8 @@
       "brick_break",
       "crunch",
       "dazzling_gleam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sobble": {
     "name": "Sobble",
@@ -19610,7 +21530,8 @@
       "psyshock",
       "night_shade",
       "thunder"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "solrock": {
     "name": "Solrock",
@@ -19676,7 +21597,8 @@
       "aurora_beam",
       "body_slam",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "spidops": {
     "name": "Spidops",
@@ -19781,7 +21703,8 @@
       "mirror_coat",
       "psybeam",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sprigatito": {
     "name": "Sprigatito",
@@ -19861,7 +21784,8 @@
       "aqua_jet",
       "aqua_tail",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "stakataka": {
     "name": "Stakataka",
@@ -19902,7 +21826,8 @@
       "megahorn",
       "stomp",
       "wild_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "staraptor": {
     "name": "Staraptor",
@@ -19925,8 +21850,37 @@
       "brave_bird",
       "close_combat",
       "heat_wave",
-      "fly"
-    ]
+      "fly",
+      "blaze_kick"
+    ],
+    "shadow_eligible": true
+  },
+  "staraptor_mega": {
+    "name": "Staraptor (Mega)",
+    "types": [
+      "fighting",
+      "flying"
+    ],
+    "base_stats": {
+      "attack": 278,
+      "defense": 207,
+      "hp": 198
+    },
+    "fast_moves": [
+      "gust",
+      "quick_attack",
+      "sand_attack",
+      "wing_attack"
+    ],
+    "charged_moves": [
+      "blaze_kick",
+      "brave_bird",
+      "close_combat",
+      "fly",
+      "heat_wave"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "brave_bird_plus"
   },
   "staravia": {
     "name": "Staravia",
@@ -19949,7 +21903,8 @@
       "brave_bird",
       "heat_wave",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "starly": {
     "name": "Starly",
@@ -19971,7 +21926,8 @@
       "aerial_ace",
       "brave_bird",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "starmie": {
     "name": "Starmie",
@@ -20014,8 +21970,57 @@
       "psychic",
       "thunder",
       "surf",
-      "aqua_jet"
-    ]
+      "aqua_jet",
+      "triple_axel"
+    ],
+    "shadow_eligible": true
+  },
+  "starmie_mega": {
+    "name": "Starmie (Mega)",
+    "types": [
+      "water",
+      "psychic"
+    ],
+    "base_stats": {
+      "attack": 276,
+      "defense": 229,
+      "hp": 155
+    },
+    "fast_moves": [
+      "hidden_power_bug",
+      "hidden_power_dark",
+      "hidden_power_dragon",
+      "hidden_power_electric",
+      "hidden_power_fighting",
+      "hidden_power_fire",
+      "hidden_power_flying",
+      "hidden_power_ghost",
+      "hidden_power_grass",
+      "hidden_power_ground",
+      "hidden_power_ice",
+      "hidden_power_poison",
+      "hidden_power_psychic",
+      "hidden_power_rock",
+      "hidden_power_steel",
+      "hidden_power_water",
+      "psywave",
+      "quick_attack",
+      "tackle",
+      "water_gun"
+    ],
+    "charged_moves": [
+      "aqua_jet",
+      "hydro_pump",
+      "ice_beam",
+      "power_gem",
+      "psybeam",
+      "psychic",
+      "surf",
+      "thunder",
+      "triple_axel"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "liquidation_plus"
   },
   "staryu": {
     "name": "Staryu",
@@ -20036,7 +22041,8 @@
       "bubble_beam",
       "power_gem",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "steelix": {
     "name": "Steelix",
@@ -20060,7 +22066,33 @@
       "heavy_slam",
       "psychic_fangs",
       "breaking_swipe"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "steelix_mega": {
+    "name": "Steelix (Mega)",
+    "types": [
+      "steel",
+      "ground"
+    ],
+    "base_stats": {
+      "attack": 212,
+      "defense": 327,
+      "hp": 181
+    },
+    "fast_moves": [
+      "dragon_tail",
+      "iron_tail",
+      "thunder_fang"
+    ],
+    "charged_moves": [
+      "breaking_swipe",
+      "crunch",
+      "earthquake",
+      "heavy_slam",
+      "psychic_fangs"
+    ],
+    "max_mega_level": 3
   },
   "steenee": {
     "name": "Steenee",
@@ -20143,7 +22175,8 @@
       "super_power",
       "brick_break",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "stunfisk": {
     "name": "Stunfisk",
@@ -20208,7 +22241,8 @@
       "flamethrower",
       "sludge_bomb",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sudowoodo": {
     "name": "Sudowoodo",
@@ -20222,7 +22256,8 @@
     },
     "fast_moves": [
       "counter",
-      "rock_throw"
+      "rock_throw",
+      "low_kick"
     ],
     "charged_moves": [
       "earthquake",
@@ -20231,7 +22266,8 @@
       "rock_tomb",
       "meteor_beam",
       "trailblaze"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "suicune": {
     "name": "Suicune",
@@ -20271,7 +22307,8 @@
       "ice_beam",
       "water_pulse",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "sunflora": {
     "name": "Sunflora",
@@ -20354,7 +22391,8 @@
       "aerial_ace",
       "disarming_voice",
       "ice_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "swadloon": {
     "name": "Swadloon",
@@ -20422,7 +22460,33 @@
       "hydro_cannon",
       "muddy_water",
       "sludge"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "swampert_mega": {
+    "name": "Swampert (Mega)",
+    "types": [
+      "water",
+      "ground"
+    ],
+    "base_stats": {
+      "attack": 283,
+      "defense": 218,
+      "hp": 225
+    },
+    "fast_moves": [
+      "mud_shot",
+      "water_gun"
+    ],
+    "charged_moves": [
+      "earthquake",
+      "hydro_cannon",
+      "muddy_water",
+      "sludge",
+      "sludge_wave",
+      "surf"
+    ],
+    "max_mega_level": 3
   },
   "swanna": {
     "name": "Swanna",
@@ -20446,7 +22510,8 @@
       "hurricane",
       "fly",
       "aqua_jet"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "swellow": {
     "name": "Swellow",
@@ -20467,7 +22532,8 @@
       "aerial_ace",
       "brave_bird",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "swinub": {
     "name": "Swinub",
@@ -20488,7 +22554,8 @@
       "body_slam",
       "icy_wind",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "swirlix": {
     "name": "Swirlix",
@@ -20592,7 +22659,8 @@
     ],
     "charged_moves": [
       "aerial_ace"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "talonflame": {
     "name": "Talonflame",
@@ -20617,7 +22685,8 @@
       "flame_charge",
       "hurricane",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tandemaus": {
     "name": "Tandemaus",
@@ -20659,7 +22728,8 @@
       "power_whip",
       "sludge_bomb",
       "solar_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tangrowth": {
     "name": "Tangrowth",
@@ -20681,7 +22751,8 @@
       "sludge_bomb",
       "solar_beam",
       "power_whip"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tapu_bulu": {
     "name": "Tapu Bulu",
@@ -20986,7 +23057,8 @@
       "play_rough",
       "trailblaze",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tentacool": {
     "name": "Tentacool",
@@ -21007,7 +23079,8 @@
       "bubble_beam",
       "water_pulse",
       "wrap"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tentacruel": {
     "name": "Tentacruel",
@@ -21032,7 +23105,8 @@
       "acid_spray",
       "scald",
       "payback"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tepig": {
     "name": "Tepig",
@@ -21052,7 +23126,8 @@
       "flame_charge",
       "flamethrower",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "terrakion": {
     "name": "Terrakion",
@@ -21117,7 +23192,8 @@
       "low_sweep",
       "body_slam",
       "brick_break"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "thundurus_incarnate": {
     "name": "Thundurus (Incarnate)",
@@ -21139,7 +23215,8 @@
       "thunder",
       "brick_break",
       "thunder_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "thundurus_therian": {
     "name": "Thundurus (Therian)",
@@ -21201,7 +23278,8 @@
       "low_sweep",
       "brick_break",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tinkatink": {
     "name": "Tinkatink",
@@ -21285,7 +23363,8 @@
       "surf",
       "ancient_power",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "toedscool": {
     "name": "Toedscool",
@@ -21488,7 +23567,8 @@
       "flame_charge",
       "flamethrower",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "torkoal": {
     "name": "Torkoal",
@@ -21530,7 +23610,8 @@
       "dark_pulse",
       "hyper_beam",
       "hurricane"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tornadus_therian": {
     "name": "Tornadus (Therian)",
@@ -21596,7 +23677,8 @@
       "sand_tomb",
       "stone_edge",
       "frenzy_plant"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "totodile": {
     "name": "Totodile",
@@ -21616,7 +23698,8 @@
       "aqua_jet",
       "crunch",
       "water_pulse"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "toucannon": {
     "name": "Toucannon",
@@ -21639,7 +23722,8 @@
       "rock_blast",
       "flash_cannon",
       "beak_blast"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "toxapex": {
     "name": "Toxapex",
@@ -21703,7 +23787,8 @@
       "sludge_bomb",
       "shadow_ball",
       "drain_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "toxtricity": {
     "name": "Toxtricity",
@@ -21748,7 +23833,8 @@
       "heat_wave",
       "aerial_ace",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "trapinch": {
     "name": "Trapinch",
@@ -21770,7 +23856,8 @@
       "dig",
       "sand_tomb",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "treecko": {
     "name": "Treecko",
@@ -21790,7 +23877,8 @@
       "aerial_ace",
       "energy_ball",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "trevenant": {
     "name": "Trevenant",
@@ -21811,7 +23899,8 @@
       "seed_bomb",
       "shadow_ball",
       "foul_play"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tropius": {
     "name": "Tropius",
@@ -21852,7 +23941,8 @@
     "charged_moves": [
       "gunk_shot",
       "seed_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "trumbeak": {
     "name": "Trumbeak",
@@ -21873,7 +23963,8 @@
       "drill_peck",
       "rock_blast",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tsareena": {
     "name": "Tsareena",
@@ -21942,7 +24033,8 @@
       "body_slam",
       "energy_ball",
       "seed_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tympole": {
     "name": "Tympole",
@@ -22003,7 +24095,8 @@
       "overheat",
       "solar_beam",
       "thunder_punch"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "typhlosion_hisuian": {
     "name": "Typhlosion (Hisuian)",
@@ -22050,7 +24143,33 @@
       "fire_blast",
       "stone_edge",
       "brutal_swing"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "tyranitar_mega": {
+    "name": "Tyranitar (Mega)",
+    "types": [
+      "rock",
+      "dark"
+    ],
+    "base_stats": {
+      "attack": 309,
+      "defense": 276,
+      "hp": 225
+    },
+    "fast_moves": [
+      "bite",
+      "dragon_breath",
+      "iron_tail",
+      "smack_down"
+    ],
+    "charged_moves": [
+      "brutal_swing",
+      "crunch",
+      "fire_blast",
+      "stone_edge"
+    ],
+    "max_mega_level": 3
   },
   "tyrantrum": {
     "name": "Tyrantrum",
@@ -22075,7 +24194,8 @@
       "earthquake",
       "meteor_beam",
       "rock_tomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "tyrogue": {
     "name": "Tyrogue",
@@ -22116,8 +24236,10 @@
       "stomp",
       "ancient_power",
       "dragon_claw",
-      "rock_tomb"
-    ]
+      "rock_tomb",
+      "psychic_fangs"
+    ],
+    "shadow_eligible": true
   },
   "umbreon": {
     "name": "Umbreon",
@@ -22159,7 +24281,8 @@
       "heat_wave",
       "hyper_beam",
       "sky_attack"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "unown": {
     "name": "Unown",
@@ -22219,7 +24342,8 @@
       "trailblaze",
       "swift",
       "play_rough"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "ursaring": {
     "name": "Ursaring",
@@ -22242,7 +24366,8 @@
       "play_rough",
       "trailblaze",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "urshifu_rapid_strike": {
     "name": "Urshifu (Rapid Strike)",
@@ -22434,7 +24559,8 @@
       "signal_beam",
       "sludge_bomb",
       "gyro_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "venomoth": {
     "name": "Venomoth",
@@ -22458,7 +24584,8 @@
       "poison_fang",
       "psychic",
       "silver_wind"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "venonat": {
     "name": "Venonat",
@@ -22479,7 +24606,8 @@
       "poison_fang",
       "psybeam",
       "signal_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "venusaur": {
     "name": "Venusaur",
@@ -22502,7 +24630,32 @@
       "sludge_bomb",
       "solar_beam",
       "sludge"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "venusaur_mega": {
+    "name": "Venusaur (Mega)",
+    "types": [
+      "grass",
+      "poison"
+    ],
+    "base_stats": {
+      "attack": 241,
+      "defense": 246,
+      "hp": 190
+    },
+    "fast_moves": [
+      "razor_leaf",
+      "vine_whip"
+    ],
+    "charged_moves": [
+      "frenzy_plant",
+      "petal_blizzard",
+      "sludge",
+      "sludge_bomb",
+      "solar_beam"
+    ],
+    "max_mega_level": 3
   },
   "vespiquen": {
     "name": "Vespiquen",
@@ -22550,7 +24703,8 @@
       "bulldoze",
       "sand_tomb",
       "scorching_sands"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "victini": {
     "name": "Victini",
@@ -22598,7 +24752,35 @@
       "solar_beam",
       "acid_spray",
       "leaf_tornado"
-    ]
+    ],
+    "shadow_eligible": true
+  },
+  "victreebel_mega": {
+    "name": "Victreebel (Mega)",
+    "types": [
+      "grass",
+      "poison"
+    ],
+    "base_stats": {
+      "attack": 265,
+      "defense": 181,
+      "hp": 190
+    },
+    "fast_moves": [
+      "acid",
+      "magical_leaf",
+      "razor_leaf",
+      "sucker_punch"
+    ],
+    "charged_moves": [
+      "acid_spray",
+      "leaf_blade",
+      "leaf_tornado",
+      "sludge_bomb",
+      "solar_beam"
+    ],
+    "max_mega_level": 4,
+    "mega_charged_move": "acid_spray_plus"
   },
   "vigoroth": {
     "name": "Vigoroth",
@@ -22619,7 +24801,8 @@
       "brick_break",
       "bulldoze",
       "rock_slide"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "vikavolt": {
     "name": "Vikavolt",
@@ -22643,7 +24826,8 @@
       "discharge",
       "crunch",
       "fly"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "vileplume": {
     "name": "Vileplume",
@@ -22665,7 +24849,8 @@
       "petal_blizzard",
       "solar_beam",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "virizion": {
     "name": "Virizion",
@@ -22799,7 +24984,8 @@
       "gyro_ball",
       "signal_beam",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "voltorb_hisuian": {
     "name": "Voltorb (Hisuian)",
@@ -22862,7 +25048,8 @@
       "flame_charge",
       "flamethrower",
       "weather_ball_fire"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "vulpix_alolan": {
     "name": "Vulpix (Alolan)",
@@ -22883,7 +25070,8 @@
       "dark_pulse",
       "ice_beam",
       "weather_ball_ice"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wailmer": {
     "name": "Wailmer",
@@ -22905,7 +25093,8 @@
       "heavy_slam",
       "water_pulse",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wailord": {
     "name": "Wailord",
@@ -22927,7 +25116,8 @@
       "hyper_beam",
       "surf",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "walrein": {
     "name": "Walrein",
@@ -22950,7 +25140,8 @@
       "earthquake",
       "water_pulse",
       "icicle_spear"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wartortle": {
     "name": "Wartortle",
@@ -22964,13 +25155,15 @@
     },
     "fast_moves": [
       "bite",
-      "water_gun"
+      "water_gun",
+      "waterfall"
     ],
     "charged_moves": [
       "aqua_jet",
       "hydro_pump",
       "ice_beam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "watchog": {
     "name": "Watchog",
@@ -22990,7 +25183,8 @@
       "crunch",
       "hyper_fang",
       "grass_knot"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wattrel": {
     "name": "Wattrel",
@@ -23034,7 +25228,8 @@
       "focus_blast",
       "foul_play",
       "triple_axel"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "weedle": {
     "name": "Weedle",
@@ -23053,7 +25248,8 @@
     ],
     "charged_moves": [
       "struggle"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "weepinbell": {
     "name": "Weepinbell",
@@ -23075,7 +25271,8 @@
       "power_whip",
       "seed_bomb",
       "sludge_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "weezing": {
     "name": "Weezing",
@@ -23098,7 +25295,8 @@
       "shadow_ball",
       "sludge_bomb",
       "thunderbolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "weezing_galarian": {
     "name": "Weezing (Galarian)",
@@ -23121,7 +25319,8 @@
       "play_rough",
       "overheat",
       "brutal_swing"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "whimsicott": {
     "name": "Whimsicott",
@@ -23165,7 +25364,8 @@
       "signal_beam",
       "sludge_bomb",
       "gyro_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "whiscash": {
     "name": "Whiscash",
@@ -23187,7 +25387,8 @@
       "mud_bomb",
       "water_pulse",
       "scald"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "whismur": {
     "name": "Whismur",
@@ -23207,7 +25408,8 @@
       "disarming_voice",
       "flamethrower",
       "stomp"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wigglytuff": {
     "name": "Wigglytuff",
@@ -23271,7 +25473,8 @@
     ],
     "charged_moves": [
       "bug_buzz"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wingull": {
     "name": "Wingull",
@@ -23311,7 +25514,8 @@
     ],
     "charged_moves": [
       "mirror_coat"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "woobat": {
     "name": "Woobat",
@@ -23373,7 +25577,8 @@
       "body_slam",
       "dig",
       "mud_bomb"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "wooper_paldean": {
     "name": "Wooper (Paldean)",
@@ -23564,7 +25769,8 @@
       "ominous_wind",
       "psyshock",
       "shadow_ball"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "xerneas": {
     "name": "Xerneas",
@@ -23628,7 +25834,8 @@
       "shadow_ball",
       "dark_pulse",
       "ominous_wind"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "yamask_galarian": {
     "name": "Yamask (Galarian)",
@@ -23887,7 +26094,8 @@
       "ancient_power",
       "drill_peck",
       "heat_wave"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "zapdos_galarian": {
     "name": "Zapdos (Galarian)",
@@ -23950,7 +26158,8 @@
       "flame_charge",
       "discharge",
       "wild_charge"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "zekrom": {
     "name": "Zekrom",
@@ -23973,7 +26182,8 @@
       "flash_cannon",
       "crunch",
       "fusion_bolt"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "zeraora": {
     "name": "Zeraora",
@@ -24037,7 +26247,8 @@
       "dig",
       "body_slam",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "zoroark": {
     "name": "Zoroark",
@@ -24147,7 +26358,8 @@
       "poison_fang",
       "sludge_bomb",
       "swift"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "zweilous": {
     "name": "Zweilous",
@@ -24168,7 +26380,8 @@
       "dragon_pulse",
       "dark_pulse",
       "body_slam"
-    ]
+    ],
+    "shadow_eligible": true
   },
   "zygarde_10": {
     "name": "Zygarde (10% Forme)",

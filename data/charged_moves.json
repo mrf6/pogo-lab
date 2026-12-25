@@ -12,6 +12,20 @@
       "probability": 1.0
     }
   },
+  "acid_spray_plus": {
+    "name": "Acid Spray+",
+    "type": "poison",
+    "power": 20,
+    "energy_cost": 40,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": 0,
+      "opponent_defense": -2,
+      "probability": 1.0
+    },
+    "is_mega_move": true
+  },
   "acrobatics": {
     "name": "Acrobatics",
     "type": "flying",
@@ -183,7 +197,7 @@
   "bleakwind_storm": {
     "name": "Bleakwind Storm",
     "type": "flying",
-    "power": 60,
+    "power": 70,
     "energy_cost": 45,
     "buff": {
       "user_attack": 0,
@@ -234,6 +248,20 @@
       "probability": 1.0
     }
   },
+  "brave_bird_plus": {
+    "name": "Brave Bird+",
+    "type": "flying",
+    "power": 70,
+    "energy_cost": 40,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": -3,
+      "opponent_attack": 0,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "is_mega_move": true
+  },
   "breaking_swipe": {
     "name": "Breaking Swipe",
     "type": "dragon",
@@ -260,6 +288,20 @@
       "probability": 1.0
     }
   },
+  "brick_break_plus": {
+    "name": "Brick Break+",
+    "type": "fighting",
+    "power": 40,
+    "energy_cost": 35,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": 0,
+      "opponent_defense": -1,
+      "probability": 1.0
+    },
+    "is_mega_move": true
+  },
   "brine": {
     "name": "Brine",
     "type": "water",
@@ -270,7 +312,7 @@
   "brutal_swing": {
     "name": "Brutal Swing",
     "type": "dark",
-    "power": 55,
+    "power": 60,
     "energy_cost": 35,
     "buff": null
   },
@@ -326,6 +368,20 @@
       "probability": 1.0
     }
   },
+  "chilling_water_plus": {
+    "name": "Chilling Water+",
+    "type": "water",
+    "power": 45,
+    "energy_cost": 40,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": -1,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "is_mega_move": true
+  },
   "clanging_scales": {
     "name": "Clanging Scales",
     "type": "dragon",
@@ -368,7 +424,7 @@
   "cross_chop": {
     "name": "Cross Chop",
     "type": "fighting",
-    "power": 55,
+    "power": 60,
     "energy_cost": 35,
     "buff": null
   },
@@ -412,6 +468,14 @@
     "energy_cost": 45,
     "buff": null
   },
+  "dark_pulse_plus": {
+    "name": "Dark Pulse+",
+    "type": "dark",
+    "power": 60,
+    "energy_cost": 40,
+    "buff": null,
+    "is_mega_move": true
+  },
   "darkest_lariat": {
     "name": "Darkest Lariat",
     "type": "dark",
@@ -430,7 +494,7 @@
     "name": "Dig",
     "type": "ground",
     "power": 70,
-    "energy_cost": 50,
+    "energy_cost": 45,
     "buff": null
   },
   "disarming_voice": {
@@ -446,6 +510,14 @@
     "power": 55,
     "energy_cost": 40,
     "buff": null
+  },
+  "discharge_plus": {
+    "name": "Discharge+",
+    "type": "electric",
+    "power": 50,
+    "energy_cost": 35,
+    "buff": null,
+    "is_mega_move": true
   },
   "dive": {
     "name": "Dive",
@@ -548,6 +620,14 @@
     "energy_cost": 40,
     "buff": null
   },
+  "drill_peck_plus": {
+    "name": "Drill Peck+",
+    "type": "flying",
+    "power": 60,
+    "energy_cost": 35,
+    "buff": null,
+    "is_mega_move": true
+  },
   "drill_run": {
     "name": "Drill Run",
     "type": "ground",
@@ -581,6 +661,14 @@
     "power": 90,
     "energy_cost": 45,
     "buff": null
+  },
+  "dynamic_punch_plus": {
+    "name": "Dynamic Punch+",
+    "type": "fighting",
+    "power": 130,
+    "energy_cost": 80,
+    "buff": null,
+    "is_mega_move": true
   },
   "earth_power": {
     "name": "Earth Power",
@@ -640,6 +728,20 @@
       "opponent_defense": 0,
       "probability": 1.0
     }
+  },
+  "fell_stinger_plus": {
+    "name": "Fell Stinger+",
+    "type": "bug",
+    "power": 40,
+    "energy_cost": 35,
+    "buff": {
+      "user_attack": 1,
+      "user_defense": 0,
+      "opponent_attack": 0,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "is_mega_move": true
   },
   "fire_blast": {
     "name": "Fire Blast",
@@ -785,6 +887,14 @@
     "energy_cost": 65,
     "buff": null
   },
+  "future_sight_plus": {
+    "name": "Future Sight+",
+    "type": "psychic",
+    "power": 130,
+    "energy_cost": 80,
+    "buff": null,
+    "is_mega_move": true
+  },
   "giga_impact": {
     "name": "Giga Impact",
     "type": "normal",
@@ -877,7 +987,7 @@
   "heat_wave": {
     "name": "Heat Wave",
     "type": "fire",
-    "power": 75,
+    "power": 85,
     "energy_cost": 45,
     "buff": null
   },
@@ -956,6 +1066,14 @@
     "power": 90,
     "energy_cost": 55,
     "buff": null
+  },
+  "ice_beam_plus": {
+    "name": "Ice Beam+",
+    "type": "ice",
+    "power": 80,
+    "energy_cost": 50,
+    "buff": null,
+    "is_mega_move": true
   },
   "ice_burn": {
     "name": "Ice Burn",
@@ -1063,6 +1181,20 @@
       "opponent_defense": -1,
       "probability": 0.3
     }
+  },
+  "liquidation_plus": {
+    "name": "Liquidation+",
+    "type": "water",
+    "power": 55,
+    "energy_cost": 40,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": 0,
+      "opponent_defense": -1,
+      "probability": 0.3
+    },
+    "is_mega_move": true
   },
   "low_sweep": {
     "name": "Low Sweep",
@@ -1197,6 +1329,20 @@
       "probability": 0.1
     }
   },
+  "moonblast_plus": {
+    "name": "Moonblast+",
+    "type": "fairy",
+    "power": 80,
+    "energy_cost": 50,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": -1,
+      "opponent_defense": 0,
+      "probability": 0.1
+    },
+    "is_mega_move": true
+  },
   "moongeist_beam": {
     "name": "Moongeist Beam",
     "type": "ghost",
@@ -1207,8 +1353,8 @@
   "mud_bomb": {
     "name": "Mud Bomb",
     "type": "ground",
-    "power": 65,
-    "energy_cost": 45,
+    "power": 75,
+    "energy_cost": 50,
     "buff": null
   },
   "muddy_water": {
@@ -1237,6 +1383,20 @@
       "probability": 1.0
     }
   },
+  "mystical_fire_plus": {
+    "name": "Mystical Fire+",
+    "type": "fire",
+    "power": 50,
+    "energy_cost": 40,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": -1,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "is_mega_move": true
+  },
   "natures_madness": {
     "name": "Nature's Madness",
     "type": "fairy",
@@ -1256,6 +1416,14 @@
     "power": 70,
     "energy_cost": 45,
     "buff": null
+  },
+  "night_shade_plus": {
+    "name": "Night Shade+",
+    "type": "ghost",
+    "power": 55,
+    "energy_cost": 45,
+    "buff": null,
+    "is_mega_move": true
   },
   "night_slash": {
     "name": "Night Slash",
@@ -1322,6 +1490,20 @@
       "probability": 0.1
     }
   },
+  "ominous_wind_plus": {
+    "name": "Ominous Wind+",
+    "type": "ghost",
+    "power": 50,
+    "energy_cost": 40,
+    "buff": {
+      "user_attack": 1,
+      "user_defense": 1,
+      "opponent_attack": 0,
+      "opponent_defense": 0,
+      "probability": 0.1
+    },
+    "is_mega_move": true
+  },
   "origin_pulse": {
     "name": "Origin Pulse",
     "type": "water",
@@ -1335,6 +1517,14 @@
     "power": 110,
     "energy_cost": 60,
     "buff": null
+  },
+  "outrage_plus": {
+    "name": "Outrage+",
+    "type": "dragon",
+    "power": 80,
+    "energy_cost": 50,
+    "buff": null,
+    "is_mega_move": true
   },
   "overheat": {
     "name": "Overheat",
@@ -1451,6 +1641,14 @@
     "energy_cost": 60,
     "buff": null
   },
+  "psybeam_plus": {
+    "name": "Psybeam+",
+    "type": "psychic",
+    "power": 60,
+    "energy_cost": 45,
+    "buff": null,
+    "is_mega_move": true
+  },
   "psychic": {
     "name": "Psychic",
     "type": "psychic",
@@ -1501,7 +1699,7 @@
     "name": "Psystrike",
     "type": "psychic",
     "power": 90,
-    "energy_cost": 45,
+    "energy_cost": 50,
     "buff": null
   },
   "pyro_ball": {
@@ -1561,8 +1759,8 @@
   "rock_slide": {
     "name": "Rock Slide",
     "type": "rock",
-    "power": 75,
-    "energy_cost": 45,
+    "power": 70,
+    "energy_cost": 40,
     "buff": null
   },
   "rock_tomb": {
@@ -1621,7 +1819,7 @@
   "sandsear_storm": {
     "name": "Sandsear Storm",
     "type": "ground",
-    "power": 60,
+    "power": 70,
     "energy_cost": 45,
     "buff": {
       "user_attack": 0,
@@ -1670,6 +1868,14 @@
     "power": 55,
     "energy_cost": 40,
     "buff": null
+  },
+  "seed_bomb_plus": {
+    "name": "Seed Bomb+",
+    "type": "grass",
+    "power": 60,
+    "energy_cost": 40,
+    "buff": null,
+    "is_mega_move": true
   },
   "seed_flare": {
     "name": "Seed Flare",
@@ -1894,6 +2100,14 @@
     "energy_cost": 45,
     "buff": null
   },
+  "surf_plus": {
+    "name": "Surf+",
+    "type": "water",
+    "power": 55,
+    "energy_cost": 35,
+    "buff": null,
+    "is_mega_move": true
+  },
   "swift": {
     "name": "Swift",
     "type": "normal",
@@ -1904,8 +2118,8 @@
   "synchronoise": {
     "name": "Synchronoise",
     "type": "psychic",
-    "power": 80,
-    "energy_cost": 50,
+    "power": 65,
+    "energy_cost": 35,
     "buff": null
   },
   "techno_blast_burn": {
@@ -2020,7 +2234,7 @@
     "name": "Triple Axel",
     "type": "ice",
     "power": 60,
-    "energy_cost": 45,
+    "energy_cost": 40,
     "buff": {
       "user_attack": 1,
       "user_defense": 0,
@@ -2082,6 +2296,20 @@
       "probability": 1.0
     }
   },
+  "volt_tackle_plus": {
+    "name": "Volt Tackle+",
+    "type": "electric",
+    "power": 65,
+    "energy_cost": 35,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": -1,
+      "opponent_attack": 0,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "is_mega_move": true
+  },
   "water_pulse": {
     "name": "Water Pulse",
     "type": "water",
@@ -2102,6 +2330,14 @@
     "power": 60,
     "energy_cost": 35,
     "buff": null
+  },
+  "weather_ball_ice_plus": {
+    "name": "Weather Ball+ (Ice)",
+    "type": "ice",
+    "power": 50,
+    "energy_cost": 35,
+    "buff": null,
+    "is_mega_move": true
   },
   "weather_ball_normal": {
     "name": "Weather Ball (Normal)",
@@ -2140,7 +2376,7 @@
   "wildbolt_storm": {
     "name": "Wildbolt Storm",
     "type": "electric",
-    "power": 60,
+    "power": 70,
     "energy_cost": 45,
     "buff": {
       "user_attack": 0,
@@ -2182,5 +2418,19 @@
       "opponent_defense": 0,
       "probability": 0.33
     }
+  },
+  "zap_cannon_plus": {
+    "name": "Zap Cannon+",
+    "type": "electric",
+    "power": 70,
+    "energy_cost": 45,
+    "buff": {
+      "user_attack": 0,
+      "user_defense": 0,
+      "opponent_attack": -1,
+      "opponent_defense": 0,
+      "probability": 1.0
+    },
+    "is_mega_move": true
   }
 }

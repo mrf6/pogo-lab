@@ -9,13 +9,14 @@ from textual.binding import Binding
 from textual.containers import Center, Horizontal, Vertical
 from textual.reactive import reactive
 from textual.screen import Screen
-from textual.widgets import DataTable, Footer, Input, OptionList, Static
+from textual.widgets import DataTable, Input, OptionList, Static
 from textual.widgets.option_list import Option
 from textual_image.widget import Image as TerminalImage
 
 from pogolab.data import GameData, IVs, Species, load_game_data
 from pogolab.rank_checker import RankedSpread, rank_species
 from pogolab.tui.battle_edit_screen import BattleEditScreen, SpeciesSuggester
+from pogolab.tui.footer import StableFooter
 from pogolab.tui.helpers import (
     IV_FLOORS,
     LEAGUES,
@@ -74,7 +75,7 @@ class HomeScreen(Screen[None]):
                         classes="menu-item",
                     )
             yield Static("Navigate with ↑/↓", id="home-hint")
-        yield Footer()
+        yield StableFooter()
 
     def watch_selected_index(self, selected_index: int) -> None:
         if not self.is_mounted:
@@ -179,7 +180,7 @@ class RankScreen(Screen[None]):
 
         yield DataTable(id="rank-table", cursor_type="row", zebra_stripes=True, cell_padding=2)
         yield OptionList(id="species-suggestions")
-        yield Footer()
+        yield StableFooter()
 
     def on_mount(self) -> None:
         table = self.query_one("#rank-table", DataTable)

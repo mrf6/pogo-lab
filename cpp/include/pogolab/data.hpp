@@ -34,6 +34,7 @@ struct ChargedMoveData {
     int energy_cost = 35;
     MoveBuffData buff{};
     DamageMethod damage_method = DamageMethod::Standard;
+    float damage_multiplier = 1.0f;
 };
 
 struct FormData {
@@ -52,8 +53,8 @@ struct FormData {
     int8_t high_hp_form = -1;
     int8_t low_hp_form = -1;
     // Bitmask of charged move slots that trigger BeforeChargedMove/AfterChargedMove
-    // (bit 0 = slot 0, bit 1 = slot 1; 0x03 = any slot; 0x00 = none).
-    std::uint8_t trigger_move_mask = 0x03;
+    // (bit 0 = slot 0, bit 1 = slot 1, bit 2 = slot 2; 0x07 = any slot; 0x00 = none).
+    std::uint8_t trigger_move_mask = 0x07;
     float hp_threshold = 0.0f;
     bool blocks_unshielded_cm = false;
     bool has_counter_move = false;
