@@ -39,6 +39,7 @@ struct PokemonState {
     int8_t def_stage = 0;
     int8_t form_idx = 0;
     bool revealed = false;
+    bool revealed_fast = false;
     std::array<bool, kMaxChargedMoves> revealed_charged = {false, false, false};
 
     [[nodiscard]] constexpr bool is_alive() const noexcept {
@@ -49,6 +50,22 @@ struct PokemonState {
         atk_stage = 0;
         def_stage = 0;
     }
+};
+
+struct ResolvedChargedMove {
+    int8_t attacker = -1;
+    int8_t attacker_slot = -1;
+    int8_t move_idx = -1;
+    bool shielded = false;
+};
+
+struct StepEvents {
+    std::array<bool, 2> fast_move_started = {false, false};
+    std::array<bool, 2> fast_move_landed = {false, false};
+    std::array<int8_t, 2> fast_move_slot = {-1, -1};
+    std::array<bool, 2> switched = {false, false};
+    std::array<ResolvedChargedMove, 2> charged_moves{};
+    int8_t num_charged_moves = 0;
 };
 
 struct TeamState {

@@ -79,6 +79,7 @@ void BattleEngine::reset(const std::vector<PokemonData>& team0,
 
     rng_ = SplitMix64(seed);
     state_ = BattleState{};
+    last_step_events_ = StepEvents{};
     last_mid_cmp_state_.reset();
     state_.turn = 0;
     state_.time = 0.0f;
@@ -325,6 +326,7 @@ void BattleEngine::step(Action action0, Action action1) {
         throw std::invalid_argument("Illegal action for player 1");
     }
 
+    last_step_events_ = StepEvents{};
     last_mid_cmp_state_.reset();
 
     switch (state_.phase) {
@@ -407,6 +409,7 @@ void BattleEngine::perform_switch(int player, int slot, bool voluntary) noexcept
     if (voluntary) {
         ts.switch_timer = config_.switch_cooldown;
     }
+    last_step_events_.switched[static_cast<std::size_t>(player)] = true;
 }
 
 std::array<bool, 2> BattleEngine::apply_voluntary_switches(Action action0, Action action1) noexcept {
@@ -533,6 +536,9 @@ void BattleEngine::resolve_fast_moves(bool swapped0, bool swapped1) noexcept {
                     fm.power, fm.type, type_chart_);
                 fm_energy[static_cast<std::size_t>(p)] = fm.energy_gain;
                 ts.pending_fast_move = false;
+                last_step_events_.fast_move_landed[static_cast<std::size_t>(p)] = true;
+                last_step_events_.fast_move_slot[static_cast<std::size_t>(p)] =
+                    static_cast<int8_t>(ts.active_idx);
             }
         }
     }
@@ -573,6 +579,8 @@ void BattleEngine::step_turn(Action action0, Action action1) {
             auto& ts = state_.teams[static_cast<std::size_t>(p)];
             ts.pending_fast_move = true;
             ts.fast_move_cooldown = active_data(p).active_fast_move(ts.active().form_idx).turns;
+            ts.active().revealed_fast = true;
+            last_step_events_.fast_move_started[static_cast<std::size_t>(p)] = true;
         }
     }
 
@@ -649,9 +657,17 @@ void BattleEngine::resolve_charged_move(bool shielded) {
 
     const auto& move = atk_data.active_charged_move(atk_state.form_idx, move_idx);
 
-    // 1. Subtract energy and reveal the charged move.
+    // 1. Subtract energy, reveal the charged move, and record observable step event.
     atk_state.energy = std::max(0, atk_state.energy - move.energy_cost);
     atk_state.revealed_charged[static_cast<std::size_t>(move_idx)] = true;
+    if (last_step_events_.num_charged_moves < 2) {
+        auto& ev = last_step_events_.charged_moves[static_cast<std::size_t>(
+            last_step_events_.num_charged_moves++)];
+        ev.attacker = static_cast<int8_t>(a);
+        ev.attacker_slot = static_cast<int8_t>(atk_team.active_idx);
+        ev.move_idx = static_cast<int8_t>(move_idx);
+        ev.shielded = shielded;
+    }
 
     // 2. Apply Charged Move damage (1 if shielded or blocked by Mimikyu Disguise).
     int cm_damage = 1;
@@ -735,6 +751,9 @@ void BattleEngine::resolve_charged_move(bool shielded) {
         def_state.energy = std::min(config_.max_energy, def_state.energy + def_fm.energy_gain);
         def_team.pending_fast_move = false;
         def_team.fast_move_cooldown = 0;
+        last_step_events_.fast_move_landed[static_cast<std::size_t>(d)] = true;
+        last_step_events_.fast_move_slot[static_cast<std::size_t>(d)] =
+            static_cast<int8_t>(def_team.active_idx);
     }
 
     // 4b. Check HP-threshold form changes (e.g. Minior Meteor -> Core).
@@ -834,6 +853,7 @@ BattleState BattleEngine::blind_state(int player) const noexcept {
             ps.atk_stage = 0;
             ps.def_stage = 0;
             ps.form_idx = 0;
+            ps.revealed_fast = false;
             ps.revealed_charged = {false, false, false};
         }
     }

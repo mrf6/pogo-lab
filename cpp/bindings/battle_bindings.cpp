@@ -165,8 +165,25 @@ NB_MODULE(_core, m) {
         .def_rw("def_stage", &PokemonState::def_stage)
         .def_rw("form_idx", &PokemonState::form_idx)
         .def_rw("revealed", &PokemonState::revealed)
+        .def_rw("revealed_fast", &PokemonState::revealed_fast)
         .def_rw("revealed_charged", &PokemonState::revealed_charged)
         .def_prop_ro("is_alive", &PokemonState::is_alive);
+
+    nb::class_<ResolvedChargedMove>(m, "ResolvedChargedMove")
+        .def(nb::init<>())
+        .def_ro("attacker", &ResolvedChargedMove::attacker)
+        .def_ro("attacker_slot", &ResolvedChargedMove::attacker_slot)
+        .def_ro("move_idx", &ResolvedChargedMove::move_idx)
+        .def_ro("shielded", &ResolvedChargedMove::shielded);
+
+    nb::class_<StepEvents>(m, "StepEvents")
+        .def(nb::init<>())
+        .def_ro("fast_move_started", &StepEvents::fast_move_started)
+        .def_ro("fast_move_landed", &StepEvents::fast_move_landed)
+        .def_ro("fast_move_slot", &StepEvents::fast_move_slot)
+        .def_ro("switched", &StepEvents::switched)
+        .def_ro("charged_moves", &StepEvents::charged_moves)
+        .def_ro("num_charged_moves", &StepEvents::num_charged_moves);
 
     nb::class_<TeamState>(m, "TeamState")
         .def_ro("pokemon", &TeamState::pokemon)
@@ -206,6 +223,9 @@ NB_MODULE(_core, m) {
         .def("legal_actions", &BattleEngine::legal_actions, nb::arg("player"))
         .def("is_action_legal", &BattleEngine::is_action_legal, nb::arg("player"), nb::arg("action"))
         .def("state", &BattleEngine::state, nb::rv_policy::reference_internal)
+        .def("last_step_events",
+             &BattleEngine::last_step_events,
+             nb::rv_policy::reference_internal)
         .def("last_mid_cmp_state",
              &BattleEngine::last_mid_cmp_state,
              nb::rv_policy::reference_internal)
